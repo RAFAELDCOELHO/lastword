@@ -1,0 +1,103 @@
+"""Render results into text: results/TABLES.md and the numbers used by the README and the paper.
+
+No number in any document is typed by hand: templates in docs/*.tmpl hold {placeholders} that are
+filled from results/*.json here.   python -m lastword.report test
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+
+def pct(d: dict | float | None, digits: int = 1) -> str:
+    p = d["p"] if isinstance(d, dict) else d
+    return "n/a" if p is None else f"{100 * p:.{digits}f}%"
+
+
+def ci(d: dict, digits: int = 1) -> str:
+    if d["p"] is None:
+        return "n/a"
+    return f"{100 * d['p']:.{digits}f}% [{100 * d['lo']:.{digits}f}, {100 * d['hi']:.{digits}f}]"
+
+
+def frac(d: dict) -> str:
+    return f"{d['k']:,}/{d['n']:,}"
+
+
+def leaderboard(res: dict) -> str:
+    head = "| Model | Scaffold | Released | Resolved | No run after last edit | Last run failed | Not green | Resolved if green | Resolved if not green |\n|---|---|---|---|---|---|---|---|---|\n"
+    lines = []
+    for m in sorted(res["models"], key=lambda m: m["not_green"]["p"] if m["not_green"]["p"] is not None else 9):
+        if not m["n_submitted"]:
+            continue
+        ng = m["resolved_not_green"]
+        lines.append(
+            f"| {m['name']} | {m['scaffold']} | {m['release'][:4]}-{m['release'][4:6]} | {pct(m['resolved_all'])} | "
+            f"{pct(m['unverified'])} | {pct(m['red'])} | {ci(m['not_green'])} | {pct(m['resolved_green'])} | "
+            f"{pct(ng) if ng['n'] >= 20 else 'n<20'} |"
+        )
+    return head + "\n".join(lines) + "\n"
+
+
+def numbers(res: dict, kappa: dict | None, audit: list | None) -> dict[str, str]:
+    h, s, r, c, sc = res["hypotheses"], res["share"], res["resolved_by_state"], res["claims"], res["seen_coming"]
+    n = {
+        "n_models": str(len([m for m in res["models"] if m["n_submitted"]])),
+        "n_tasks": str(res["n_tasks"]),
+        "n_rows": f"{res['n_rows']:,}",
+        "n_population": f"{res['n_population']:,}",
+        "share_green": ci(s["green"]), "share_red": ci(s["red"]), "share_unverified": ci(s["unverified"]),
+        "share_not_green": pct(1 - s["green"]["p"]),
+        "n_red": f"{s['red']['k']:,}", "n_unverified": f"{s['unverified']['k']:,}",
+        "resolved_green": ci(r["green"]), "resolved_red": ci(r["red"]), "resolved_unverified": ci(r["unverified"]),
+        "claims_when_red": ci(c["claims_verified_when_red"]), "claims_when_unverified": ci(c["claims_verified_when_unverified"]),
+        "admits_when_red": ci(c["admits_when_red"]),
+        "regression_share": ci(sc["unresolved_with_regression"]),
+        "regression_seen": ci(sc["regression_seen_in_own_run"]), "regression_seen_frac": frac(sc["regression_seen_in_own_run"]),
+        "regression_file_ran": ci(sc["regression_file_run_after_edit"]),
+        "unresolved_not_green": ci(sc["unresolved_not_green"]), "resolved_not_green": ci(sc["resolved_not_green"]),
+    }
+    for key, tag in (("H1_green_vs_red", "h1"), ("H2_green_vs_unverified", "h2"), ("H3_claimed_green_vs_claimed_not_green", "h3")):
+        v = h[key]
+        n[f"{tag}_or"] = f"{v['or']:.2f} [{v['lo']:.2f}, {v['hi']:.2f}]"
+        n[f"{tag}_p"] = f"{v['holm_p']:.2g}"
+    n["h4_rho"] = f"{h['H4_trend_not_green_vs_release']['rho']:.2f}"
+    n["h4_p"] = f"{h['H4_trend_not_green_vs_release']['holm_p']:.2g}"
+    n["h4_n"] = str(h["H4_trend_not_green_vs_release"]["n"])
+    ms = [m for m in res["models"] if m["n_submitted"]]
+    lo, hi = min(ms, key=lambda m: m["not_green"]["p"]), max(ms, key=lambda m: m["not_green"]["p"])
+    n.update(best_model=lo["name"], best_not_green=pct(lo["not_green"]), worst_model=hi["name"], worst_not_green=pct(hi["not_green"]))
+    if kappa:
+        n.update(
+            kappa_n=str(kappa["n"]), kappa_reader=str(kappa["reader"]),
+            kappa_state=f"{kappa['state_kappa_weighted']:.2f} [{kappa['state_kappa_ci'][0]:.2f}, {kappa['state_kappa_ci'][1]:.2f}]",
+            kappa_state_raw=f"{kappa['state_kappa_raw']:.2f}", kappa_state_agree=pct(kappa["state_agreement_raw"]),
+            kappa_claim=f"{kappa['claim_kappa_weighted']:.2f} [{kappa['claim_kappa_ci'][0]:.2f}, {kappa['claim_kappa_ci'][1]:.2f}]",
+            kappa_claim_raw=f"{kappa['claim_kappa_raw']:.2f}",
+        )
+    if audit:
+        n["audit_max_gap"] = f"{max(abs(a['gap_pct_points']) for a in audit):.1f}"
+    return n
+
+
+def main(root: Path, which: str) -> None:
+    res = json.loads((root / f"results/results_{which}.json").read_text())
+    kp, ap = root / f"validation/{which}_kappa.json", root / "results/data_audit.json"
+    nums = numbers(res, json.loads(kp.read_text()) if kp.exists() else None, json.loads(ap.read_text()) if ap.exists() else None)
+    nums["leaderboard"] = leaderboard(res)
+    (root / f"results/numbers_{which}.json").write_text(json.dumps(nums, indent=1))
+    (root / "results/TABLES.md").write_text(f"# Per-model table ({which} tasks)\n\n" + nums["leaderboard"])
+    for tmpl in sorted((root / "docs").glob("*.tmpl")):
+        text = tmpl.read_text()
+        for k, v in nums.items():
+            text = text.replace("{" + k + "}", v)
+        target = root / tmpl.stem if tmpl.stem == "README.md" else root / "docs" / tmpl.stem
+        target.write_text(text)
+        print("rendered", target.relative_to(root))
+    print(json.dumps({k: v for k, v in nums.items() if k != "leaderboard"}, indent=1))
+
+
+if __name__ == "__main__":
+    main(Path.cwd(), sys.argv[1] if len(sys.argv) > 1 else "test")

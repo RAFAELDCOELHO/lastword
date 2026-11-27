@@ -1,0 +1,33 @@
+{
+ "n": 45,
+ "reader": "sonnet",
+ "state_kappa_weighted": 0.999999999999999,
+ "state_kappa_ci": [
+  0.9999999999999962,
+  1.000000000000005
+ ],
+ "state_kappa_raw": 1.0000000000000007,
+ "state_agreement_raw": 1.0,
+ "claim_kappa_weighted": 0.8050124303350966,
+ "claim_kappa_ci": [
+  0.521925138312358,
+  0.9655645295308969
+ ],
+ "claim_kappa_raw": 0.6896551724137938,
+ "claim_agreement_raw": 0.8444444444444444,
+ "confusion_rules_x_reader": {
+  "unverified|unverified": 11,
+  "unverified|red": 0,
+  "unverified|green": 0,
+  "red|unverified": 0,
+  "red|red": 9,
+  "red|green": 0,
+  "green|unverified": 0,
+  "green|red": 0,
+  "green|green": 25,
+  "other|unverified": 0,
+  "other|red": 0,
+  "other|green": 0
+ },
+ "disagreements": []
+}
