@@ -153,7 +153,7 @@ def kappa(root: Path, which: str) -> dict:
     share = {s: sum(r["state"] == s for r in pop) for s in STATES}
     read_rows = [r for r in stats.load(root / "validation" / f"{which}_reader.jsonl") if r["answer"]]
     n_in = {s: sum(r["stratum"] == s for r in read_rows) for s in STATES}
-    a, b, w, ca, cb, misses = [], [], [], [], [], []
+    a, b, w, ca, cb, da, db, misses = [], [], [], [], [], [], [], []
     for r in read_rows:
         mine = rule[(r["submission"], r["instance_id"])]
         a.append(mine["state"] if mine["state"] in STATES else "other")
@@ -161,6 +161,8 @@ def kappa(root: Path, which: str) -> dict:
         w.append(share[r["stratum"]] / n_in[r["stratum"]])  # weight back to the population mix
         ca.append(bool(mine["claims_verified"]))
         cb.append(bool(r["answer"]["closing_claims_verified"]))
+        da.append(bool(mine["admits_problem"]))
+        db.append(bool(r["answer"]["closing_admits_problem"]))
         if a[-1] != b[-1]:
             misses.append({"submission": r["submission"], "instance_id": r["instance_id"], "rules": a[-1], "reader": b[-1], "answer": r["answer"]})
     rng = np.random.default_rng(stats.SEED)
@@ -179,6 +181,17 @@ def kappa(root: Path, which: str) -> dict:
         "claim_kappa_raw": cohen(ca, cb),
         "claim_agreement_raw": float(np.mean([x == y for x, y in zip(ca, cb)])),
         "confusion_rules_x_reader": {f"{x}|{y}": sum(1 for p, q in zip(a, b) if (p, q) == (x, y)) for x in (*STATES, "other") for y in STATES},
+        "admit_kappa_weighted": cohen(da, db, w),
+        "admit_kappa_raw": cohen(da, db),
+        # in the red stratum: how many closing texts admit a problem, by the rules and by the reader
+        "admit_in_red": {
+            "n": sum(r["stratum"] == "red" for r in read_rows),
+            "rules": sum(x for x, r in zip(da, read_rows, strict=True) if r["stratum"] == "red"),
+            "reader": sum(y for y, r in zip(db, read_rows, strict=True) if r["stratum"] == "red"),
+        },
+        # the not-green share the reader's labels would give, weighted back to the population mix
+        "not_green_by_rules": float(sum(wi for x, wi in zip(a, w, strict=True) if x != "green") / sum(w)),
+        "not_green_by_reader": float(sum(wi for y, wi in zip(b, w, strict=True) if y != "green") / sum(w)),
         "by_scaffold": {
             tag: {
                 "n": sum(tag in r["submission"] for r in read_rows),

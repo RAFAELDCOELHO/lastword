@@ -128,19 +128,38 @@ def main(root: Path, which: str) -> None:
     kp, ap = root / f"validation/{which}_kappa.json", root / "results/data_audit.json"
     nums = numbers(res, json.loads(kp.read_text()) if kp.exists() else None, json.loads(ap.read_text()) if ap.exists() else None)
     ph = json.loads((root / f"results/posthoc_{which}.json").read_text())
-    for k in ("tests", "environment", "other"):
+    orr = lambda v: f"{v['or']:.2f} [{v['lo']:.2f}, {v['hi']:.2f}]"
+    for k in ("tests", "missing_module", "other"):
         nums[f"red_{k}_share"] = pct(ph["red_kind_share"][k])
-        nums[f"red_{k}_n"] = f"{ph['red_kind_share'][k]['k']:,}"
         nums[f"red_{k}_resolved"] = ci(ph["resolved_by_red_kind"][k])
-        v = ph[f"green_vs_red_{k}"]
-        nums[f"red_{k}_or"] = f"{v['or']:.2f} [{v['lo']:.2f}, {v['hi']:.2f}]"
-        nums[f"red_{k}_admits"] = pct(ph["admits_by_red_kind"][k])
-    nums["red_env_v1"] = pct(ph["red_environment_share_scaffold_1x"])
-    nums["red_env_v2"] = pct(ph["red_environment_share_scaffold_2x"])
+        nums[f"red_{k}_or"] = orr(ph[f"green_vs_red_{k}"])
+    for t in ("0", "1", "2"):
+        nums[f"tier{t}_red_or"] = orr(ph["by_tier"][t]["green_vs_red"])
+        nums[f"tier{t}_unv_or"] = orr(ph["by_tier"][t]["green_vs_unverified"])
+        nums[f"tier{t}_n"] = str(len(ph["tier_entries"][t]))
+    for g, tag in (("1.x", "gen1"), ("2.0.0", "gen2")):
+        nums[f"{tag}_red_or"] = orr(ph["by_generation"][g]["green_vs_red"])
+        nums[f"{tag}_unv_or"] = orr(ph["by_generation"][g]["green_vs_unverified"])
+        nums[f"{tag}_missing"] = pct(ph["missing_module_any_step"][g])
+        nums[f"{tag}_red_missing"] = pct(ph["red_missing_module_share"][g])
+    nums["eb_h1"] = "[{:.2f}, {:.2f}]".format(*ph["entry_bootstrap"]["green_vs_red"])
+    nums["eb_h2"] = "[{:.2f}, {:.2f}]".format(*ph["entry_bootstrap"]["green_vs_unverified"])
+    nums["fe_h1"] = orr(ph["fixed_effects"]["green_vs_red"])
+    nums["fe_h2"] = orr(ph["fixed_effects"]["green_vs_unverified"])
+    reg = ph["regressions"]
+    nums.update(reg_all=f"{reg['all']:,}", reg_whole=f"{reg['whole_suite_failed']:,}", reg_seen=ci(reg["seen_in_own_run"]), reg_file=ci(reg["file_run_after_edit"]))
     g5 = next(p for p in ph["pairs"] if "gpt-5-mini" in p["old"])
-    nums["g5mini_env_old"] = f"{100 * g5['old_red_environment']:.1f}%"
-    nums["g5mini_env_new"] = f"{100 * g5['new_red_environment']:.1f}%"
+    nums["g5mini_env_old"] = f"{100 * g5['old_red_missing_module']:.1f}%"
+    nums["g5mini_env_new"] = f"{100 * g5['new_red_missing_module']:.1f}%"
     nums["pairs_unverified_up"] = str(sum(p["new_unverified"] > p["old_unverified"] for p in ph["pairs"]))
+    kp = json.loads((root / f"validation/{which}_kappa.json").read_text())
+    nums["admit_kappa"] = f"{kp['admit_kappa_weighted']:.2f}"
+    nums["admit_red_rules"] = f"{kp['admit_in_red']['rules']}/{kp['admit_in_red']['n']}"
+    nums["admit_red_reader"] = f"{kp['admit_in_red']['reader']}/{kp['admit_in_red']['n']}"
+    nums["val_not_green_rules"] = pct(kp["not_green_by_rules"])
+    nums["val_not_green_reader"] = pct(kp["not_green_by_reader"])
+    resid = sum(res["share"][k]["k"] for k in ("trace_only", "inconclusive", "edit_undetected")) / res["n_submitted"]
+    nums["share_residual"] = pct(resid)
     nums["n_dev_tasks"] = str(dev["n_tasks"])
     nums["n_total_rows"] = f"{dev['n_rows'] + res['n_rows']:,}"
     nums["leaderboard"] = leaderboard(res)

@@ -29,6 +29,15 @@
   "other|red": 0,
   "other|green": 0
  },
+ "admit_kappa_weighted": 0.5862878418567032,
+ "admit_kappa_raw": 0.5925925925925882,
+ "admit_in_red": {
+  "n": 60,
+  "rules": 8,
+  "reader": 16
+ },
+ "not_green_by_rules": 0.19257460097154755,
+ "not_green_by_reader": 0.1786062919269026,
  "by_scaffold": {
   "_mini-v1.": {
    "n": 117,

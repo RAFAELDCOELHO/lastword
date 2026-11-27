@@ -19,13 +19,67 @@ Everything here happened after the held-out trajectories were first read. The ru
    six pairs were chosen after the held-out data was read, by matching model identifiers.
 
 4. **What kind of failure a red is.** Not pre-registered. One entry's red patches resolved more
-   often than its green ones; reading them showed import errors, not failing tests. A second pass
-   (`src/lastword/posthoc.py`) re-reads the last run of every red trajectory and sorts it by a
-   pattern on the output: test summary with failures, import or missing-file error, other. The
-   rule files are untouched. Result: green's odds ratio is 0.90 [0.59, 1.36] against reds of the
-   first kind, 0.94 [0.58, 1.55] against the second, 3.54 [2.47, 5.29] against the third. H1
-   as pre-registered pools the three (1.52 [1.19, 1.97]) and stands as written, but the pooled number
-   should be read with this split. The split has not been checked by a blind reader.
+   often than its green ones; reading them showed missing-module errors, not failing tests. A
+   second pass (`src/lastword/posthoc.py`) re-reads the last run of every red trajectory and sorts
+   it by a pattern on the output: test summary with failures, missing module, other. The pattern
+   was written while looking at held-out data and no reader has checked it. Green's odds ratio is
+   0.90 [0.59, 1.36] against the first kind, 1.08 [0.62, 1.86] against the second,
+   2.59 [1.80, 3.91] against the third.
+5. **Small additions.** Also computed after the first held-out run and not pre-registered: the
+   count of flat contradictions (6), the per-entry direction of the green effect
+   (25 of 34 entries; exceptions: GPT 5 mini (2025-08-07) (medium), GPT 5 nano (2025-08-07) (medium), GPT 5.1 Codex (medium), Devstral Small (2512), Claude 4.5 Opus (high), Claude 4.6 Opus, GPT 5.2 (high), GPT 5 mini, Gemini 3.5 Flash), reader agreement by scaffold
+   generation, agreement on the "admits a problem" label (kappa 0.59), and the
+   not-green share by the reader's labels.
+
+## Analyses added in answer to an independent review
+
+A second model (Claude Opus, read-only access, not shown the author's conclusions) reviewed the
+repository after the first results were written. It reproduced the headline numbers and found the
+following, each then recomputed by `posthoc.py`:
+
+- **The pooled effect is carried by weaker models.** Odds ratios by strength third (failed run /
+  no run): weakest 1.99 [1.41, 2.91] / 3.80 [2.97, 4.93]; middle 1.52 [1.00, 2.34] / 1.22 [0.90, 1.64];
+  strongest 0.83 [0.50, 1.36] / 0.82 [0.47, 1.37]. By scaffold generation: 1.x 2.43 [1.78, 3.39] /
+  2.51 [2.03, 3.12]; 2.0.0 0.81 [0.45, 1.41] / 0.72 [0.42, 1.20].
+- **Intervals.** One effect per entry and per task (logistic model, task bootstrap): 1.43 [1.07, 1.85] and
+  1.60 [1.27, 1.99]. Mantel-Haenszel with entries resampled instead of tasks: [1.03, 2.46] and [1.33, 3.19].
+  The Cochran-Mantel-Haenszel p-values assume independent trajectories and are optimistic. The
+  strength thirds come from published scores, which include the held-out tasks' outcomes.
+- **The scaffold 2.0.0 environment.** Some command hit a missing module in 94.3% of
+  2.0.0 trajectories, against 26.4% under 1.x. The same-model comparison therefore
+  mixes scaffold, environment and reasoning effort, and the meaning of both red and green in 2.0.0
+  entries is weaker.
+- **Regressions.** Two artefacts were removed from the reported rates: 302 of
+  1,344 cases where every previously passing test failed, and sympy tasks, whose test ids
+  the frozen rules cannot map to a file. Before: seen 4.8% [2.7, 7.1], file run
+  22.0% [18.1, 25.7]. After: seen 6.0% [3.5, 8.6], file run 28.6% [24.1, 33.0].
+- **The "admits a problem" label** was never validated and undercounts (8/60 by the
+  rules against 16/60 by the reader in the failed-run stratum).
+
+## Known errors of the frozen rules
+
+Found by the review and by reading disagreements with the reader. The rules are left as frozen;
+sizes are the reviewer's estimates from samples, not measurements.
+
+| Error | Direction | Estimated size |
+|---|---|---|
+| A verification script that contains `.write(` and names a source file is taken for an edit; so is a redirect to a file whose name ends with a source file's name, and `rm`/`cp` of a file with the same base name. The run that follows is then not counted. | too many unverified | about 5% of unverified, 0.7 points of the share |
+| `bash -lc "..."`: the quoted body is ignored, so an edit inside it is missed and the command counts as a run | too few unverified | a few trajectories, mostly one entry |
+| A `git stash` ... `git stash pop` round trip counts as an edit | too many unverified | 32 trajectories |
+| Non-zero exit codes that are not failures (pylint with messages, pytest exit 5) count as red | too many red | 26 of 987 reds |
+| Build output and scratch directories are sometimes taken for source files | either | about 1.5% of rows |
+| `python -m lastword.show` marks a failed `sed`/`git apply` as an edit, unlike `analyze` | display only | |
+
+Net effect, judged by the blind reader's labels: the not-green share in the validation mix is
+17.9% by the reader and 19.3% by the rules.
+
+## Other notes
+
+- The pre-registration names `data/MANIFEST.tsv`; the tracked copy is `MANIFEST.tsv` at the
+  repository root and was added after the freeze.
+- The freeze is a local git commit. Nothing outside this machine timestamps it.
+- H4: entries are not independent (one model appears in up to three) and release date is
+  confounded with model strength and harness version.
 
 ## Outcome of the validation rule
 
@@ -43,6 +97,8 @@ The blind reader was an LLM. The human pass named in the pre-registration has no
 | H1 with tracebacks and timeouts counted as red | odds ratio 1.47 [1.17, 1.86] | 1.52 [1.19, 1.97] |
 | H1 with strata = task only (no ability tier) | 1.86 [1.48, 2.35] | 1.52 [1.19, 1.97] |
 | H2 with strata = task only | 2.91 [2.44, 3.48] | 2.06 [1.72, 2.48] |
+| H1 / H2 with one effect per entry and per task | 1.43 [1.07, 1.85] / 1.60 [1.27, 1.99] | 1.52 [1.19, 1.97] / 2.06 [1.72, 2.48] |
+| H1 / H2 intervals, entries resampled | [1.03, 2.46] / [1.33, 3.19] | task bootstrap |
 | Reader agreement, scaffold 1.x entries only | kappa 0.90 (n=117) (unweighted) | 0.91 (all, unweighted) |
 | Reader agreement, scaffold 2.x entries only | kappa 0.93 (n=63) (unweighted) | |
 

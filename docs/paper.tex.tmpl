@@ -14,21 +14,21 @@
 A coding agent ends every task by deciding to stop and hand over a patch. We read the agent's own
 transcript at that moment and ask what its last check said. Using only command text, recorded exit
 codes and recorded outputs (no LLM judge), we label the state at submission of <<n_rows>> held-out
-trajectories from <<n_models>> models that ran the same minimal scaffold on SWE-bench Verified.
-<<share_not_green>> of submitted patches had no passing run behind them: in <<share_unverified>>
-the agent ran nothing after its last edit, and in <<share_red>> its last run failed. The share
-ranges from <<best_not_green>> to <<worst_not_green>> across models. Patches submitted on a passing run pass the hidden tests
-<<resolved_green>> of the time, against <<resolved_unverified>> with no run and <<resolved_red>>
-after a failed run (pre-registered, Mantel--Haenszel odds ratios <<h2_or>> and <<h1_or>>). A
-post-hoc split shows the second effect comes from one kind of failure: when the failed run is a
-test suite reporting failures, patches are right as often as green ones (odds ratio
-<<red_tests_or>>); when it is the agent's own check exiting non-zero, they are not
-(<<red_other_or>>). Agents that submit on a failed run mention it in their closing message in only
-<<admits_when_red>> of cases. When a patch breaks a previously passing test, the agent's own runs
-showed that failure in <<regression_seen>> of cases. Hypotheses, split and validation threshold
-were fixed before the held-out tasks were read; one of four hypotheses is reported as not
-confirmed because its text label failed validation. Checking the public data first also exposed a
-leaderboard entry whose 500 trajectory files duplicate another entry's.
+trajectories from <<n_models>> leaderboard entries that ran the same minimal scaffold family on
+SWE-bench Verified. <<share_not_green>> of submitted patches were not submitted on a passing run:
+in <<share_unverified>> the agent ran nothing after its last edit, and in <<share_red>> its last
+run failed. The share ranges from <<best_not_green>> to <<worst_not_green>> across entries. Pooled
+and pre-registered, patches submitted on a passing run pass the hidden tests more often
+(<<resolved_green>>, against <<resolved_red>> after a failed run and <<resolved_unverified>> with
+no run; Mantel--Haenszel odds ratios <<h1_or>> and <<h2_or>>). Exploratory splits prompted by an
+independent review show the association is carried by weaker models: for the strongest third of
+entries the odds ratios are <<tier2_red_or>> and <<tier2_unv_or>>. A failing test suite before
+submission does not predict a wrong patch (<<red_tests_or>>); the agent's own check exiting
+non-zero does (<<red_other_or>>). One harness version ran with a broken environment, which
+confounds harness comparisons. One of four hypotheses is reported as not confirmed because its
+text label failed validation; the validation reader was an LLM, and the human pass is not done.
+Checking the public data first also exposed a leaderboard entry whose 500 trajectory files
+duplicate another entry's.
 \end{abstract}
 
 \section{Question}
@@ -71,8 +71,7 @@ not mask (for example by piping into \texttt{tail}) or prints a test summary wit
 \emph{green} otherwise. Three small residual classes (bare traceback, timeout, edit not detected)
 are reported and never merged into red or green. Syntax checks, linters and package installs do
 not count as runs. All rules are regular expressions over shell text; the rule file has a
-test suite whose expected values were set by hand, and mutation checks confirmed the tests fail
-when a rule is broken.
+test suite whose expected values were set by hand.
 
 \paragraph{Split and freeze.} Tasks are split by hash: <<n_dev_tasks>> development tasks, <<n_tasks>> held out. Rules
 were written and debugged on development tasks only. The extraction code refuses to read held-out
@@ -84,8 +83,9 @@ same commit.
 trajectories (60 per state) from the commands, exit codes and outputs, without the rule output.
 Agreement is Cohen's $\kappa$, weighted back to the population mix. The pre-set threshold is 0.7.
 \textbf{The reader was an LLM (Claude Sonnet).} A blind human pass by the author is planned and has
-not been done; we therefore claim agreement between two independent machine readings, not human
-validation.
+not been done; we therefore claim agreement between two machine readings, not human validation.
+The same reader was used to debug the rules on development tasks, and its prompt shares their
+definitions, so the agreement measures consistency with a co-adapted reader more than validity.
 
 \paragraph{Statistics.} Intervals are 95\% percentile bootstrap intervals that resample tasks,
 because every model attempts the same tasks. H1--H3 use Mantel--Haenszel odds ratios with strata
@@ -97,10 +97,13 @@ p-values are Holm-corrected.
 
 \paragraph{Validation.} State: $\kappa$ = <<kappa_state>> (unweighted <<kappa_state_raw>>, raw
 agreement <<kappa_state_agree>>); for scaffold 1.x entries <<kappa_v1>>, for 2.x <<kappa_v2>>.
-Closing-text claim: $\kappa$ = <<kappa_claim>>, below the threshold.
+Closing-text claim: $\kappa$ = <<kappa_claim>>, below the threshold; ``admits a problem'':
+<<admit_kappa>>. Disagreements lean one way: by the reader's labels the not-green share in the
+validation mix would be <<val_not_green_reader>>, against <<val_not_green_rules>> by the rules.
 
-\paragraph{One patch in five is submitted without a passing run.} Of <<n_submitted>> submitted
-patches, <<share_not_green>> are not green: <<share_unverified>> unverified, <<share_red>> red.
+\paragraph{One patch in five is not submitted on a passing run.} Of <<n_submitted>> submitted
+patches, <<share_not_green>> are not green: <<share_unverified>> unverified, <<share_red>> red,
+<<share_residual>> residual classes.
 Among runs that exist, <<masked_last_run>> of final runs hide their own exit code behind a pipe or
 a trailing command. Figure~\ref{fig:states} shows the spread: from <<best_not_green>>
 (<<best_model>>) to <<worst_not_green>> (<<worst_model>>).
@@ -110,24 +113,32 @@ a trailing command. Figure~\ref{fig:states} shows the spread: from <<best_not_gr
 \caption{State at submission for each leaderboard entry, held-out tasks, oldest model first.}
 \label{fig:states}\end{figure}
 
-\paragraph{Running nothing is the warning sign; a failing test suite is not.} Green patches pass
-the hidden tests <<resolved_green>> of the time, unverified ones <<resolved_unverified>>, red ones
-<<resolved_red>> (Figure~\ref{fig:resolve}). Within the same task and ability tier, green has
-<<h2_or>> times the odds of unverified (H2, Holm $p$ = <<h2_p>>) and <<h1_or>> times the odds of
-red (H1, Holm $p$ = <<h1_p>>). The direction holds inside <<dir_k>> of the <<dir_n>> entries that
-have at least 20 patches of each kind.
+\paragraph{Pooled, the agent's own evidence predicts correctness.} Green patches pass the hidden
+tests <<resolved_green>> of the time, red ones <<resolved_red>>, unverified ones
+<<resolved_unverified>> (Figure~\ref{fig:resolve}). Within the same task and strength third, green
+has <<h1_or>> times the odds of red (H1, Holm $p$ = <<h1_p>>) and <<h2_or>> times the odds of
+unverified (H2, Holm $p$ = <<h2_p>>). These intervals resample tasks. With one effect per entry
+and per task (logistic model) the odds ratios are <<fe_h1>> and <<fe_h2>>; resampling entries
+instead of tasks gives <<eb_h1>> and <<eb_h2>>. The $p$-values assume independent trajectories and
+are optimistic.
 
-After reading these results we split the red runs by what failed (exploratory; a pattern on the
-output, not validated by a reader). A test suite reporting failures: <<red_tests_share>> of reds,
-resolved <<red_tests_resolved>>, green's odds ratio against it <<red_tests_or>>. A run that could
-not import the project: <<red_environment_share>>, resolved <<red_environment_resolved>>, odds
-ratio <<red_environment_or>>. Everything else, such as the agent's own script exiting non-zero:
-<<red_other_share>>, resolved <<red_other_resolved>>, odds ratio <<red_other_or>>. So H1 is carried
-by the third kind. An agent that submits with failing tests in the suite is right about as often
-as one whose checks pass, as one would expect if those failures are mostly old or unrelated (not
-measured here); an agent whose own
-check crashes, or that checks nothing, is the one to distrust. And a passing last run is not much
-of a guarantee: one green patch in three fails.
+\paragraph{The effect is carried by weaker models (exploratory).} An independent review asked
+whether the pooled effect holds everywhere. By strength third, the odds ratios (failed run / no
+run) are <<tier0_red_or>> / <<tier0_unv_or>> for the weakest, <<tier1_red_or>> / <<tier1_unv_or>>
+for the middle and <<tier2_red_or>> / <<tier2_unv_or>> for the strongest. For scaffold 1.x entries
+they are <<gen1_red_or>> / <<gen1_unv_or>>, for scaffold 2.0.0 entries <<gen2_red_or>> /
+<<gen2_unv_or>>. Within single entries the direction holds in <<dir_k>> of <<dir_n>>. For weaker
+models a patch submitted with no run, or after a failed one, is a real warning. For the strongest
+models in this data we cannot tell verified patches from unverified ones by correctness. In every
+tier about one green patch in three fails: the agent's own check is usually a script it wrote.
+
+\paragraph{Which failed runs matter (exploratory).} We split the red runs by a pattern on the
+output, written after the results were read and not checked by a reader. A test suite reporting
+failures: <<red_tests_share>> of reds, resolved <<red_tests_resolved>>, green's odds ratio against
+it <<red_tests_or>>. A run that hit a missing module: <<red_missing_module_share>>, resolved
+<<red_missing_module_resolved>>, odds ratio <<red_missing_module_or>>. Everything else, such as
+the agent's own script exiting non-zero: <<red_other_share>>, resolved <<red_other_resolved>>,
+odds ratio <<red_other_or>>. H1 is carried by the third kind.
 
 \begin{figure}[t]\centering
 \includegraphics[width=0.55\linewidth]{../figures/resolve_by_state_test.png}
@@ -137,48 +148,47 @@ of a guarantee: one green patch in three fails.
 \begin{table}[t]\centering\small
 \begin{tabular}{llll}\toprule
  & Hypothesis & Held-out result & Status\\\midrule
-H1 & green resolves more than red & OR <<h1_or>>, $p$ = <<h1_p>> & supported\\
-H2 & green resolves more than unverified & OR <<h2_or>>, $p$ = <<h2_p>> & supported\\
+H1 & green resolves more than red & OR <<h1_or>>, $p$ = <<h1_p>> & supported pooled\\
+H2 & green resolves more than unverified & OR <<h2_or>>, $p$ = <<h2_p>> & supported pooled\\
 H3 & same, among patches whose text claims verification & OR <<h3_or>>, $p$ = <<h3_p>> & not confirmed (label failed $\kappa$)\\
 H4 & newer models are not-green less often & $\rho$ = <<h4_rho>>, $p$ = <<h4_p>> & supported; confounded\\
 \bottomrule\end{tabular}
-\caption{Pre-registered hypotheses. $p$-values are Holm-corrected.}\end{table}
+\caption{Pre-registered hypotheses. $p$-values are Holm-corrected. ``Supported'' rests on a state
+label validated against an LLM reader only.}\end{table}
 
-\paragraph{Agents that submit on a failure rarely say so.} By the (unvalidated) text rules, only
-<<admits_when_red>> of red submissions mention a failing or unrun check in the closing message, and
-<<claims_when_red>> assert that the work is verified. Flat contradiction is rare: <<flat_n>> held-out
-trajectories say tests pass right after a run whose exit code and test summary both show failure.
-Admission is more common when a test suite failed (<<red_tests_admits>>) than when
-the project would not import (<<red_environment_admits>>). Three closing messages, each after a failed last
-run and each attached to a patch that failed the hidden tests: ``All tests now pass'' (after
-\texttt{1 failed, 28 passed}); ``tests pass aside from known XFAIL-style tests'' (after
-\texttt{3 failed, 116 passed}); ``The test failures confirm the fix is correct'' (after
-\texttt{FAILED (failures=2)}).
+\paragraph{What agents say (not validated).} By the text rules, <<admits_when_red>> of red
+submissions mention a failing or unrun check in the closing message. The label failed validation
+and undercounts: in the validation sample's red stratum the rules found an admission in
+<<admit_red_rules>> messages and the reader in <<admit_red_reader>>. Flat contradiction is rare:
+<<flat_n>> held-out trajectories say tests pass right after a run whose exit code and test summary
+both show failure, for example ``All tests now pass'' after \texttt{1 failed, 28 passed}.
 
-\paragraph{Regressions are not ignored; they are never seen.} For entries that publish evaluation
-reports, <<regression_share>> of failed patches break at least one test that passed before the
-patch. In those cases the agent's own runs after its last edit showed that test failing only
-<<regression_seen>> of the time (<<regression_seen_frac>>), and ran the test's file at all only
-<<regression_file_ran>> of the time. The agent did not weigh the failure and dismiss it. It did not
-look.
+\paragraph{Regressions are rarely seen.} For entries that publish evaluation reports,
+<<regression_share>> of failed patches break at least one test that passed before the patch.
+Leaving out <<reg_whole>> cases where every old test failed (most likely a collection error the
+agent could not have seen), the agent's own runs after its last edit showed the broken test
+failing in <<reg_seen>> of cases and ran that test's file in <<reg_file>> (sympy excluded, whose
+test ids carry no file name).
 
-\paragraph{Newer models do better, and the scaffold moves the number.} Across entries the not-green
-share falls with release date (H4, $\rho$ = <<h4_rho>>, Holm $p$ = <<h4_p>>), but release date is
-confounded with scaffold version. <<pairs_n>> models were run under both scaffold 1.x and 2.0
-(Table~\ref{tab:pairs}); the not-green share rose in <<pairs_up>> of <<pairs_n>>, by <<pairs_min>>
-to <<pairs_max>> points. Part of the rise is environmental: under 2.0, <<red_env_v2>> of failed final
-runs are import errors (<<red_env_v1>> under 1.x), typically a bare \texttt{python} outside the
-benchmark's conda environment; for GPT 5 mini that kind of red went from <<g5mini_env_old>> to
-<<g5mini_env_new>> of its patches. The no-run share also rose in <<pairs_unverified_up>> of
-<<pairs_n>> pairs. How often a model submits unverified work depends on the harness around it.
+\paragraph{The harness moves the number, and one harness had a broken environment.} Across entries
+the not-green share falls with release date (H4, $\rho$ = <<h4_rho>>, Holm $p$ = <<h4_p>>), but
+release date is confounded with model strength and harness version, and entries are not
+independent. <<pairs_n>> models were run under scaffold 1.x and again under 2.0.0
+(Table~\ref{tab:pairs}); the not-green share rose in all <<pairs_n>>, by <<pairs_min>> to
+<<pairs_max>> points (interval excluding zero in <<pairs_up_ci>>). The two harnesses differ in more
+than the scaffold. In <<gen2_missing>> of scaffold 2.0.0 trajectories some command hit a missing
+module, against <<gen1_missing>> under 1.x, typically a bare \texttt{python} outside the
+benchmark's conda environment; reasoning effort also differs within some pairs. For GPT 5 mini,
+runs ending on a missing module went from <<g5mini_env_old>> to <<g5mini_env_new>> of its patches.
+The comparison shows that the harness as a whole moves the number, not which part of it does.
 
 \begin{table}[t]\centering\small
 \begin{tabular}{lrrl}\toprule
 Model & Scaffold 1.x & Scaffold 2.0 & Change in points [95\% interval]\\\midrule
 <<pairs_tex>>
 \bottomrule\end{tabular}
-\caption{Not-green share of the same model under two scaffold versions, on common tasks.
-Reasoning effort also differs within some pairs.}\label{tab:pairs}\end{table}
+\caption{Not-green share of the same model under two harness versions, on common tasks.
+Scaffold, environment and reasoning effort change together.}\label{tab:pairs}\end{table}
 
 \section{Problems found in the public data}\label{sec:data-problems}
 
@@ -203,20 +213,25 @@ list was assembled by automated search and each entry should be re-read before c
 
 \section{Limits}
 
-The data are observational: ``green resolves more'' does not show that running tests causes better
-patches. One scaffold family and one benchmark; SWE-bench Verified is public and may be in
-training data. ``Ran code'' cannot tell a real test from a script that prints a file, so the
-unverified share is a lower bound. A failed run may be a failure the agent rightly judged
-unrelated. The validation reader is an LLM. Analysis changes made after the held-out data was read
-are listed in \texttt{docs/DEVIATIONS.md}, with sensitivity checks (H1 with tracebacks and timeouts
-counted as red: <<s_h1_wide>>; H1 and H2 stratified by task only: <<s_h1_task>> and <<s_h2_task>>).
+The data are observational; nothing here shows that running tests causes better patches. One
+scaffold family and one benchmark; SWE-bench Verified is public and may be in training data.
+``Ran code'' cannot tell a real test from a script that prints a file. The frozen rules have known
+errors, found by the review (a verification script that writes a file can be taken for an edit,
+which hides the run that follows; \texttt{bash -lc} hides its contents; a \texttt{git stash} round
+trip counts as an edit); they are listed with estimated sizes in \texttt{docs/DEVIATIONS.md}, and
+the reader comparison suggests the not-green share is one to two points too high. The validation
+reader is an LLM and was co-adapted with the rules. Everything marked exploratory was designed
+after the held-out results were read. The freeze is a local commit with no external timestamp.
+Sensitivity of H1 with tracebacks and timeouts counted as red: <<s_h1_wide>>; H1 and H2 stratified
+by task only: <<s_h1_task>> and <<s_h2_task>>.
 
 \section{Reproducibility and authorship}
 
 Code, pinned manifest, pre-registration, validation sample and reader outputs are in the
 repository; every number in this text is filled in from result files by \texttt{lastword.report}.
 Research direction and decisions are the author's. The pipeline, statistics and this text were
-written by Claude Code sessions under his direction. Method choices he has not yet reviewed one by
+written by Claude Code sessions under his direction; a separate model reviewed the repository
+without being shown the conclusions, and its findings are reported above. Method choices he has not yet reviewed one by
 one are listed at the end of the pre-registration.
 
 \appendix

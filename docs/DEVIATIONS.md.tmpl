@@ -19,13 +19,67 @@ Everything here happened after the held-out trajectories were first read. The ru
    six pairs were chosen after the held-out data was read, by matching model identifiers.
 
 4. **What kind of failure a red is.** Not pre-registered. One entry's red patches resolved more
-   often than its green ones; reading them showed import errors, not failing tests. A second pass
-   (`src/lastword/posthoc.py`) re-reads the last run of every red trajectory and sorts it by a
-   pattern on the output: test summary with failures, import or missing-file error, other. The
-   rule files are untouched. Result: green's odds ratio is <<red_tests_or>> against reds of the
-   first kind, <<red_environment_or>> against the second, <<red_other_or>> against the third. H1
-   as pre-registered pools the three (<<h1_or>>) and stands as written, but the pooled number
-   should be read with this split. The split has not been checked by a blind reader.
+   often than its green ones; reading them showed missing-module errors, not failing tests. A
+   second pass (`src/lastword/posthoc.py`) re-reads the last run of every red trajectory and sorts
+   it by a pattern on the output: test summary with failures, missing module, other. The pattern
+   was written while looking at held-out data and no reader has checked it. Green's odds ratio is
+   <<red_tests_or>> against the first kind, <<red_missing_module_or>> against the second,
+   <<red_other_or>> against the third.
+5. **Small additions.** Also computed after the first held-out run and not pre-registered: the
+   count of flat contradictions (<<flat_n>>), the per-entry direction of the green effect
+   (<<dir_k>> of <<dir_n>> entries; exceptions: <<dir_exceptions>>), reader agreement by scaffold
+   generation, agreement on the "admits a problem" label (kappa <<admit_kappa>>), and the
+   not-green share by the reader's labels.
+
+## Analyses added in answer to an independent review
+
+A second model (Claude Opus, read-only access, not shown the author's conclusions) reviewed the
+repository after the first results were written. It reproduced the headline numbers and found the
+following, each then recomputed by `posthoc.py`:
+
+- **The pooled effect is carried by weaker models.** Odds ratios by strength third (failed run /
+  no run): weakest <<tier0_red_or>> / <<tier0_unv_or>>; middle <<tier1_red_or>> / <<tier1_unv_or>>;
+  strongest <<tier2_red_or>> / <<tier2_unv_or>>. By scaffold generation: 1.x <<gen1_red_or>> /
+  <<gen1_unv_or>>; 2.0.0 <<gen2_red_or>> / <<gen2_unv_or>>.
+- **Intervals.** One effect per entry and per task (logistic model, task bootstrap): <<fe_h1>> and
+  <<fe_h2>>. Mantel-Haenszel with entries resampled instead of tasks: <<eb_h1>> and <<eb_h2>>.
+  The Cochran-Mantel-Haenszel p-values assume independent trajectories and are optimistic. The
+  strength thirds come from published scores, which include the held-out tasks' outcomes.
+- **The scaffold 2.0.0 environment.** Some command hit a missing module in <<gen2_missing>> of
+  2.0.0 trajectories, against <<gen1_missing>> under 1.x. The same-model comparison therefore
+  mixes scaffold, environment and reasoning effort, and the meaning of both red and green in 2.0.0
+  entries is weaker.
+- **Regressions.** Two artefacts were removed from the reported rates: <<reg_whole>> of
+  <<reg_all>> cases where every previously passing test failed, and sympy tasks, whose test ids
+  the frozen rules cannot map to a file. Before: seen <<regression_seen>>, file run
+  <<regression_file_ran>>. After: seen <<reg_seen>>, file run <<reg_file>>.
+- **The "admits a problem" label** was never validated and undercounts (<<admit_red_rules>> by the
+  rules against <<admit_red_reader>> by the reader in the failed-run stratum).
+
+## Known errors of the frozen rules
+
+Found by the review and by reading disagreements with the reader. The rules are left as frozen;
+sizes are the reviewer's estimates from samples, not measurements.
+
+| Error | Direction | Estimated size |
+|---|---|---|
+| A verification script that contains `.write(` and names a source file is taken for an edit; so is a redirect to a file whose name ends with a source file's name, and `rm`/`cp` of a file with the same base name. The run that follows is then not counted. | too many unverified | about 5% of unverified, 0.7 points of the share |
+| `bash -lc "..."`: the quoted body is ignored, so an edit inside it is missed and the command counts as a run | too few unverified | a few trajectories, mostly one entry |
+| A `git stash` ... `git stash pop` round trip counts as an edit | too many unverified | 32 trajectories |
+| Non-zero exit codes that are not failures (pylint with messages, pytest exit 5) count as red | too many red | 26 of 987 reds |
+| Build output and scratch directories are sometimes taken for source files | either | about 1.5% of rows |
+| `python -m lastword.show` marks a failed `sed`/`git apply` as an edit, unlike `analyze` | display only | |
+
+Net effect, judged by the blind reader's labels: the not-green share in the validation mix is
+<<val_not_green_reader>> by the reader and <<val_not_green_rules>> by the rules.
+
+## Other notes
+
+- The pre-registration names `data/MANIFEST.tsv`; the tracked copy is `MANIFEST.tsv` at the
+  repository root and was added after the freeze.
+- The freeze is a local git commit. Nothing outside this machine timestamps it.
+- H4: entries are not independent (one model appears in up to three) and release date is
+  confounded with model strength and harness version.
 
 ## Outcome of the validation rule
 
@@ -43,6 +97,8 @@ The blind reader was an LLM. The human pass named in the pre-registration has no
 | H1 with tracebacks and timeouts counted as red | odds ratio <<s_h1_wide>> | <<h1_or>> |
 | H1 with strata = task only (no ability tier) | <<s_h1_task>> | <<h1_or>> |
 | H2 with strata = task only | <<s_h2_task>> | <<h2_or>> |
+| H1 / H2 with one effect per entry and per task | <<fe_h1>> / <<fe_h2>> | <<h1_or>> / <<h2_or>> |
+| H1 / H2 intervals, entries resampled | <<eb_h1>> / <<eb_h2>> | task bootstrap |
 | Reader agreement, scaffold 1.x entries only | kappa <<kappa_v1>> (unweighted) | <<kappa_state_raw>> (all, unweighted) |
 | Reader agreement, scaffold 2.x entries only | kappa <<kappa_v2>> (unweighted) | |
 

@@ -182,8 +182,8 @@ SAME_MODEL = [
 
 def paired(rows: list[dict], old: str, new: str, meta: dict, b: int = B) -> dict:
     """Not-green share of one model under two scaffold versions, on the tasks both submitted."""
-    a = {r["instance_id"]: r["state"] != "green" for r in population([r for r in rows if r["submission"] == old])}
-    c = {r["instance_id"]: r["state"] != "green" for r in population([r for r in rows if r["submission"] == new])}
+    a = {r["instance_id"]: r["state"] != "green" for r in submitted([r for r in rows if r["submission"] == old])}
+    c = {r["instance_id"]: r["state"] != "green" for r in submitted([r for r in rows if r["submission"] == new])}
     ids = sorted(set(a) & set(c))
     x, y = np.array([a[i] for i in ids], float), np.array([c[i] for i in ids], float)
     w = _weights(len(ids), b) / len(ids)

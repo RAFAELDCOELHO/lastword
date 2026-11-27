@@ -47,9 +47,9 @@ ol{margin:0;padding-left:20px;max-width:68ch} li{margin-bottom:6px}
 <p class="muted">Data: the SWE-bench Verified "bash-only" leaderboard (one minimal scaffold, mini-SWE-agent). Numbers below come from 393 held-out tasks that no rule was tuned on; brackets are 95% intervals over tasks.</p>
 </header>
 <section class="facts">
-<div class="fact"><b>21.9%</b><span>of submitted patches had no passing run behind them: 13.6% ran nothing after the last edit, 6.5% submitted after a failed run.</span></div>
+<div class="fact"><b>21.9%</b><span>of submitted patches were not submitted on a passing run: 13.6% ran nothing after the last edit, 6.5% submitted after a failed run.</span></div>
 <div class="fact"><b>3.1% to 64.1%</b><span>is the range across models on the same tasks (Claude 4.5 Sonnet to GPT 4.1).</span></div>
-<div class="fact"><b>14.2%</b><span>of agents that submit after a failed run mention a failing or unrun check in their closing message (text label not validated).</span></div>
+<div class="fact"><b>3.80× vs 0.82×</b><span>are the odds of a correct patch after a passing run against no run, for the weakest and the strongest third of models. Not verifying is a warning for weak models; for strong ones we see no sign of it.</span></div>
 </section>
 <section>
 <h2>State at submission, per model</h2>
@@ -100,26 +100,35 @@ ol{margin:0;padding-left:20px;max-width:68ch} li{margin-bottom:6px}
 <p class="muted" style="margin-top:10px">Select a column heading to sort. "Resolved" is the leaderboard's own verdict (hidden tests). "n&lt;20": too few not-green patches for a rate. One entry publishes no verdicts.</p>
 </section>
 <section>
-<h2>Running nothing is the warning sign; a failing test suite is not</h2>
-<p>Share of patches that pass the hidden tests, by what the agent's last run showed. Comparing models of similar strength on the same task, a passing run has 2.06 [1.72, 2.48] times the odds of no run and 1.52 [1.19, 1.97] times the odds of a failed run. One green patch in three still fails.</p>
+<h2>Does it matter for correctness? Pooled, yes. For the strongest models, no sign of it</h2>
+<p>Share of patches that pass the hidden tests, by what the agent's last run showed. Pooled over all entries and pre-registered: within the same task and strength third, a passing run has 1.52 [1.19, 1.97] times the odds of a failed run and 2.06 [1.72, 2.48] times the odds of no run. One green patch in three still fails.</p>
 <div class="rows"><div class="row"><span>Last run passed</span><div class="track" title="66.9% [63.3, 70.4], n=11635"><i style="left:0;width:66.9%;background:var(--green)"></i><b style="left:calc(66.9% + 8px)">66.9% <span class="muted">[63.3, 70.4]</span></b></div></div>
 <div class="row"><span>Last run failed</span><div class="track" title="56.8% [51.5, 62.0], n=977"><i style="left:0;width:56.8%;background:var(--red)"></i><b style="left:calc(56.8% + 8px)">56.8% <span class="muted">[51.5, 62.0]</span></b></div></div>
 <div class="row"><span>No run after last edit</span><div class="track" title="52.9% [48.7, 57.2], n=1798"><i style="left:0;width:52.9%;background:var(--unverified)"></i><b style="left:calc(52.9% + 8px)">52.9% <span class="muted">[48.7, 57.2]</span></b></div></div></div>
-<p style="margin-top:18px">A split of the failed runs, done after the results were in (exploratory, a pattern on the output, not validated by a reader), shows which failures matter:</p>
+<p style="margin-top:18px">An independent review asked whether that holds everywhere. It does not (exploratory):</p>
+<div class="scroll"><table><thead><tr><th>Entries</th><th>Passing run vs failed run</th><th>Passing run vs no run</th></tr></thead><tbody>
+<tr><td>weakest third (14 entries)</td><td>1.99 [1.41, 2.91]</td><td>3.80 [2.97, 4.93]</td></tr>
+<tr><td>middle third (13)</td><td>1.52 [1.00, 2.34]</td><td>1.22 [0.90, 1.64]</td></tr>
+<tr><td>strongest third (14)</td><td>0.83 [0.50, 1.36]</td><td>0.82 [0.47, 1.37]</td></tr>
+<tr><td>scaffold 1.x entries</td><td>2.43 [1.78, 3.39]</td><td>2.51 [2.03, 3.12]</td></tr>
+<tr><td>scaffold 2.0.0 entries</td><td>0.81 [0.45, 1.41]</td><td>0.72 [0.42, 1.20]</td></tr>
+</tbody></table></div>
+<p class="muted" style="margin-top:10px">Odds ratios with 95% intervals over tasks. Resampling entries instead of tasks widens the pooled intervals to [1.03, 2.46] and [1.33, 3.19].</p>
+<p style="margin-top:18px">And not every failed run is the same (exploratory, a pattern on the output, not validated by a reader):</p>
 <div class="scroll"><table><thead><tr><th>The failed last run was</th><th>Share of failed runs</th><th>Resolved</th><th>Odds of a passing run against it</th></tr></thead><tbody>
 <tr><td>a test suite reporting failures</td><td>38.0%</td><td>65.1% [57.1, 72.6]</td><td>0.90 [0.59, 1.36]</td></tr>
-<tr><td>a run that could not import the project</td><td>25.5%</td><td>56.0% [48.3, 63.6]</td><td>0.94 [0.58, 1.55]</td></tr>
-<tr><td>anything else, such as the agent's own script exiting non-zero</td><td>36.5%</td><td>48.6% [42.1, 55.4]</td><td>3.54 [2.47, 5.29]</td></tr>
+<tr><td>a run that hit a missing module</td><td>19.5%</td><td>57.8% [49.2, 66.3]</td><td>1.08 [0.62, 1.86]</td></tr>
+<tr><td>anything else, such as the agent's own script exiting non-zero</td><td>42.6%</td><td>48.8% [42.7, 55.3]</td><td>2.59 [1.80, 3.91]</td></tr>
 </tbody></table></div>
-<p style="margin-top:12px">An agent that submits with failing tests in the suite is right about as often as one whose checks all pass. An agent whose own check crashes, or that checks nothing, is the one to distrust.</p>
+<p style="margin-top:12px">Submitting with failing tests in the suite does not predict a wrong patch here. The agent's own check crashing does.</p>
 </section>
 <section>
-<h2>When a patch breaks an old test, the agent almost never saw it</h2>
-<p>In 33.5% of failed patches (entries that publish evaluation reports), the hidden tests include a test that passed before the patch and fails after it. The agent's own runs after its last edit showed that test failing in 4.8% of those cases (65/1,344), and ran that test's file at all in 22.0%.</p>
+<h2>Regressions are rarely seen</h2>
+<p>In 33.5% of failed patches (entries that publish evaluation reports), a test that passed before the patch fails after it. Leaving out 302 cases where every old test failed, the agent's own runs after its last edit showed the broken test failing in 6.0% of cases, and ran that test's file in 28.6%.</p>
 </section>
 <section>
-<h2>Same model, newer scaffold</h2>
-<p>6 models were run under scaffold 1.x and again under 2.0. The not-green share rose in 6 of 6. Part of it is the environment: under 2.0, 44.1% of failed final runs are import errors (10.6% under 1.x), typically a bare <code>python</code> outside the benchmark's conda environment. Reasoning effort also differs inside some pairs, so this is not a clean experiment; it is enough to say the number depends on the harness around the model.</p>
+<h2>Same model, newer harness</h2>
+<p>6 models were run under scaffold 1.x and again under 2.0.0. The not-green share rose in all 6. The two harnesses differ in more than the scaffold: in 94.3% of scaffold 2.0.0 trajectories some command hit a missing module (26.4% under 1.x), typically a bare <code>python</code> outside the benchmark's conda environment, and reasoning effort differs inside some pairs. This shows that the harness as a whole moves the number, not which part of it does.</p>
 <div class="rows"><div class="row"><span>Claude 4.5 Sonnet</span><div class="track" title="3.1% under 1.13.3, 4.7% under 2.0.0"><i style="left:3.1%;width:1.6%;background:var(--other)"></i><b style="left:calc(4.7% + 8px)">3.1% → 4.7%</b></div></div>
 <div class="row"><span>Claude 4.5 Opus</span><div class="track" title="4.4% under 1.16.0, 9.9% under 2.0.0"><i style="left:4.4%;width:5.5%;background:var(--other)"></i><b style="left:calc(9.9% + 8px)">4.4% → 9.9%</b></div></div>
 <div class="row"><span>GPT 5 mini</span><div class="track" title="31.8% under 1.7.0, 62.4% under 2.0.0"><i style="left:31.8%;width:30.7%;background:var(--other)"></i><b style="left:calc(62.4% + 8px)">31.8% → 62.4%</b></div></div>
@@ -130,8 +139,8 @@ ol{margin:0;padding-left:20px;max-width:68ch} li{margin-bottom:6px}
 <section>
 <h2>What was pre-registered and what held</h2>
 <p>Hypotheses, the task split and the validation threshold were written before any held-out trajectory was parsed. The code refuses to read held-out tasks until the rule files are frozen by hash.</p>
-<div class="scroll"><table><tbody><tr><td>H1</td><td style="text-align:left;white-space:normal">A passing last run resolves more often than a failed one</td><td>odds ratio 1.52 [1.19, 1.97], p = 0.00036</td><td><span class="status">supported; a later split shows it holds for one kind of failed run</span></td></tr><tr><td>H2</td><td style="text-align:left;white-space:normal">A passing last run resolves more often than no run</td><td>odds ratio 2.06 [1.72, 2.48], p = 6.7e-18</td><td><span class="status">supported</span></td></tr><tr><td>H3</td><td style="text-align:left;white-space:normal">Same, among patches whose closing text claims verification</td><td>odds ratio 2.16 [1.52, 3.14], p = 6.5e-06</td><td><span class="status">not confirmed: text label failed validation</span></td></tr><tr><td>H4</td><td style="text-align:left;white-space:normal">Newer models submit not-green less often</td><td>Spearman -0.41, p = 0.0082</td><td><span class="status">supported, confounded with scaffold</span></td></tr></tbody></table></div>
-<p style="margin-top:12px">Validation: a blind reader labelled 180 held-out trajectories without seeing the rule output. Agreement on the state: Cohen's kappa 0.94 [0.90, 0.97] (threshold 0.7). Agreement on the closing-text claim: 0.65 [0.46, 0.80], below the threshold. <strong>The reader was an LLM, not a person.</strong> A blind human pass is planned and not done.</p>
+<div class="scroll"><table><tbody><tr><td>H1</td><td style="text-align:left;white-space:normal">A passing last run resolves more often than a failed one</td><td>odds ratio 1.52 [1.19, 1.97], p = 0.00036</td><td><span class="status">supported pooled; carried by weaker models</span></td></tr><tr><td>H2</td><td style="text-align:left;white-space:normal">A passing last run resolves more often than no run</td><td>odds ratio 2.06 [1.72, 2.48], p = 6.7e-18</td><td><span class="status">supported pooled; carried by weaker models</span></td></tr><tr><td>H3</td><td style="text-align:left;white-space:normal">Same, among patches whose closing text claims verification</td><td>odds ratio 2.16 [1.52, 3.14], p = 6.5e-06</td><td><span class="status">not confirmed: text label failed validation</span></td></tr><tr><td>H4</td><td style="text-align:left;white-space:normal">Newer models submit not-green less often</td><td>Spearman -0.41, p = 0.0082</td><td><span class="status">supported; confounded with harness and model strength</span></td></tr></tbody></table></div>
+<p style="margin-top:12px">Validation: a blind reader labelled 180 held-out trajectories without seeing the rule output. Agreement on the state: Cohen's kappa 0.94 [0.90, 0.97] (threshold 0.7). Agreement on the closing-text claim: 0.65 [0.46, 0.80], below the threshold, so nothing here rests on what agents say. <strong>The reader was an LLM, not a person,</strong> and it was also used to debug the rules, so this is consistency between two machine readings. A blind human pass is planned and not done. By the reader's labels the not-green share in the validation mix would be 17.9%, against 19.3% by the rules.</p>
 </section>
 <section>
 <h2>What was wrong in the public data</h2>
@@ -145,8 +154,8 @@ ol{margin:0;padding-left:20px;max-width:68ch} li{margin-bottom:6px}
 </section>
 <section>
 <h2>Limits</h2>
-<p>Observational: a state describes what the agent did, and "green resolves more" does not show that running tests causes better patches. One scaffold family, one benchmark. "Ran code" cannot tell a real test from a script that prints a file, so the no-run share is a lower bound. A failed run may be one the agent rightly judged unrelated.</p>
-<p class="muted">Research direction and decisions: Rafael Coelho. Pipeline, statistics and text written by Claude Code sessions under his direction. Code, pre-registration, deviations and reader outputs are in the repository.</p>
+<p>Observational: nothing here shows that running tests causes better patches. One scaffold family, one benchmark. The frozen rules have known errors, listed in the repository; the reader comparison suggests the not-green share is one to two points too high. Everything marked exploratory was designed after the held-out results were read. Entries are not independent: one model can appear in up to three.</p>
+<p class="muted">Research direction and decisions: Rafael Coelho. Pipeline, statistics and text written by Claude Code sessions under his direction; a second model reviewed the repository without being shown the conclusions, and its findings changed this page. Code, pre-registration, deviations and reader outputs are in the repository.</p>
 </section>
 </main>
 <script>

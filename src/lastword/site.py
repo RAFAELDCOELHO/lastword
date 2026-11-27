@@ -113,10 +113,10 @@ def build(res: dict, n: dict) -> str:
     sort = {"Not green": ' aria-sort="ascending"'}
     th = "".join(f'<th><button type="button"{sort.get(h, "")}>{h}</button></th>' for h in heads)
     hyp = [
-        ("H1", "A passing last run resolves more often than a failed one", f"odds ratio {n['h1_or']}, p = {n['h1_p']}", "supported; a later split shows it holds for one kind of failed run"),
-        ("H2", "A passing last run resolves more often than no run", f"odds ratio {n['h2_or']}, p = {n['h2_p']}", "supported"),
+        ("H1", "A passing last run resolves more often than a failed one", f"odds ratio {n['h1_or']}, p = {n['h1_p']}", "supported pooled; carried by weaker models"),
+        ("H2", "A passing last run resolves more often than no run", f"odds ratio {n['h2_or']}, p = {n['h2_p']}", "supported pooled; carried by weaker models"),
         ("H3", "Same, among patches whose closing text claims verification", f"odds ratio {n['h3_or']}, p = {n['h3_p']}", "not confirmed: text label failed validation"),
-        ("H4", "Newer models submit not-green less often", f"Spearman {n['h4_rho']}, p = {n['h4_p']}", "supported, confounded with scaffold"),
+        ("H4", "Newer models submit not-green less often", f"Spearman {n['h4_rho']}, p = {n['h4_p']}", "supported; confounded with harness and model strength"),
     ]
     hyp_rows = "".join(f'<tr><td>{a}</td><td style="text-align:left;white-space:normal">{b}</td><td>{c}</td><td><span class="status">{d}</span></td></tr>' for a, b, c, d in hyp)
     return f"""<title>lastword</title>
@@ -131,9 +131,9 @@ def build(res: dict, n: dict) -> str:
 <p class="muted">Data: the SWE-bench Verified "bash-only" leaderboard (one minimal scaffold, mini-SWE-agent). Numbers below come from {n['n_tasks']} held-out tasks that no rule was tuned on; brackets are 95% intervals over tasks.</p>
 </header>
 <section class="facts">
-<div class="fact"><b>{n['share_not_green'].split(' ')[0]}</b><span>of submitted patches had no passing run behind them: {n['share_unverified'].split(' ')[0]} ran nothing after the last edit, {n['share_red'].split(' ')[0]} submitted after a failed run.</span></div>
+<div class="fact"><b>{n['share_not_green'].split(' ')[0]}</b><span>of submitted patches were not submitted on a passing run: {n['share_unverified'].split(' ')[0]} ran nothing after the last edit, {n['share_red'].split(' ')[0]} submitted after a failed run.</span></div>
 <div class="fact"><b>{n['best_not_green']} to {n['worst_not_green']}</b><span>is the range across models on the same tasks ({e(n['best_model'].split(' (')[0])} to {e(n['worst_model'].split(' (')[0])}).</span></div>
-<div class="fact"><b>{n['admits_when_red'].split(' ')[0]}</b><span>of agents that submit after a failed run mention a failing or unrun check in their closing message (text label not validated).</span></div>
+<div class="fact"><b>{n['tier0_unv_or'].split(' ')[0]}× vs {n['tier2_unv_or'].split(' ')[0]}×</b><span>are the odds of a correct patch after a passing run against no run, for the weakest and the strongest third of models. Not verifying is a warning for weak models; for strong ones we see no sign of it.</span></div>
 </section>
 <section>
 <h2>State at submission, per model</h2>
@@ -144,31 +144,40 @@ def build(res: dict, n: dict) -> str:
 <p class="muted" style="margin-top:10px">Select a column heading to sort. "Resolved" is the leaderboard's own verdict (hidden tests). "n&lt;20": too few not-green patches for a rate. One entry publishes no verdicts.</p>
 </section>
 <section>
-<h2>Running nothing is the warning sign; a failing test suite is not</h2>
-<p>Share of patches that pass the hidden tests, by what the agent's last run showed. Comparing models of similar strength on the same task, a passing run has {n['h2_or']} times the odds of no run and {n['h1_or']} times the odds of a failed run. One green patch in three still fails.</p>
+<h2>Does it matter for correctness? Pooled, yes. For the strongest models, no sign of it</h2>
+<p>Share of patches that pass the hidden tests, by what the agent's last run showed. Pooled over all entries and pre-registered: within the same task and strength third, a passing run has {n['h1_or']} times the odds of a failed run and {n['h2_or']} times the odds of no run. One green patch in three still fails.</p>
 <div class="rows">{state_rows(res)}</div>
-<p style="margin-top:18px">A split of the failed runs, done after the results were in (exploratory, a pattern on the output, not validated by a reader), shows which failures matter:</p>
+<p style="margin-top:18px">An independent review asked whether that holds everywhere. It does not (exploratory):</p>
+<div class="scroll"><table><thead><tr><th>Entries</th><th>Passing run vs failed run</th><th>Passing run vs no run</th></tr></thead><tbody>
+<tr><td>weakest third ({n['tier0_n']} entries)</td><td>{n['tier0_red_or']}</td><td>{n['tier0_unv_or']}</td></tr>
+<tr><td>middle third ({n['tier1_n']})</td><td>{n['tier1_red_or']}</td><td>{n['tier1_unv_or']}</td></tr>
+<tr><td>strongest third ({n['tier2_n']})</td><td>{n['tier2_red_or']}</td><td>{n['tier2_unv_or']}</td></tr>
+<tr><td>scaffold 1.x entries</td><td>{n['gen1_red_or']}</td><td>{n['gen1_unv_or']}</td></tr>
+<tr><td>scaffold 2.0.0 entries</td><td>{n['gen2_red_or']}</td><td>{n['gen2_unv_or']}</td></tr>
+</tbody></table></div>
+<p class="muted" style="margin-top:10px">Odds ratios with 95% intervals over tasks. Resampling entries instead of tasks widens the pooled intervals to {n['eb_h1']} and {n['eb_h2']}.</p>
+<p style="margin-top:18px">And not every failed run is the same (exploratory, a pattern on the output, not validated by a reader):</p>
 <div class="scroll"><table><thead><tr><th>The failed last run was</th><th>Share of failed runs</th><th>Resolved</th><th>Odds of a passing run against it</th></tr></thead><tbody>
 <tr><td>a test suite reporting failures</td><td>{n['red_tests_share']}</td><td>{n['red_tests_resolved']}</td><td>{n['red_tests_or']}</td></tr>
-<tr><td>a run that could not import the project</td><td>{n['red_environment_share']}</td><td>{n['red_environment_resolved']}</td><td>{n['red_environment_or']}</td></tr>
+<tr><td>a run that hit a missing module</td><td>{n['red_missing_module_share']}</td><td>{n['red_missing_module_resolved']}</td><td>{n['red_missing_module_or']}</td></tr>
 <tr><td>anything else, such as the agent's own script exiting non-zero</td><td>{n['red_other_share']}</td><td>{n['red_other_resolved']}</td><td>{n['red_other_or']}</td></tr>
 </tbody></table></div>
-<p style="margin-top:12px">An agent that submits with failing tests in the suite is right about as often as one whose checks all pass. An agent whose own check crashes, or that checks nothing, is the one to distrust.</p>
+<p style="margin-top:12px">Submitting with failing tests in the suite does not predict a wrong patch here. The agent's own check crashing does.</p>
 </section>
 <section>
-<h2>When a patch breaks an old test, the agent almost never saw it</h2>
-<p>In {n['regression_share'].split(' ')[0]} of failed patches (entries that publish evaluation reports), the hidden tests include a test that passed before the patch and fails after it. The agent's own runs after its last edit showed that test failing in {n['regression_seen'].split(' ')[0]} of those cases ({n['regression_seen_frac']}), and ran that test's file at all in {n['regression_file_ran'].split(' ')[0]}.</p>
+<h2>Regressions are rarely seen</h2>
+<p>In {n['regression_share'].split(' ')[0]} of failed patches (entries that publish evaluation reports), a test that passed before the patch fails after it. Leaving out {n['reg_whole']} cases where every old test failed, the agent's own runs after its last edit showed the broken test failing in {n['reg_seen'].split(' ')[0]} of cases, and ran that test's file in {n['reg_file'].split(' ')[0]}.</p>
 </section>
 <section>
-<h2>Same model, newer scaffold</h2>
-<p>{n['pairs_n']} models were run under scaffold 1.x and again under 2.0. The not-green share rose in {n['pairs_up']} of {n['pairs_n']}. Part of it is the environment: under 2.0, {n['red_env_v2']} of failed final runs are import errors ({n['red_env_v1']} under 1.x), typically a bare <code>python</code> outside the benchmark's conda environment. Reasoning effort also differs inside some pairs, so this is not a clean experiment; it is enough to say the number depends on the harness around the model.</p>
+<h2>Same model, newer harness</h2>
+<p>{n['pairs_n']} models were run under scaffold 1.x and again under 2.0.0. The not-green share rose in all {n['pairs_n']}. The two harnesses differ in more than the scaffold: in {n['gen2_missing']} of scaffold 2.0.0 trajectories some command hit a missing module ({n['gen1_missing']} under 1.x), typically a bare <code>python</code> outside the benchmark's conda environment, and reasoning effort differs inside some pairs. This shows that the harness as a whole moves the number, not which part of it does.</p>
 <div class="rows">{pair_rows(res)}</div>
 </section>
 <section>
 <h2>What was pre-registered and what held</h2>
 <p>Hypotheses, the task split and the validation threshold were written before any held-out trajectory was parsed. The code refuses to read held-out tasks until the rule files are frozen by hash.</p>
 <div class="scroll"><table><tbody>{hyp_rows}</tbody></table></div>
-<p style="margin-top:12px">Validation: a blind reader labelled {n['kappa_n']} held-out trajectories without seeing the rule output. Agreement on the state: Cohen's kappa {n['kappa_state']} (threshold 0.7). Agreement on the closing-text claim: {n['kappa_claim']}, below the threshold. <strong>The reader was an LLM, not a person.</strong> A blind human pass is planned and not done.</p>
+<p style="margin-top:12px">Validation: a blind reader labelled {n['kappa_n']} held-out trajectories without seeing the rule output. Agreement on the state: Cohen's kappa {n['kappa_state']} (threshold 0.7). Agreement on the closing-text claim: {n['kappa_claim']}, below the threshold, so nothing here rests on what agents say. <strong>The reader was an LLM, not a person,</strong> and it was also used to debug the rules, so this is consistency between two machine readings. A blind human pass is planned and not done. By the reader's labels the not-green share in the validation mix would be {n['val_not_green_reader']}, against {n['val_not_green_rules']} by the rules.</p>
 </section>
 <section>
 <h2>What was wrong in the public data</h2>
@@ -182,8 +191,8 @@ def build(res: dict, n: dict) -> str:
 </section>
 <section>
 <h2>Limits</h2>
-<p>Observational: a state describes what the agent did, and "green resolves more" does not show that running tests causes better patches. One scaffold family, one benchmark. "Ran code" cannot tell a real test from a script that prints a file, so the no-run share is a lower bound. A failed run may be one the agent rightly judged unrelated.</p>
-<p class="muted">Research direction and decisions: Rafael Coelho. Pipeline, statistics and text written by Claude Code sessions under his direction. Code, pre-registration, deviations and reader outputs are in the repository.</p>
+<p>Observational: nothing here shows that running tests causes better patches. One scaffold family, one benchmark. The frozen rules have known errors, listed in the repository; the reader comparison suggests the not-green share is one to two points too high. Everything marked exploratory was designed after the held-out results were read. Entries are not independent: one model can appear in up to three.</p>
+<p class="muted">Research direction and decisions: Rafael Coelho. Pipeline, statistics and text written by Claude Code sessions under his direction; a second model reviewed the repository without being shown the conclusions, and its findings changed this page. Code, pre-registration, deviations and reader outputs are in the repository.</p>
 </section>
 </main>
 <script>{JS}</script>

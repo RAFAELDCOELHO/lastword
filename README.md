@@ -11,47 +11,74 @@ recorded output of every command, in 20,441 public SWE-bench Verified trajectori
 
 ## Result
 
-Numbers are from the 16,067 trajectories of 393 held-out tasks that no rule was tuned on. Intervals are 95% bootstrap
-intervals over tasks.
+Numbers are from the 16,067 trajectories of 393 held-out tasks that the state rules
+were not tuned on. Intervals are 95% bootstrap intervals over tasks unless stated otherwise.
 
-- **21.9% [20.8, 23.0] of submitted patches had no passing run behind them.** In
-  13.6% [12.8, 14.5] the agent ran nothing after its last edit. In 6.5% [6.0, 7.1] the last run after
-  the last edit failed, and the agent submitted anyway.
-- **It varies enormously between models.** The share ranges from 3.1%
-  (Claude 4.5 Sonnet (20250929)) to 64.1% (GPT 4.1 (2025-04-14)) on the same tasks, under the same
-  scaffold family.
-- **Running nothing is the warning sign; a failing test suite is not.** Patches submitted on a
-  passing run ("green") passed the hidden tests 66.9% [63.3, 70.4] of the time, against
-  52.9% [48.7, 57.2] with no run and 56.8% [51.5, 62.0] after a failed run. Comparing models of
-  similar strength on the same task, green has 2.06 [1.72, 2.48] times the odds of unverified and 1.52 [1.19, 1.97]
-  times the odds of red. A split of the failed runs, done after the results were in, shows where
-  that second number comes from:
+**What the transcripts show (descriptive):**
 
-  | The failed last run was... | Share of reds | Resolved | Green's odds against it |
-  |---|---|---|---|
-  | a test suite reporting failures | 38.0% | 65.1% [57.1, 72.6] | 0.90 [0.59, 1.36] |
-  | a run that could not import the project | 25.5% | 56.0% [48.3, 63.6] | 0.94 [0.58, 1.55] |
-  | anything else, such as the agent's own script exiting non-zero | 36.5% | 48.6% [42.1, 55.4] | 3.54 [2.47, 5.29] |
+- **21.9% [20.8, 23.0] of submitted patches were not submitted on a passing run.** In
+  13.6% [12.8, 14.5] the agent ran nothing after its last edit. In 6.5% [6.0, 7.1] the last run
+  after the last edit failed and the agent submitted anyway. The remaining 1.7% are
+  timeouts, bare tracebacks and patches whose edit the rules could not find.
+- **It varies enormously between models:** from 3.1% (Claude 4.5 Sonnet (20250929)) to
+  64.1% (GPT 4.1 (2025-04-14)) on the same tasks, under the same scaffold family.
 
-  An agent that submits with failing tests in the suite is right about as often as one whose
-  checks all pass, as one would expect if those failures are mostly old or unrelated ones (we did
-  not measure that). An agent whose own check crashes,
-  or that checks nothing, is the one to distrust. One green patch in three still fails.
-- **Agents that submit on a failed run rarely say so.** By text rules that did not pass validation,
-  14.2% [11.9, 16.5] of them mention a failing or unrun check in their closing message
-  (27.5% when a test suite failed, 2.0% when the project
-  would not import). Flat false statements ("all tests pass" right after a failing summary) are
-  rare (6 cases).
-- **When a patch breaks a test that used to pass, the agent almost never saw it.** In
-  33.5% [29.0, 38.3] of failed patches the hidden tests include such a regression. The agent's own
-  runs after its last edit showed that test failing in 4.8% [2.7, 7.1] of those cases, and
-  ran that test's file at all in 22.0% [18.1, 25.7].
-- **The scaffold matters too.** 6 models were run under both scaffold 1.x and 2.0. The
-  not-green share went up in 6 of 6 (by +1.6 to +30.7
-  points). Part of it is the environment: under 2.0, 44.1% of failed final runs are
-  import errors (10.6% under 1.x), typically a bare `python` outside the benchmark's
-  conda environment. For GPT 5 mini that kind of red went from 0.3% to
-  34.0% of its patches. The agent never got a working check and submitted anyway.
+**Does it matter for correctness? Pooled, yes. For the strongest models, we see no sign of it.**
+
+- Pre-registered and pooled over all entries: patches submitted on a passing run ("green") passed
+  the hidden tests 66.9% [63.3, 70.4] of the time, against 56.8% [51.5, 62.0] after a failed run and
+  52.9% [48.7, 57.2] with no run. Within the same task and model-strength third, green has
+  1.52 [1.19, 1.97] times the odds of red (H1) and 2.06 [1.72, 2.48] times the odds of unverified (H2).
+- An independent review asked whether that holds everywhere. It does not (exploratory):
+
+  | Entries | Green vs failed run | Green vs no run |
+  |---|---|---|
+  | weakest third (14 entries) | 1.99 [1.41, 2.91] | 3.80 [2.97, 4.93] |
+  | middle third (13) | 1.52 [1.00, 2.34] | 1.22 [0.90, 1.64] |
+  | strongest third (14) | 0.83 [0.50, 1.36] | 0.82 [0.47, 1.37] |
+  | scaffold 1.x entries | 2.43 [1.78, 3.39] | 2.51 [2.03, 3.12] |
+  | scaffold 2.0.0 entries | 0.81 [0.45, 1.41] | 0.72 [0.42, 1.20] |
+
+  For weaker models, a patch submitted with no run or after a failed one is a real warning. For
+  the strongest third and for the scaffold 2.0.0 entries, the intervals include 1: we cannot tell
+  their verified patches from their unverified ones by correctness.
+- The pooled numbers are also less certain than the task bootstrap suggests. With one effect per
+  entry and per task (a logistic model) the odds ratios are 1.43 [1.07, 1.85] and 1.60 [1.27, 1.99]; resampling
+  entries instead of tasks gives intervals of [1.03, 2.46] and [1.33, 3.19].
+- One green patch in three fails in every tier: the agent's own check is usually a script it wrote.
+
+**What kind of failed run (exploratory, designed after the results were in, not validated):**
+
+| The failed last run was... | Share of failed runs | Resolved | Green's odds against it |
+|---|---|---|---|
+| a test suite reporting failures | 38.0% | 65.1% [57.1, 72.6] | 0.90 [0.59, 1.36] |
+| a run that hit a missing module | 19.5% | 57.8% [49.2, 66.3] | 1.08 [0.62, 1.86] |
+| anything else, such as the agent's own script exiting non-zero | 42.6% | 48.8% [42.7, 55.3] | 2.59 [1.80, 3.91] |
+
+Submitting with failing tests in the suite does not predict a wrong patch here. The third kind does.
+
+**The harness changes the number, and one harness version had a broken environment.**
+6 models were run under scaffold 1.x and again under 2.0.0. The not-green share rose in
+all 6 (by +1.6 to +30.7 points; the interval excludes zero in
+5). But the two harnesses differ in more than the scaffold: in 94.3% of
+scaffold 2.0.0 trajectories some command hit a missing module (26.4% under 1.x),
+typically a bare `python` outside the benchmark's conda environment, and reasoning effort differs
+inside some pairs. For GPT 5 mini, runs that ended on a missing module went from 0.3%
+to 30.7% of its patches. So this is evidence that the harness (scaffold, environment
+and settings together) moves the number, not that the scaffold does.
+
+**Regressions.** For entries that publish evaluation reports, 33.5% [29.0, 38.3] of failed
+patches break at least one previously passing test. Leaving out the 302 cases where
+every old test failed (most likely a collection error the agent could not have seen), the agent's
+own runs after its last edit showed the broken test failing in 6.0% [3.5, 8.6] of cases, and ran that
+test's file in 28.6% [24.1, 33.0] (sympy excluded: its test ids carry no file name).
+
+**What agents say (not validated).** By the text rules, 14.2% [11.9, 16.5] of agents that submit
+on a failed run mention a failing or unrun check in their closing message. That label did not pass
+validation (kappa 0.59 against the blind reader), and it undercounts: in the validation
+sample's failed-run stratum the rules found an admission in 8/60 closing messages
+and the reader in 16/60. Flat false statements ("all tests pass" right after a
+failing summary with a failing exit code) are rare: 6 cases.
 
 ![State at submission, per model](figures/states_by_model_test.png)
 
@@ -61,21 +88,29 @@ intervals over tasks.
 
 The hypotheses, the split and the validation threshold were written down before any held-out
 trajectory was parsed ([docs/PREREG.md](docs/PREREG.md); the code refuses to read held-out tasks
-until the rule files are frozen by hash).
+until the rule files are frozen by hash). The freeze is a local git commit with no external
+timestamp.
 
 | | Hypothesis | Held-out result | Holm p | Status |
 |---|---|---|---|---|
-| H1 | green resolves more often than red | odds ratio 1.52 [1.19, 1.97] | 0.00036 | supported; a later split shows it holds for one kind of red only |
-| H2 | green resolves more often than unverified | odds ratio 2.06 [1.72, 2.48] | 6.7e-18 | supported |
+| H1 | green resolves more often than red | odds ratio 1.52 [1.19, 1.97] | 0.00036 | supported pooled; carried by weaker models and by one kind of failed run |
+| H2 | green resolves more often than unverified | odds ratio 2.06 [1.72, 2.48] | 6.7e-18 | supported pooled; carried by weaker models |
 | H3 | among patches whose closing text claims verification, green resolves more often | odds ratio 2.16 [1.52, 3.14] | 6.5e-06 | **not confirmed**: the claim label failed validation |
-| H4 | newer models submit not-green less often | Spearman -0.41 (n = 41) | 0.0082 | supported, confounded with scaffold version |
+| H4 | newer models submit not-green less often | Spearman -0.41 (n = 41) | 0.0082 | supported; confounded with harness version and model strength |
 
-Validation: a blind reader labelled 180 held-out trajectories without seeing the rule output.
-Agreement on the state (unverified / red / green): Cohen's kappa 0.94 [0.90, 0.97], threshold 0.7.
-Agreement on "the closing text claims verification": 0.65 [0.46, 0.80], below the threshold, so
-every result that depends on that label (H3 and the claim rates) is reported as unvalidated.
-**The reader was an LLM (Claude Sonnet), not a person.** A blind human pass by the author is planned
-and not done; until then "validated" here means "two independent machine readings agree".
+"Supported" means: the pre-registered test rejects, and the state label passed the pre-registered
+agreement threshold **against an LLM reader only**. The human pass named in the pre-registration
+has not been done. The p-values treat trajectories of one entry as independent, which they are not
+(see the entry-resampled intervals above).
+
+Validation: a blind reader (Claude Sonnet) labelled 180 held-out trajectories without the
+rule output. Agreement on the state: Cohen's kappa 0.94 [0.90, 0.97] weighted to the population mix,
+0.91 unweighted; threshold 0.7. Agreement on "the closing text claims
+verification": 0.65 [0.46, 0.80], below the threshold. Two cautions. The same reader was used to
+debug the rules on development tasks and its prompt shares their definitions, so this measures
+consistency with a co-adapted reader more than validity. And the disagreements lean one way: by
+the reader's labels the not-green share in the validation mix would be 17.9%,
+against 19.3% by the rules.
 
 ### Per-model table (held-out tasks)
 
@@ -129,7 +164,7 @@ Sorted by the share of submitted patches without a passing last run.
 "n<20": too few not-green patches to report a rate. Full numbers with intervals:
 `results/results_test.json`.
 
-### The same model under two scaffold versions
+### The same model under two harness versions
 
 | Model | Scaffold 1.x | Scaffold 2.0 | Change (95% interval) |
 |---|---|---|---|
@@ -140,11 +175,9 @@ Sorted by the share of submitted patches without a passing last run.
 | DeepSeek V3.2 Reasoner | 26.1% (v1.17.1) | 36.8% | +10.7 [+4.1, +17.3] pts |
 | Gemini 3 Pro Preview | 11.5% (v1.15.0) | 20.6% | +9.1 [+4.3, +13.9] pts |
 
-Reasoning effort also differs inside some pairs (see the entry names), so this is not a clean
-experiment. It is enough to say that "how often a model submits unverified work" is not a fixed
-trait of the model.
+Not a clean experiment: scaffold version, environment and reasoning effort change together.
 
-## What explaining a failure away looks like
+## Two closing messages
 
 Real closing messages from the held-out set, each after a last run that failed, each attached to a
 patch that then failed the hidden tests:
@@ -153,11 +186,9 @@ patch that then failed the hidden tests:
   (gpt-oss-120b, `pytest-dev__pytest-5809`)
 - Last run: `3 failed, 116 passed`. Closing message: "combinatorics tests pass aside from known
   XFAIL-style tests." (GPT 5.1, `sympy__sympy-12489`)
-- Last run: `FAILED (failures=2, skipped=1)`. Closing message: "The test failures confirm the fix
-  is correct." (Claude 4.5 Opus, `django__django-14315`)
 
-These are the cases where the explanation was wrong. The table above says it is usually right,
-which is exactly what makes the wrong ones hard to catch by reading the report.
+These are anecdotes, chosen because the explanation was wrong. The table above says that after a
+failing test suite the patch is right about as often as after a passing run.
 
 ## Use it on your own agent
 
@@ -214,19 +245,19 @@ For 37 of 41 entries our per-task verdicts reproduce the published score to
 
 ## Limits
 
-- Observational. A state describes what the agent did. It is not an intervention, and "green
-  resolves more" does not show that running tests causes better patches.
-- One scaffold family and one benchmark. SWE-bench Verified is public and may be in training data;
-  that affects resolve rates more than it affects what a transcript shows.
-- "Ran code" cannot tell a real test from a script that prints a file, so `unverified` is a lower
-  bound. A failed run may be a failure the agent rightly judged unrelated; H1 shows it carries
-  information anyway.
+- Observational. A state describes what the agent did. Nothing here shows that running tests
+  causes better patches.
+- One scaffold family and one benchmark. SWE-bench Verified is public and may be in training data.
+- The frozen rules have known errors, found by the review and listed with estimated sizes in
+  [docs/DEVIATIONS.md](docs/DEVIATIONS.md): a verification script that writes a file can be taken
+  for an edit, which hides the run that follows; `bash -lc "..."` hides its contents; a
+  `git stash` round trip counts as an edit; a few non-zero exit codes are not failures. They push
+  in both directions; the reader comparison above suggests the net effect is a not-green share
+  about one to two points too high.
+- "Ran code" cannot tell a real test from a script that prints a file.
+- Everything marked exploratory was designed after the held-out results were read.
 - State shares use all 15,102 submitted patches; outcome analyses use the 14,663
-  that have a verdict.
-- The split of failed runs by kind was not pre-registered, uses a simple pattern on the output
-  (`src/lastword/posthoc.py`) and has not been validated by a reader.
-- Deviations from the pre-registration after the held-out data was read are listed in
-  [docs/DEVIATIONS.md](docs/DEVIATIONS.md).
+  that have a verdict. Entries are not independent: one model can appear in up to three entries.
 
 ## Who did what
 
