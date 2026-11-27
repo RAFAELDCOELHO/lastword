@@ -1,0 +1,47 @@
+# Deviations and sensitivity checks
+
+Everything here happened after the held-out trajectories were first read. The rule files
+(`rules.py`, `traj.py`) did not change after the freeze; `FROZEN.lock` still matches.
+
+## Changes to the analysis code after the first held-out run
+
+1. **Which rows the state shares use.** The first run computed shares only over submitted patches
+   that have a verdict. The pre-registration says an entry without verdicts "enters only the
+   descriptive shares", which requires counting patches without a verdict. Shares now use all
+   submitted patches. Effect on H4: with verdict-only rows, Spearman <<s_h4_rho>> (n = <<s_h4_n>>
+   entries, p = <<s_h4_p>> before correction); as reported, <<h4_rho>> (n = <<h4_n>>). Both are
+   negative and below 0.05. H1 to H3 use only rows with a verdict and did not change.
+2. **Regressions.** The list of previously passing tests that a patch breaks exists only for
+   entries that publish per-task evaluation reports. The first run divided by all failed patches
+   (<<s_regression_all>>); the reported share divides by failed patches of entries with reports
+   (<<regression_share>>). This analysis is descriptive, not one of the four hypotheses.
+3. **Same model, two scaffolds.** The pre-registration lists this comparison as descriptive. The
+   six pairs were chosen after the held-out data was read, by matching model identifiers.
+
+## Outcome of the validation rule
+
+The claim label ("the closing text claims verification") reached kappa <<kappa_claim>> against the
+blind reader, below the pre-set 0.7. By the pre-registered rule H3 is **not confirmed**, although
+its test statistic is large (odds ratio <<h3_or>>, Holm p = <<h3_p>>). Claim rates are reported as
+unvalidated.
+
+The blind reader was an LLM. The human pass named in the pre-registration has not been done.
+
+## Sensitivity of the confirmatory results
+
+| Check | Result | As reported |
+|---|---|---|
+| H1 with tracebacks and timeouts counted as red | odds ratio <<s_h1_wide>> | <<h1_or>> |
+| H1 with strata = task only (no ability tier) | <<s_h1_task>> | <<h1_or>> |
+| H2 with strata = task only | <<s_h2_task>> | <<h2_or>> |
+| Reader agreement, scaffold 1.x entries only | kappa <<kappa_v1>> (unweighted) | <<kappa_state_raw>> (all, unweighted) |
+| Reader agreement, scaffold 2.x entries only | kappa <<kappa_v2>> (unweighted) | |
+
+## Rule changes before the freeze
+
+All of these were made on the 107 development tasks, driven by disagreements with the blind reader
+on two development samples (45 and 90 trajectories): a script written and run in the same command
+was not counted as a run; `rm` of scratch files was counted as an edit; `git apply <file>` was not
+counted as an edit; `conda run -n env python` and `./script.py` were not recognised as runs;
+"No module named pytest" was counted as a failed run; `py_compile` was counted as a run. The
+development-sample agreement is therefore optimistic and is not reported as validation.

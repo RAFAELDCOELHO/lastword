@@ -5,3 +5,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 private/
+validation/human/
+validation/empty/
+docs/paper.tex

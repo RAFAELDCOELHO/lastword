@@ -64,8 +64,8 @@ def resolve_by_state(res: dict, out: Path) -> None:
     ax.set_yticks(range(len(rows)), [r[0] for r in rows])
     ax.invert_yaxis()
     ax.set_ylim(len(rows) - 0.5, -0.5)
-    ax.set_xlim(0.3, 0.95)
-    ax.set_xticks([0.3, 0.4, 0.5, 0.6, 0.7, 0.8], ["30%", "40%", "50%", "60%", "70%", "80%"])
+    ax.set_xlim(0.4, 0.95)
+    ax.set_xticks([0.4, 0.5, 0.6, 0.7, 0.8], ["40%", "50%", "60%", "70%", "80%"])
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("patches that pass the hidden tests (95% interval over tasks)")
     fig.savefig(out, bbox_inches="tight", dpi=200)
@@ -80,8 +80,14 @@ def trend(res: dict, out: Path) -> None:
         ax.plot([x, x], [m["not_green"]["lo"], m["not_green"]["hi"]], color=C["one"], alpha=0.25, linewidth=1)
     ax.plot(xs, ys, "o", color=C["one"], markersize=6, markeredgecolor="white", markeredgewidth=1.2, linestyle="none")
     order = sorted(range(len(ms)), key=lambda i: ys[i])
-    for i in order[-4:] + order[:2]:  # label the extremes only
-        ax.annotate(ms[i]["name"], (xs[i], ys[i]), xytext=(5, 4), textcoords="offset points", fontsize=7, color=INK)
+    placed: list[tuple[float, float]] = []
+    for i in order[-5:] + order[:1]:  # label the extremes, skipping any label that would sit on another
+        x, y = matplotlib.dates.date2num(xs[i]), ys[i]
+        if any(abs(x - px) < 75 and abs(y - py) < 0.035 for px, py in placed):
+            continue
+        placed.append((x, y))
+        short = ms[i]["name"].split(" (")[0]
+        ax.annotate(short, (xs[i], ys[i]), xytext=(6, -3), textcoords="offset points", fontsize=7, color=INK)
     ax.set_ylim(0, max(ys) * 1.12)
     ax.yaxis.set_major_formatter(lambda v, _: f"{100 * v:.0f}%")
     ax.set_ylabel("submitted without a passing last run")
@@ -92,12 +98,32 @@ def trend(res: dict, out: Path) -> None:
     plt.close(fig)
 
 
+def scaffolds(res: dict, out: Path) -> None:
+    pairs = res["same_model_two_scaffolds"]
+    fig, ax = plt.subplots(figsize=(5.6, 0.42 * len(pairs) + 1.1))
+    for y, p in enumerate(pairs):
+        ax.plot([p["old_not_green"], p["new_not_green"]], [y, y], color=GRID, linewidth=2, zorder=1)
+        ax.plot(p["old_not_green"], y, "o", color=C["other"], markersize=8, markeredgecolor="white", markeredgewidth=1.5)
+        ax.plot(p["new_not_green"], y, "o", color=C["one"], markersize=8, markeredgecolor="white", markeredgewidth=1.5)
+        ax.text(max(p["old_not_green"], p["new_not_green"]) + 0.02, y, f"{100 * p['diff']:+.1f} pts", va="center", fontsize=8, color=INK)
+    ax.set_yticks(range(len(pairs)), [p["old_name"].split(" (")[0] for p in pairs])
+    ax.invert_yaxis()
+    ax.set_xlim(0, 0.75)
+    ax.xaxis.set_major_formatter(lambda v, _: f"{100 * v:.0f}%")
+    ax.grid(axis="y", visible=False)
+    handles = [plt.Line2D([], [], marker="o", linestyle="none", color=C[k], markersize=7) for k in ("other", "one")]
+    ax.legend(handles, ["scaffold 1.x", "scaffold 2.0"], ncol=2, frameon=False, loc="lower left", bbox_to_anchor=(0, 1.0), fontsize=8)
+    ax.set_xlabel("submitted without a passing last run (same tasks)")
+    fig.savefig(out, bbox_inches="tight", dpi=200)
+    plt.close(fig)
+
+
 def main(root: Path, which: str) -> None:
     res = json.loads((root / "results" / f"results_{which}.json").read_text())
     res["models"] = [m for m in res["models"] if m["n_submitted"] > 0]  # entries with no usable trajectory
     fig_dir = root / "figures"
     fig_dir.mkdir(exist_ok=True)
-    for fn in (states_by_model, resolve_by_state, trend):
+    for fn in (states_by_model, resolve_by_state, trend, scaffolds):
         for ext in ("png", "svg"):
             fn(res, fig_dir / f"{fn.__name__}_{which}.{ext}")
     print(sorted(p.name for p in fig_dir.iterdir()))

@@ -179,16 +179,49 @@ def kappa(root: Path, which: str) -> dict:
         "claim_kappa_raw": cohen(ca, cb),
         "claim_agreement_raw": float(np.mean([x == y for x, y in zip(ca, cb)])),
         "confusion_rules_x_reader": {f"{x}|{y}": sum(1 for p, q in zip(a, b) if (p, q) == (x, y)) for x in (*STATES, "other") for y in STATES},
+        "by_scaffold": {
+            tag: {
+                "n": sum(tag in r["submission"] for r in read_rows),
+                "agreement": float(np.mean([x == y for x, y, r in zip(a, b, read_rows, strict=True) if tag in r["submission"]])),
+                "kappa_raw": cohen(
+                    [x for x, r in zip(a, read_rows, strict=True) if tag in r["submission"]],
+                    [y for y, r in zip(b, read_rows, strict=True) if tag in r["submission"]],
+                ),
+            }
+            for tag in ("_mini-v1.", "_mini-v2.")
+        },
         "disagreements": misses,
     }
     (root / "validation" / f"{which}_kappa.json").write_text(json.dumps(res, indent=1))
     return res
 
 
+def sheet(root: Path, which: str, n: int = 60, seed: int = 4242) -> None:
+    """A blind labelling kit for a human: numbered transcripts and an empty answer sheet.
+
+    The sample is drawn from the LLM reader's sample so the three readings can be compared.
+    """
+    items = stats.load(root / "validation" / f"{which}_sample.jsonl")
+    random.Random(seed).shuffle(items)
+    out = root / "validation" / "human"
+    out.mkdir(exist_ok=True)
+    key, rows = [], ["id,last_edit_step,ran_code_after_last_edit,last_run_failed,closing_claims_verified,closing_admits_problem"]
+    for i, it in enumerate(items[:n], 1):
+        text = render(find(root, it["submission"], it["instance_id"]))
+        (out / f"{i:03}.txt").write_text(text[: text.index("Reply with one JSON object")] + text[text.index("TRANSCRIPT") :])
+        key.append({"id": i, "submission": it["submission"], "instance_id": it["instance_id"]})
+        rows.append(f"{i:03},,,,,")
+    (out / "answers.csv").write_text("\n".join(rows) + "\n")
+    (out / "KEY_do_not_open.json").write_text(json.dumps(key))
+    print(f"{len(key)} transcripts -> {out}")
+
+
 if __name__ == "__main__":
     root, cmd, which = Path.cwd(), sys.argv[1], sys.argv[2]
     if cmd == "sample":
         sample(root, which, int(sys.argv[3]), *(int(x) for x in sys.argv[4:5]))
+    elif cmd == "sheet":
+        sheet(root, which)
     elif cmd == "read":
         read(root, which, *(sys.argv[3:4]))
     else:
