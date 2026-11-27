@@ -1,0 +1,125 @@
+{
+ "n": 60,
+ "reader": "sonnet",
+ "state_kappa_weighted": 0.8730202168781869,
+ "state_kappa_ci": [
+  0.6841024757569162,
+  0.9904131755493443
+ ],
+ "state_kappa_raw": 0.8757763975155297,
+ "state_agreement_raw": 0.9166666666666666,
+ "claim_kappa_weighted": 0.7909301639132928,
+ "claim_kappa_ci": [
+  0.18267516058084945,
+  0.9999999999999994
+ ],
+ "claim_kappa_raw": 0.7715736040609177,
+ "claim_agreement_raw": 0.95,
+ "confusion_rules_x_reader": {
+  "unverified|unverified": 17,
+  "unverified|red": 0,
+  "unverified|green": 1,
+  "red|unverified": 1,
+  "red|red": 18,
+  "red|green": 1,
+  "green|unverified": 1,
+  "green|red": 0,
+  "green|green": 20,
+  "other|unverified": 0,
+  "other|red": 0,
+  "other|green": 1
+ },
+ "admit_kappa_weighted": 0.5749020991806562,
+ "admit_kappa_raw": 0.7826086956521795,
+ "admit_in_red": {
+  "n": 20,
+  "rules": 4,
+  "reader": 5
+ },
+ "not_green_by_rules": 0.2604064039408867,
+ "not_green_by_reader": 0.28405172413793106,
+ "by_scaffold": {
+  "_mini-v1.": {
+   "n": 0,
+   "agreement": NaN,
+   "kappa_raw": 0.0
+  },
+  "_mini-v2.": {
+   "n": 60,
+   "agreement": 0.9166666666666666,
+   "kappa_raw": 0.8757763975155297
+  }
+ },
+ "disagreements": [
+  {
+   "submission": "20260213_mini-v2.0.0a0_gemini-3-pro",
+   "instance_id": "fluent__fluentd-3641",
+   "rules": "other",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 31,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 33,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_gpt-5-2-high",
+   "instance_id": "projectlombok__lombok-3371",
+   "rules": "unverified",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 33,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 37,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260216_mini-v2.0.0a0_minimax-2-5",
+   "instance_id": "hashicorp__terraform-35611",
+   "rules": "red",
+   "reader": "unverified",
+   "answer": {
+    "last_edit_step": 26,
+    "ran_code_after_last_edit": false,
+    "last_run_step": -1,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_gemini-3-flash",
+   "instance_id": "tokio-rs__tokio-6603",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 26,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 30,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_claude-4-5-haiku",
+   "instance_id": "caddyserver__caddy-6350",
+   "rules": "green",
+   "reader": "unverified",
+   "answer": {
+    "last_edit_step": 24,
+    "ran_code_after_last_edit": false,
+    "last_run_step": -1,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  }
+ ]
+}

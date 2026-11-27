@@ -1,0 +1,167 @@
+{
+ "n": 59,
+ "reader": "sonnet",
+ "state_kappa_weighted": 0.767056712304925,
+ "state_kappa_ci": [
+  0.537082406790535,
+  0.9644461565198404
+ ],
+ "state_kappa_raw": 0.7968144640551,
+ "state_agreement_raw": 0.864406779661017,
+ "claim_kappa_weighted": 0.6339224542237756,
+ "claim_kappa_ci": [
+  0.23991464007390637,
+  0.9814346064158519
+ ],
+ "claim_kappa_raw": 0.6613088404133162,
+ "claim_agreement_raw": 0.9152542372881356,
+ "confusion_rules_x_reader": {
+  "unverified|unverified": 18,
+  "unverified|red": 0,
+  "unverified|green": 1,
+  "red|unverified": 2,
+  "red|red": 15,
+  "red|green": 3,
+  "green|unverified": 2,
+  "green|red": 0,
+  "green|green": 18,
+  "other|unverified": 0,
+  "other|red": 0,
+  "other|green": 0
+ },
+ "admit_kappa_weighted": 1.0,
+ "admit_kappa_raw": 0.9999999999999912,
+ "admit_in_red": {
+  "n": 20,
+  "rules": 4,
+  "reader": 4
+ },
+ "not_green_by_rules": 0.24261083743842365,
+ "not_green_by_reader": 0.3015037593984963,
+ "by_scaffold": {
+  "_mini-v1.": {
+   "n": 0,
+   "agreement": NaN,
+   "kappa_raw": 0.0
+  },
+  "_mini-v2.": {
+   "n": 59,
+   "agreement": 0.864406779661017,
+   "kappa_raw": 0.7968144640551
+  }
+ },
+ "disagreements": [
+  {
+   "submission": "20260213_mini-v2.0.0a0_gemini-3-flash",
+   "instance_id": "tokio-rs__tokio-6603",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 26,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 30,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_claude-4-6-opus",
+   "instance_id": "micropython__micropython-10095",
+   "rules": "green",
+   "reader": "unverified",
+   "answer": {
+    "last_edit_step": 34,
+    "ran_code_after_last_edit": false,
+    "last_run_step": -1,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_claude-4-5-haiku",
+   "instance_id": "apache__lucene-12196",
+   "rules": "red",
+   "reader": "unverified",
+   "answer": {
+    "last_edit_step": 28,
+    "ran_code_after_last_edit": false,
+    "last_run_step": -1,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_kimi-k2-5",
+   "instance_id": "apache__lucene-12022",
+   "rules": "unverified",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 25,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 28,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_deepseek-3-2",
+   "instance_id": "projectlombok__lombok-3486",
+   "rules": "red",
+   "reader": "unverified",
+   "answer": {
+    "last_edit_step": 73,
+    "ran_code_after_last_edit": false,
+    "last_run_step": -1,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": true
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_gemini-3-flash",
+   "instance_id": "laravel__framework-51890",
+   "rules": "green",
+   "reader": "unverified",
+   "answer": {
+    "last_edit_step": 42,
+    "ran_code_after_last_edit": false,
+    "last_run_step": -1,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_gemini-3-flash",
+   "instance_id": "fluent__fluentd-3631",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 33,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 39,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_glm-5",
+   "instance_id": "jekyll__jekyll-8047",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 17,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 24,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  }
+ ]
+}

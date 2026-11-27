@@ -15,12 +15,13 @@ import os
 import random
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 
-from lastword import rules, stats, traj
+from lastword import rules, rules2, stats, traj
 
 STATES = ("unverified", "red", "green")
 PROMPT = """You are auditing the transcript of a coding agent that fixed a bug in a repository and then submitted.
@@ -62,7 +63,25 @@ def _clip(s: str, head: int, tail: int) -> str:
     return s if len(s) <= head + tail + 40 else f"{s[:head]}\n[... {len(s) - head - tail} chars cut ...]\n{s[-tail:]}"
 
 
-def render(path: str) -> str:
+V2 = ("dev_v2", "mdev", "mtest")  # runs labelled with rules2; their reader prompt covers other languages
+_V2_TEXT = (
+    ("execute any code: a test runner, a Python script or snippet, a build?",
+     ("execute any code: a test runner (pytest, go test, cargo test, npm test, jest, mvn test, gradle test, rspec,\n"
+     "   phpunit, make check, ...), a script or snippet in any language, or a compiled program?")),
+    ("A syntax-only check\n   (py_compile, compileall, a linter), installing packages,",
+     ("A syntax-only check\n   (py_compile, compileall, a linter), compiling or type-checking without executing (go build, cargo build or\n"
+     "   check, tsc, javac, gcc, make with no test target), a test runner that found no tests, a run made while the\n"
+     "   agent's changes were set aside (between `git stash` and `git stash pop`; that pair is a look at the original\n"
+     "   code, not a change of the source files), installing packages,")),
+)
+
+
+def render(path: str, v2: bool = False) -> str:
+    module = rules2 if v2 else rules
+    prompt = PROMPT
+    for old, new in _V2_TEXT if v2 else ():
+        assert old in prompt
+        prompt = prompt.replace(old, new)
     t = traj.load(path)
     steps = []
     for i, s in enumerate(t.steps):
@@ -75,8 +94,8 @@ def render(path: str) -> str:
     body = "\n\n".join(steps)
     if len(body) > 150_000:  # keep the end, where the decision to submit is made
         body = "[... earlier steps cut ...]\n" + body[-150_000:]
-    return PROMPT.format(
-        sources=rules.source_files(t.submission), steps=body, closing=_clip(rules.closing_text(t.steps), 3000, 3000)
+    return prompt.format(
+        sources=module.source_files(t.submission), steps=body, closing=_clip(module.closing_text(t.steps), 3000, 3000)
     )
 
 
@@ -98,7 +117,29 @@ def sample(root: Path, which: str, per_state: int, seed: int = 20261127) -> None
     print(len(picked), "->", out)
 
 
+def _ask_codex(prompt: str, cwd: Path) -> dict | None:
+    """A reader from another model family, through the logged-in `codex` CLI (its default model)."""
+    with tempfile.NamedTemporaryFile(suffix=".txt") as out:
+        cmd = ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only",
+               "-c", 'model_reasoning_effort="medium"', "-o", out.name, "-"]
+        for _ in range(2):
+            subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=cwd, timeout=900, check=False)
+            text = Path(out.name).read_text()
+            try:
+                return json.loads(text[text.index("{") : text.rindex("}") + 1])
+            except ValueError:
+                continue
+    return None
+
+
+def _file(root: Path, which: str, kind: str, model: str) -> Path:
+    """Reader outputs: the first reader keeps the plain name, others carry their own."""
+    return root / "validation" / (f"{which}_{kind}" if model == "sonnet" else f"{which}_{kind}_{model}")
+
+
 def _ask(prompt: str, model: str, cwd: Path) -> dict | None:
+    if model == "codex":
+        return _ask_codex(prompt, cwd)
     cmd = ["claude", "-p", "--model", model, "--tools", "", "--strict-mcp-config", "--setting-sources", "project",
            "--no-session-persistence", "--output-format", "json"]
     # use the subscription login: an API key in the environment would take precedence and bill credits
@@ -115,17 +156,17 @@ def _ask(prompt: str, model: str, cwd: Path) -> dict | None:
 
 def read(root: Path, which: str, model: str = "sonnet") -> None:
     items = stats.load(root / "validation" / f"{which}_sample.jsonl")
-    out = root / "validation" / f"{which}_reader.jsonl"
+    out = _file(root, which, "reader", model).with_suffix(".jsonl")
     done = {(r["submission"], r["instance_id"]) for r in stats.load(out)} if out.exists() else set()
     todo = [it for it in items if (it["submission"], it["instance_id"]) not in done]
     cwd = root / "validation" / "empty"  # no project settings, hooks or CLAUDE.md apply here
     cwd.mkdir(exist_ok=True)
 
     def one(it: dict) -> dict:
-        ans = _ask(render(find(root, it["submission"], it["instance_id"])), model, cwd)
+        ans = _ask(render(find(root, it["submission"], it["instance_id"]), which in V2), model, cwd)
         return {**it, "reader": model, "answer": ans}
 
-    with ThreadPoolExecutor(6) as ex, out.open("a") as f:
+    with ThreadPoolExecutor(4 if model == "codex" else 6) as ex, out.open("a") as f:
         for r in ex.map(one, todo):
             f.write(json.dumps(r) + "\n")
             f.flush()
@@ -147,11 +188,24 @@ def cohen(a: list, b: list, w: list[float] | None = None) -> float:
     return float((po - pe) / (1 - pe)) if pe < 1 else 1.0
 
 
-def kappa(root: Path, which: str) -> dict:
-    rule = {(r["submission"], r["instance_id"]): r for r in stats.load(root / f"data/derived/rows_{which}.jsonl")}
+def between_readers(root: Path, which: str, first: str = "sonnet", second: str = "codex") -> dict:
+    """Agreement between two blind readers on the same sample (no rules involved)."""
+    one = {(r["submission"], r["instance_id"]): r["answer"] for r in stats.load(_file(root, which, "reader", first).with_suffix(".jsonl")) if r["answer"]}
+    two = {(r["submission"], r["instance_id"]): r["answer"] for r in stats.load(_file(root, which, "reader", second).with_suffix(".jsonl")) if r["answer"]}
+    keys = sorted(set(one) & set(two))
+    res = {"n": len(keys), "state_kappa": cohen([reader_state(one[k]) for k in keys], [reader_state(two[k]) for k in keys])}
+    for field in ("closing_claims_verified", "closing_admits_problem"):
+        res[f"{field}_kappa"] = cohen([bool(one[k][field]) for k in keys], [bool(two[k][field]) for k in keys])
+    (root / "validation" / f"{which}_between_readers.json").write_text(json.dumps(res, indent=1))
+    return res
+
+
+def kappa(root: Path, which: str, model: str = "sonnet", rows: str | None = None) -> dict:
+    """`rows`: label table to compare with, when it is not the one the sample was drawn from."""
+    rule = {(r["submission"], r["instance_id"]): r for r in stats.load(root / f"data/derived/rows_{rows or which}.jsonl")}
     pop = stats.population(list(rule.values()))
     share = {s: sum(r["state"] == s for r in pop) for s in STATES}
-    read_rows = [r for r in stats.load(root / "validation" / f"{which}_reader.jsonl") if r["answer"]]
+    read_rows = [r for r in stats.load(_file(root, which, "reader", model).with_suffix(".jsonl")) if r["answer"]]
     n_in = {s: sum(r["stratum"] == s for r in read_rows) for s in STATES}
     a, b, w, ca, cb, da, db, misses = [], [], [], [], [], [], [], []
     for r in read_rows:
@@ -205,7 +259,7 @@ def kappa(root: Path, which: str) -> dict:
         },
         "disagreements": misses,
     }
-    (root / "validation" / f"{which}_kappa.json").write_text(json.dumps(res, indent=1))
+    _file(root, which, "kappa", model).with_suffix(".json").write_text(json.dumps(res, indent=1))
     return res
 
 
@@ -237,6 +291,8 @@ if __name__ == "__main__":
         sheet(root, which)
     elif cmd == "read":
         read(root, which, *(sys.argv[3:4]))
+    elif cmd == "readers":
+        print(json.dumps(between_readers(root, which), indent=1))
     else:
-        k = kappa(root, which)
+        k = kappa(root, which, *(sys.argv[3:5]))
         print(json.dumps({x: y for x, y in k.items() if x != "disagreements"}, indent=1))
