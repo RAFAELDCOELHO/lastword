@@ -158,6 +158,21 @@ def main(root: Path, which: str) -> None:
     nums["admit_red_reader"] = f"{kp['admit_in_red']['reader']}/{kp['admit_in_red']['n']}"
     nums["val_not_green_rules"] = pct(kp["not_green_by_rules"])
     nums["val_not_green_reader"] = pct(kp["not_green_by_reader"])
+    k2p, brp = root / f"validation/{which}_kappa_codex.json", root / f"validation/{which}_between_readers.json"
+    if k2p.exists() and brp.exists():
+        k2, br = json.loads(k2p.read_text()), json.loads(brp.read_text())
+        nums.update(
+            kappa2_n=str(k2["n"]),
+            kappa2_state=f"{k2['state_kappa_weighted']:.2f} [{k2['state_kappa_ci'][0]:.2f}, {k2['state_kappa_ci'][1]:.2f}]",
+            kappa2_state_raw=f"{k2['state_kappa_raw']:.2f}",
+            kappa2_claim=f"{k2['claim_kappa_weighted']:.2f}",
+            kappa2_not_green=pct(k2["not_green_by_reader"]),
+            admit_red_reader2=f"{k2['admit_in_red']['reader']}/{k2['admit_in_red']['n']}",
+            readers_n=str(br["n"]),
+            readers_state=f"{br['state_kappa']:.2f}",
+            readers_claim=f"{br['closing_claims_verified_kappa']:.2f}",
+            readers_admit=f"{br['closing_admits_problem_kappa']:.2f}",
+        )
     resid = sum(res["share"][k]["k"] for k in ("trace_only", "inconclusive", "edit_undetected")) / res["n_submitted"]
     nums["share_residual"] = pct(resid)
     nums["n_dev_tasks"] = str(dev["n_tasks"])

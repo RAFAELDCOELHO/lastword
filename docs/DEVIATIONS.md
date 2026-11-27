@@ -56,6 +56,13 @@ following, each then recomputed by `posthoc.py`:
 - **The "admits a problem" label** was never validated and undercounts (8/60 by the
   rules against 16/60 by the reader in the failed-run stratum).
 
+## Second reader
+
+Added after the review, not pre-registered: the Codex CLI's default model labelled the same
+180-trajectory sample blind, with the same prompt. It finished 158 before the
+account's usage limit ran out; the missing ones are the last of a shuffled sample. State kappa
+against the rules 0.93 [0.89, 0.97]; between the two readers 0.92.
+
 ## Known errors of the frozen rules
 
 Found by the review and by reading disagreements with the reader. The rules are left as frozen;

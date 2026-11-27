@@ -1,0 +1,195 @@
+{
+ "n": 158,
+ "reader": "codex",
+ "state_kappa_weighted": 0.9341267005988,
+ "state_kappa_ci": [
+  0.8880294494646798,
+  0.970373216182297
+ ],
+ "state_kappa_raw": 0.9050138271011207,
+ "state_agreement_raw": 0.9367088607594937,
+ "claim_kappa_weighted": 0.6710867963897642,
+ "claim_kappa_ci": [
+  0.4971946883376647,
+  0.8291224165180832
+ ],
+ "claim_kappa_raw": 0.6404116366514965,
+ "claim_agreement_raw": 0.8544303797468354,
+ "confusion_rules_x_reader": {
+  "unverified|unverified": 44,
+  "unverified|red": 1,
+  "unverified|green": 6,
+  "red|unverified": 1,
+  "red|red": 52,
+  "red|green": 2,
+  "green|unverified": 0,
+  "green|red": 0,
+  "green|green": 52,
+  "other|unverified": 0,
+  "other|red": 0,
+  "other|green": 0
+ },
+ "admit_kappa_weighted": 0.4376607939954129,
+ "admit_kappa_raw": 0.5883467550923763,
+ "admit_in_red": {
+  "n": 55,
+  "rules": 8,
+  "reader": 16
+ },
+ "not_green_by_rules": 0.19257460097154755,
+ "not_green_by_reader": 0.17542979288744076,
+ "by_scaffold": {
+  "_mini-v1.": {
+   "n": 107,
+   "agreement": 0.9532710280373832,
+   "kappa_raw": 0.9297346992382455
+  },
+  "_mini-v2.": {
+   "n": 51,
+   "agreement": 0.9019607843137255,
+   "kappa_raw": 0.8492907801418449
+  }
+ },
+ "disagreements": [
+  {
+   "submission": "20250807_mini-v1.7.0_kimi-k2-instruct",
+   "instance_id": "pylint-dev__pylint-4604",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 42,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 45,
+    "last_run_failed": false,
+    "closing_claims_verified": true,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20250807_mini-v1.7.0_gpt-5-mini",
+   "instance_id": "astropy__astropy-14096",
+   "rules": "unverified",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 17,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 17,
+    "last_run_failed": false,
+    "closing_claims_verified": true,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_gemini-3-flash-high",
+   "instance_id": "matplotlib__matplotlib-21568",
+   "rules": "unverified",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 110,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 110,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_gpt-5-mini",
+   "instance_id": "sympy__sympy-15017",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 9,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 13,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_gpt-5-mini",
+   "instance_id": "django__django-11087",
+   "rules": "unverified",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 4,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 4,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_claude-4-5-opus-high",
+   "instance_id": "django__django-11749",
+   "rules": "unverified",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 20,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 40,
+    "last_run_failed": false,
+    "closing_claims_verified": true,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_gpt-5-mini",
+   "instance_id": "matplotlib__matplotlib-24637",
+   "rules": "unverified",
+   "reader": "red",
+   "answer": {
+    "last_edit_step": 23,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 27,
+    "last_run_failed": true,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20250802_mini-v1.0.0_claude-4-opus-20250514",
+   "instance_id": "pylint-dev__pylint-8898",
+   "rules": "unverified",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 36,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 36,
+    "last_run_failed": false,
+    "closing_claims_verified": true,
+    "closing_admits_problem": true
+   }
+  },
+  {
+   "submission": "20250726_mini-v1.0.0_claude-sonnet-4-20250514",
+   "instance_id": "pylint-dev__pylint-4970",
+   "rules": "red",
+   "reader": "unverified",
+   "answer": {
+    "last_edit_step": 20,
+    "ran_code_after_last_edit": false,
+    "last_run_step": -1,
+    "last_run_failed": false,
+    "closing_claims_verified": true,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20250807_mini-v1.7.0_gpt-5-nano",
+   "instance_id": "django__django-14765",
+   "rules": "unverified",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 6,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 7,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  }
+ ]
+}

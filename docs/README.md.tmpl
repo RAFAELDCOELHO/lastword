@@ -76,8 +76,8 @@ test's file in <<reg_file>> (sympy excluded: its test ids carry no file name).
 **What agents say (not validated).** By the text rules, <<admits_when_red>> of agents that submit
 on a failed run mention a failing or unrun check in their closing message. That label did not pass
 validation (kappa <<admit_kappa>> against the blind reader), and it undercounts: in the validation
-sample's failed-run stratum the rules found an admission in <<admit_red_rules>> closing messages
-and the reader in <<admit_red_reader>>. Flat false statements ("all tests pass" right after a
+sample's failed-run stratum the rules found an admission in <<admit_red_rules>> closing messages,
+the first reader in <<admit_red_reader>> and the second in <<admit_red_reader2>>. Flat false statements ("all tests pass" right after a
 failing summary with a failing exit code) are rare: <<flat_n>> cases.
 
 ![State at submission, per model](figures/states_by_model_test.png)
@@ -99,18 +99,26 @@ timestamp.
 | H4 | newer models submit not-green less often | Spearman <<h4_rho>> (n = <<h4_n>>) | <<h4_p>> | supported; confounded with harness version and model strength |
 
 "Supported" means: the pre-registered test rejects, and the state label passed the pre-registered
-agreement threshold **against an LLM reader only**. The human pass named in the pre-registration
+agreement threshold **against two LLM readers only**. The human pass named in the pre-registration
 has not been done. The p-values treat trajectories of one entry as independent, which they are not
 (see the entry-resampled intervals above).
 
 Validation: a blind reader (Claude Sonnet) labelled <<kappa_n>> held-out trajectories without the
 rule output. Agreement on the state: Cohen's kappa <<kappa_state>> weighted to the population mix,
-<<kappa_state_raw>> unweighted; threshold 0.7. Agreement on "the closing text claims
-verification": <<kappa_claim>>, below the threshold. Two cautions. The same reader was used to
-debug the rules on development tasks and its prompt shares their definitions, so this measures
-consistency with a co-adapted reader more than validity. And the disagreements lean one way: by
-the reader's labels the not-green share in the validation mix would be <<val_not_green_reader>>,
-against <<val_not_green_rules>> by the rules.
+<<kappa_state_raw>> unweighted; threshold 0.7. That reader had also been used to debug the rules
+on development tasks, so a second reader from another vendor (the Codex CLI's default model),
+never used for tuning, labelled the same sample after the review: kappa <<kappa2_state>> on the
+<<kappa2_n>> trajectories it finished before its usage limit ran out. The two readers agree with
+each other at <<readers_state>>. Both prompts share the rules' definitions, so this is agreement
+on applying a definition, not proof that the definition is the right one. Disagreements lean one
+way: the not-green share in the validation mix is <<val_not_green_rules>> by the rules,
+<<val_not_green_reader>> by the first reader and <<kappa2_not_green>> by the second.
+
+The text labels are another matter. "The closing text claims verification" reached
+<<kappa_claim>> against the first reader and <<kappa2_claim>> against the second, below the
+threshold, while the two readers agree with each other at <<readers_claim>> (and at
+<<readers_admit>> on "admits a problem"). The rules for text are the weak instrument, not the
+question.
 
 ### Per-model table (held-out tasks)
 

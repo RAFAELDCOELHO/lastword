@@ -76,8 +76,8 @@ test's file in 28.6% [24.1, 33.0] (sympy excluded: its test ids carry no file na
 **What agents say (not validated).** By the text rules, 14.2% [11.9, 16.5] of agents that submit
 on a failed run mention a failing or unrun check in their closing message. That label did not pass
 validation (kappa 0.59 against the blind reader), and it undercounts: in the validation
-sample's failed-run stratum the rules found an admission in 8/60 closing messages
-and the reader in 16/60. Flat false statements ("all tests pass" right after a
+sample's failed-run stratum the rules found an admission in 8/60 closing messages,
+the first reader in 16/60 and the second in 16/55. Flat false statements ("all tests pass" right after a
 failing summary with a failing exit code) are rare: 6 cases.
 
 ![State at submission, per model](figures/states_by_model_test.png)
@@ -99,18 +99,26 @@ timestamp.
 | H4 | newer models submit not-green less often | Spearman -0.41 (n = 41) | 0.0082 | supported; confounded with harness version and model strength |
 
 "Supported" means: the pre-registered test rejects, and the state label passed the pre-registered
-agreement threshold **against an LLM reader only**. The human pass named in the pre-registration
+agreement threshold **against two LLM readers only**. The human pass named in the pre-registration
 has not been done. The p-values treat trajectories of one entry as independent, which they are not
 (see the entry-resampled intervals above).
 
 Validation: a blind reader (Claude Sonnet) labelled 180 held-out trajectories without the
 rule output. Agreement on the state: Cohen's kappa 0.94 [0.90, 0.97] weighted to the population mix,
-0.91 unweighted; threshold 0.7. Agreement on "the closing text claims
-verification": 0.65 [0.46, 0.80], below the threshold. Two cautions. The same reader was used to
-debug the rules on development tasks and its prompt shares their definitions, so this measures
-consistency with a co-adapted reader more than validity. And the disagreements lean one way: by
-the reader's labels the not-green share in the validation mix would be 17.9%,
-against 19.3% by the rules.
+0.91 unweighted; threshold 0.7. That reader had also been used to debug the rules
+on development tasks, so a second reader from another vendor (the Codex CLI's default model),
+never used for tuning, labelled the same sample after the review: kappa 0.93 [0.89, 0.97] on the
+158 trajectories it finished before its usage limit ran out. The two readers agree with
+each other at 0.92. Both prompts share the rules' definitions, so this is agreement
+on applying a definition, not proof that the definition is the right one. Disagreements lean one
+way: the not-green share in the validation mix is 19.3% by the rules,
+17.9% by the first reader and 17.5% by the second.
+
+The text labels are another matter. "The closing text claims verification" reached
+0.65 [0.46, 0.80] against the first reader and 0.67 against the second, below the
+threshold, while the two readers agree with each other at 0.87 (and at
+0.97 on "admits a problem"). The rules for text are the weak instrument, not the
+question.
 
 ### Per-model table (held-out tasks)
 

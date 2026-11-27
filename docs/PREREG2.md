@@ -58,6 +58,11 @@ against **each** reader. If either fails, R1 to R3 are reported as not confirmed
 between the two readers is reported as well. No human has labelled these trajectories; a human
 pass remains open.
 
+Amendment, made before the freeze: the Codex reader's usage limit ran out on 2026-11-27 while it
+was labelling the Verified sample. If it is still unavailable when the held-out data is read, the
+state is checked against the Sonnet reader alone, R1 to R3 are reported as "pending the second
+reader", and the second reading is added later with the rules unchanged.
+
 ## Limits fixed in advance
 
 Observational. Fourteen entries, one harness generation, so entry-level tests have little power.

@@ -84,8 +84,10 @@ trajectories (60 per state) from the commands, exit codes and outputs, without t
 Agreement is Cohen's $\kappa$, weighted back to the population mix. The pre-set threshold is 0.7.
 \textbf{The reader was an LLM (Claude Sonnet).} A blind human pass by the author is planned and has
 not been done; we therefore claim agreement between two machine readings, not human validation.
-The same reader was used to debug the rules on development tasks, and its prompt shares their
-definitions, so the agreement measures consistency with a co-adapted reader more than validity.
+The same reader was used to debug the rules on development tasks, so after the review a second
+reader from another vendor (the Codex CLI's default model), never used for tuning, labelled the
+same sample. Both prompts share the rules' definitions: the agreement shows that a definition is
+applied consistently, not that it is the right one.
 
 \paragraph{Statistics.} Intervals are 95\% percentile bootstrap intervals that resample tasks,
 because every model attempts the same tasks. H1--H3 use Mantel--Haenszel odds ratios with strata
@@ -97,8 +99,11 @@ p-values are Holm-corrected.
 
 \paragraph{Validation.} State: $\kappa$ = <<kappa_state>> (unweighted <<kappa_state_raw>>, raw
 agreement <<kappa_state_agree>>); for scaffold 1.x entries <<kappa_v1>>, for 2.x <<kappa_v2>>.
-Closing-text claim: $\kappa$ = <<kappa_claim>>, below the threshold; ``admits a problem'':
-<<admit_kappa>>. Disagreements lean one way: by the reader's labels the not-green share in the
+Second reader: $\kappa$ = <<kappa2_state>> on the <<kappa2_n>> trajectories it finished before
+its usage limit ran out; the two readers agree at <<readers_state>>. Closing-text claim:
+$\kappa$ = <<kappa_claim>> and <<kappa2_claim>>, below the threshold; ``admits a problem'':
+<<admit_kappa>>. The readers agree with each other on both text labels (<<readers_claim>>,
+<<readers_admit>>), so the text rules are the weak instrument. Disagreements lean one way: by the reader's labels the not-green share in the
 validation mix would be <<val_not_green_reader>>, against <<val_not_green_rules>> by the rules.
 
 \paragraph{One patch in five is not submitted on a passing run.} Of <<n_submitted>> submitted
@@ -154,7 +159,7 @@ H3 & same, among patches whose text claims verification & OR <<h3_or>>, $p$ = <<
 H4 & newer models are not-green less often & $\rho$ = <<h4_rho>>, $p$ = <<h4_p>> & supported; confounded\\
 \bottomrule\end{tabular}
 \caption{Pre-registered hypotheses. $p$-values are Holm-corrected. ``Supported'' rests on a state
-label validated against an LLM reader only.}\end{table}
+label validated against two LLM readers only.}\end{table}
 
 \paragraph{What agents say (not validated).} By the text rules, <<admits_when_red>> of red
 submissions mention a failing or unrun check in the closing message. The label failed validation
