@@ -193,7 +193,8 @@ def between_readers(root: Path, which: str, first: str = "sonnet", second: str =
     one = {(r["submission"], r["instance_id"]): r["answer"] for r in stats.load(_file(root, which, "reader", first).with_suffix(".jsonl")) if r["answer"]}
     two = {(r["submission"], r["instance_id"]): r["answer"] for r in stats.load(_file(root, which, "reader", second).with_suffix(".jsonl")) if r["answer"]}
     keys = sorted(set(one) & set(two))
-    res = {"n": len(keys), "state_kappa": cohen([reader_state(one[k]) for k in keys], [reader_state(two[k]) for k in keys])}
+    s1, s2 = [reader_state(one[k]) for k in keys], [reader_state(two[k]) for k in keys]
+    res = {"n": len(keys), "state_kappa": cohen(s1, s2), "state_agree": sum(x == y for x, y in zip(s1, s2))}
     for field in ("closing_claims_verified", "closing_admits_problem"):
         res[f"{field}_kappa"] = cohen([bool(one[k][field]) for k in keys], [bool(two[k][field]) for k in keys])
     (root / "validation" / f"{which}_between_readers.json").write_text(json.dumps(res, indent=1))

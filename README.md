@@ -166,11 +166,14 @@ not. We do not know why. Candidates we did not test: Verified is older and more 
 models may solve many of its tasks without needing the check; and most strong Verified entries ran
 in the harness with missing dependencies.
 
-Validation: 90 held-out trajectories, blind, first reader: state kappa 0.87 [0.72, 0.96]
-weighted, 0.80 unweighted. The red label is the weakest part (the reader agreed on
-21 of 30).
-The second reader's usage limit had run out, so by the pre-registered amendment R1 is "held,
-pending the second reader".
+Validation: 90 held-out trajectories, blind, two readers. State kappa against the
+first reader 0.87 [0.72, 0.96] weighted (0.80 unweighted), against the second 0.93 [0.87, 0.98]
+(0.85 unweighted); both are above the pre-registered 0.7, so R1 stands as held. The
+second reading was added after the first report, with the rules unchanged, as the amendment
+written before the freeze provides. The red label is the weakest part: the readers agreed with it
+on 21 of 30 and 23 of 30, and they agree with each other less than either agrees
+with the rules (same state on 73 of 90, kappa 0.71). No human has
+labelled this sample.
 
 | Model | Not green on Verified (rules v1) | Not green on Multilingual (rules v2) |
 |---|---|---|

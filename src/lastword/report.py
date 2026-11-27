@@ -11,6 +11,19 @@ import sys
 from pathlib import Path
 
 
+def _second_reader(root: Path) -> dict:
+    """Multilingual sample, second reader (added after the first report; see docs/DEVIATIONS.md)."""
+    k, b = (json.loads((root / f"validation/mtest_{f}.json").read_text()) for f in ("kappa_codex", "between_readers"))
+    red = {s: v for s, v in k["confusion_rules_x_reader"].items() if s.startswith("red|")}
+    return {
+        "m_kappa2": f"{k['state_kappa_weighted']:.2f} [{k['state_kappa_ci'][0]:.2f}, {k['state_kappa_ci'][1]:.2f}]",
+        "m_kappa2_raw": f"{k['state_kappa_raw']:.2f}",
+        "m_red_agree2": f"{red['red|red']} of {sum(red.values())}",
+        "m_readers_state": f"{b['state_kappa']:.2f}",
+        "m_readers_agree": f"{b['state_agree']} of {b['n']}",
+    }
+
+
 def pct(d: dict | float | None, digits: int = 1) -> str:
     p = d["p"] if isinstance(d, dict) else d
     return "n/a" if p is None else f"{100 * p:.{digits}f}%"
@@ -197,6 +210,7 @@ def main(root: Path, which: str) -> None:
             ),
             m_kappa=f"{k3['state_kappa_weighted']:.2f} [{k3['state_kappa_ci'][0]:.2f}, {k3['state_kappa_ci'][1]:.2f}]",
             m_kappa_raw=f"{k3['state_kappa_raw']:.2f}",
+            **_second_reader(root),
             m_pairs_table="| Model | Not green on Verified (rules v1) | Not green on Multilingual (rules v2) |\n|---|---|---|\n" + "\n".join(
                 f"| {e['name']} | {'no usable entry' if e['verified_not_green'] is None else pct(e['verified_not_green'])} | {pct(e['not_green'])} |" for e in ents
             ),

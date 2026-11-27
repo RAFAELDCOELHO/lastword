@@ -1,0 +1,176 @@
+{
+ "n": 90,
+ "reader": "codex",
+ "state_kappa_weighted": 0.9327144318424687,
+ "state_kappa_ci": [
+  0.8657692425633453,
+  0.9777505046854901
+ ],
+ "state_kappa_raw": 0.8499999999999982,
+ "state_agreement_raw": 0.9,
+ "claim_kappa_weighted": 0.7634354911115185,
+ "claim_kappa_ci": [
+  0.49090266838832286,
+  0.9497169858993926
+ ],
+ "claim_kappa_raw": 0.6677604593929427,
+ "claim_agreement_raw": 0.9,
+ "confusion_rules_x_reader": {
+  "unverified|unverified": 28,
+  "unverified|red": 0,
+  "unverified|green": 2,
+  "red|unverified": 2,
+  "red|red": 23,
+  "red|green": 5,
+  "green|unverified": 0,
+  "green|red": 0,
+  "green|green": 30,
+  "other|unverified": 0,
+  "other|red": 0,
+  "other|green": 0
+ },
+ "admit_kappa_weighted": 0.6686757977031615,
+ "admit_kappa_raw": 0.7383720930232467,
+ "admit_in_red": {
+  "n": 30,
+  "rules": 2,
+  "reader": 3
+ },
+ "not_green_by_rules": 0.26282051282051283,
+ "not_green_by_reader": 0.23981837606837608,
+ "by_scaffold": {
+  "_mini-v2.": {
+   "n": 90,
+   "agreement": 0.9,
+   "kappa_raw": 0.8499999999999982
+  }
+ },
+ "disagreements": [
+  {
+   "submission": "20260213_mini-v2.0.0a0_gpt-5-mini",
+   "instance_id": "fmtlib__fmt-3158",
+   "rules": "red",
+   "reader": "unverified",
+   "answer": {
+    "last_edit_step": 12,
+    "ran_code_after_last_edit": false,
+    "last_run_step": -1,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_gpt-5-2-high",
+   "instance_id": "nushell__nushell-13605",
+   "rules": "unverified",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 25,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 25,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_gemini-3-flash",
+   "instance_id": "astral-sh__ruff-15443",
+   "rules": "red",
+   "reader": "unverified",
+   "answer": {
+    "last_edit_step": 54,
+    "ran_code_after_last_edit": false,
+    "last_run_step": -1,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_claude-4-5-haiku",
+   "instance_id": "tokio-rs__tokio-4384",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 59,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 69,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_gpt-5-2-high",
+   "instance_id": "projectlombok__lombok-3350",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 45,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 57,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_claude-4-5-opus",
+   "instance_id": "astral-sh__ruff-15356",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 25,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 43,
+    "last_run_failed": false,
+    "closing_claims_verified": true,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_gpt-5-mini",
+   "instance_id": "tokio-rs__axum-734",
+   "rules": "unverified",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 15,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 15,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_claude-4-5-sonnet",
+   "instance_id": "apache__druid-16875",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 34,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 40,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_gemini-3-flash",
+   "instance_id": "jekyll__jekyll-8761",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 41,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 48,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  }
+ ]
+}

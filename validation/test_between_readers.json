@@ -1,6 +1,7 @@
 {
  "n": 158,
  "state_kappa": 0.9235005749561244,
+ "state_agree": 150,
  "closing_claims_verified_kappa": 0.866428705617137,
  "closing_admits_problem_kappa": 0.9707515734913083
 }

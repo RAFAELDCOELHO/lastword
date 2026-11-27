@@ -63,8 +63,12 @@ Rules v2 were frozen in commit `ebbce74`, pushed to a remote before extraction. 
 (0.62 [0.19, 1.36]). Not pre-registered, added after reading the result: the model with one effect per
 entry and per task (2.56 [1.56, 4.19] for green against unverified), the estimate without the GPT 5.2
 Codex entry (3.67 [2.57, 5.48]), and the per-entry raw comparison. The second reader was
-unavailable (usage limit), so the validation rests on one reader (0.87 [0.72, 0.96]), as the amendment
-written before the freeze allows. The regression analysis was not repeated: its test-id matching
+unavailable (usage limit) when the held-out data was read, so the first report rested on one
+reader (0.87 [0.72, 0.96]) and gave R1 as "held, pending the second reader", as the amendment written
+before the freeze allows. The second reading ran later the same day, with rules, sample and prompt
+unchanged: 0.93 [0.87, 0.98], above the threshold, so "pending" was dropped. The two readers agree with
+each other on 73 of 90 trajectories (kappa 0.71, unweighted), which is
+lower than their agreement with the rules. The regression analysis was not repeated: its test-id matching
 is not adapted to other languages.
 
 ## Re-analysis of Verified with rules v2
