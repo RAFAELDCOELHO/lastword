@@ -202,14 +202,19 @@ entries our per-task verdicts reproduce the published score to 0.1 point.
 
 \section{Related work}
 
-Several recent studies read agent trajectories at scale. AgentLens (arXiv:2605.12925) scores
-OpenHands trajectories with deterministic rules and names missing verification as a cause of
-``lucky passes''. Mehtiyev and Assun\c{c}\~ao (arXiv:2604.02547) code validation steps by regular
-expression in 9{,}374 trajectories from 19 agents. Work on unearned passes (arXiv:2609.34262) and
-on over-claiming in final reports (OverclaimBench) uses LLM judges, on other benchmarks. We did
-not find a study that fixes the state at the moment of submission from exit codes, links it to
-ground truth across a single-scaffold leaderboard, and reports what agents say in that state. This
-list was assembled by automated search and each entry should be re-read before citation.
+Several recent studies read agent trajectories at scale. Sahoo et al., ``AgentLens: Revealing The
+Lucky Pass Problem in SWE-Agent Evaluation'' (arXiv:2605.12925), score 2{,}614 OpenHands
+trajectories with a deterministic rule-based labeler and name missing verification among the
+behaviours behind ``lucky passes''. Mehtiyev and Assun\c{c}\~ao, ``Beyond Resolution Rates:
+Behavioral Drivers of Coding Agent Success and Failure'' (arXiv:2604.02547), encode 9{,}374
+trajectories from 19 agents with regular expressions. Luo et al., ``Maintaining Benchmarks Against
+Increasingly Capable Agents: Detection and Remediation of Unearned Passes'' (arXiv:2609.34262),
+use language-model judges on SWE-bench Pro. Smyth et al.\ (OverclaimBench, a LessWrong post of
+November 2026, ``Frontier coding agents claim work they didn't do'') label final reports with an
+LLM judge on review tasks. We did not find a study that fixes the state at the moment of
+submission from exit codes, links it to ground truth across a single-scaffold leaderboard, and
+checks whether the link depends on model strength. Titles, authors and the claims above were
+checked against the papers' pages by an automated fetch; they were not read in full.
 
 \section{Limits}
 
