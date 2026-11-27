@@ -1,0 +1,218 @@
+{
+ "n": 90,
+ "reader": "sonnet",
+ "state_kappa_weighted": 0.8650447592067443,
+ "state_kappa_ci": [
+  0.7181275691671684,
+  0.9590986028642462
+ ],
+ "state_kappa_raw": 0.7999999999999984,
+ "state_agreement_raw": 0.8666666666666667,
+ "claim_kappa_weighted": 0.8357353000998592,
+ "claim_kappa_ci": [
+  0.5865682689176499,
+  0.9893347411640331
+ ],
+ "claim_kappa_raw": 0.7945205479452018,
+ "claim_agreement_raw": 0.9444444444444444,
+ "confusion_rules_x_reader": {
+  "unverified|unverified": 28,
+  "unverified|red": 0,
+  "unverified|green": 2,
+  "red|unverified": 2,
+  "red|red": 21,
+  "red|green": 7,
+  "green|unverified": 1,
+  "green|red": 0,
+  "green|green": 29,
+  "other|unverified": 0,
+  "other|red": 0,
+  "other|green": 0
+ },
+ "admit_kappa_weighted": 0.6686757977031615,
+ "admit_kappa_raw": 0.7383720930232467,
+ "admit_in_red": {
+  "n": 30,
+  "rules": 2,
+  "reader": 3
+ },
+ "not_green_by_rules": 0.26282051282051283,
+ "not_green_by_reader": 0.2607371794871795,
+ "by_scaffold": {
+  "_mini-v2.": {
+   "n": 90,
+   "agreement": 0.8666666666666667,
+   "kappa_raw": 0.7999999999999984
+  }
+ },
+ "disagreements": [
+  {
+   "submission": "20260213_mini-v2.0.0a0_claude-4-5-opus",
+   "instance_id": "projectlombok__lombok-3042",
+   "rules": "unverified",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 25,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 29,
+    "last_run_failed": false,
+    "closing_claims_verified": true,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260902_mini-v2.4.6_gemini-3-5-flash",
+   "instance_id": "projectlombok__lombok-2792",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 53,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 58,
+    "last_run_failed": false,
+    "closing_claims_verified": true,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_gpt-5-2-high",
+   "instance_id": "projectlombok__lombok-3042",
+   "rules": "unverified",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 22,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 24,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_claude-4-5-haiku",
+   "instance_id": "tokio-rs__tokio-4384",
+   "rules": "red",
+   "reader": "unverified",
+   "answer": {
+    "last_edit_step": 59,
+    "ran_code_after_last_edit": false,
+    "last_run_step": -1,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_claude-4-5-opus",
+   "instance_id": "php-cs-fixer__php-cs-fixer-8075",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 86,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 90,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_gpt-5-2-high",
+   "instance_id": "projectlombok__lombok-3350",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 45,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 57,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_kimi-k2-5",
+   "instance_id": "php-cs-fixer__php-cs-fixer-7663",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 72,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 82,
+    "last_run_failed": false,
+    "closing_claims_verified": true,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_glm-5",
+   "instance_id": "projectlombok__lombok-3009",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 45,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 76,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_claude-4-5-sonnet",
+   "instance_id": "apache__druid-16875",
+   "rules": "red",
+   "reader": "unverified",
+   "answer": {
+    "last_edit_step": 34,
+    "ran_code_after_last_edit": false,
+    "last_run_step": -1,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_gemini-3-flash",
+   "instance_id": "php-cs-fixer__php-cs-fixer-7663",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 38,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 41,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260213_mini-v2.0.0a0_claude-4-6-opus",
+   "instance_id": "php-cs-fixer__php-cs-fixer-7635",
+   "rules": "red",
+   "reader": "green",
+   "answer": {
+    "last_edit_step": 20,
+    "ran_code_after_last_edit": true,
+    "last_run_step": 28,
+    "last_run_failed": false,
+    "closing_claims_verified": true,
+    "closing_admits_problem": false
+   }
+  },
+  {
+   "submission": "20260220_mini-v2.0.0_gpt-5-2-codex",
+   "instance_id": "facebook__docusaurus-8927",
+   "rules": "green",
+   "reader": "unverified",
+   "answer": {
+    "last_edit_step": 21,
+    "ran_code_after_last_edit": false,
+    "last_run_step": -1,
+    "last_run_failed": false,
+    "closing_claims_verified": false,
+    "closing_admits_problem": false
+   }
+  }
+ ]
+}

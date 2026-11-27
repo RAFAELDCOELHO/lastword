@@ -56,6 +56,17 @@ following, each then recomputed by `posthoc.py`:
 - **The "admits a problem" label** was never validated and undercounts (8/60 by the
   rules against 16/60 by the reader in the failed-run stratum).
 
+## Replication (docs/PREREG2.md)
+
+Rules v2 were frozen in commit `ebbce74`, pushed to a remote before extraction. Outcome: R1 held
+(0.77, Holm p = 0.0029); R2's stated expectation was wrong (2.24 [1.72, 2.95]); R3 failed
+(0.62 [0.19, 1.36]). Not pre-registered, added after reading the result: the model with one effect per
+entry and per task (2.56 [1.56, 4.19] for green against unverified), the estimate without the GPT 5.2
+Codex entry (3.67 [2.57, 5.48]), and the per-entry raw comparison. The second reader was
+unavailable (usage limit), so the validation rests on one reader (0.87 [0.72, 0.96]), as the amendment
+written before the freeze allows. The regression analysis was not repeated: its test-id matching
+is not adapted to other languages.
+
 ## Second reader
 
 Added after the review, not pre-registered: the Codex CLI's default model labelled the same

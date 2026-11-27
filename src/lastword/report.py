@@ -173,6 +173,34 @@ def main(root: Path, which: str) -> None:
             readers_claim=f"{br['closing_claims_verified_kappa']:.2f}",
             readers_admit=f"{br['closing_admits_problem_kappa']:.2f}",
         )
+    rp, rr, mk = root / "results/replication.json", root / "results/replication_robustness.json", root / "validation/mtest_kappa.json"
+    if rp.exists() and rr.exists() and mk.exists():
+        m, rb, k3 = json.loads(rp.read_text()), json.loads(rr.read_text()), json.loads(mk.read_text())
+        eb = lambda v: "[{:.2f}, {:.2f}]".format(*v["entry_bootstrap"])
+        ents = sorted(m["entries"], key=lambda e: e["not_green"]["p"])
+        nums.update(
+            m_n_rows=f"{m['n_rows']:,}", m_n_tasks=str(m["n_tasks"]), m_n_entries=str(m["n_entries"]), m_n_submitted=f"{m['n_submitted']:,}",
+            m_not_green=ci(m["share_not_green"]), m_unverified=ci(m["share"]["unverified"]), m_red=ci(m["share"]["red"]),
+            m_res_green=ci(m["resolved_by_state"]["green"]), m_res_red=ci(m["resolved_by_state"]["red"]), m_res_unverified=ci(m["resolved_by_state"]["unverified"]),
+            m_r1_rho=f"{m['R1']['rho']:.2f}", m_r1_p=f"{m['R1']['holm_p']:.2g}", m_r1_n=str(m["R1"]["n"]),
+            m_r2_or=orr(m["R2_green_vs_not_green"]), m_r2_eb=eb(m["R2_green_vs_not_green"]), m_r2_fe=orr(rb["fe_green_vs_not_green"]),
+            m_unv_or=orr(m["green_vs_unverified"]), m_unv_eb=eb(m["green_vs_unverified"]), m_unv_fe=orr(rb["fe_green_vs_unverified"]),
+            m_unv_nocodex=orr(rb["no_codex_green_vs_unverified"]),
+            m_red_or=orr(m["green_vs_red"]), m_r3_or=orr(m["R3_green_vs_red_other"]), m_r3_p=f"{m['R3_green_vs_red_other']['holm_p']:.2g}",
+            m_redtests_or=orr(m["green_vs_red_tests"]), m_red_other_resolved=ci(m["resolved_by_red_kind"]["other"]),
+            m_best=f"{ents[0]['name']} ({pct(ents[0]['not_green'])})", m_worst=f"{ents[-1]['name']} ({pct(ents[-1]['not_green'])})",
+            m_dir_k=str(sum(a > b for _, a, b, _ in rb["per_entry_green_vs_unverified"])), m_dir_n=str(len(rb["per_entry_green_vs_unverified"])),
+            m_tasks_same="{k} of {n}".format(**rb["tasks_same_outcome_for_every_entry"]),
+            m_kappa_n=str(k3["n"]),
+            m_red_agree="{} of {}".format(
+                k3["confusion_rules_x_reader"]["red|red"], sum(v for k, v in k3["confusion_rules_x_reader"].items() if k.startswith("red|"))
+            ),
+            m_kappa=f"{k3['state_kappa_weighted']:.2f} [{k3['state_kappa_ci'][0]:.2f}, {k3['state_kappa_ci'][1]:.2f}]",
+            m_kappa_raw=f"{k3['state_kappa_raw']:.2f}",
+            m_pairs_table="| Model | Not green on Verified (rules v1) | Not green on Multilingual (rules v2) |\n|---|---|---|\n" + "\n".join(
+                f"| {e['name']} | {'no usable entry' if e['verified_not_green'] is None else pct(e['verified_not_green'])} | {pct(e['not_green'])} |" for e in ents
+            ),
+        )
     resid = sum(res["share"][k]["k"] for k in ("trace_only", "inconclusive", "edit_undetected")) / res["n_submitted"]
     nums["share_residual"] = pct(resid)
     nums["n_dev_tasks"] = str(dev["n_tasks"])

@@ -256,6 +256,7 @@ def kappa(root: Path, which: str, model: str = "sonnet", rows: str | None = None
                 ),
             }
             for tag in ("_mini-v1.", "_mini-v2.")
+            if any(tag in r["submission"] for r in read_rows)
         },
         "disagreements": misses,
     }

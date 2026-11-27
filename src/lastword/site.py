@@ -133,7 +133,7 @@ def build(res: dict, n: dict) -> str:
 <section class="facts">
 <div class="fact"><b>{n['share_not_green'].split(' ')[0]}</b><span>of submitted patches were not submitted on a passing run: {n['share_unverified'].split(' ')[0]} ran nothing after the last edit, {n['share_red'].split(' ')[0]} submitted after a failed run.</span></div>
 <div class="fact"><b>{n['best_not_green']} to {n['worst_not_green']}</b><span>is the range across models on the same tasks ({e(n['best_model'].split(' (')[0])} to {e(n['worst_model'].split(' (')[0])}).</span></div>
-<div class="fact"><b>{n['tier0_unv_or'].split(' ')[0]}× vs {n['tier2_unv_or'].split(' ')[0]}×</b><span>are the odds of a correct patch after a passing run against no run, for the weakest and the strongest third of models. Not verifying is a warning for weak models; for strong ones we see no sign of it.</span></div>
+<div class="fact"><b>{n['h2_or'].split(' ')[0]}× and {n['m_unv_or'].split(' ')[0]}×</b><span>are the odds of a correct patch after a passing run against no run at all, on two benchmarks. Submitting unverified is a warning sign; a failed last run, in strong models, is not.</span></div>
 </section>
 <section>
 <h2>State at submission, per model</h2>
@@ -144,7 +144,7 @@ def build(res: dict, n: dict) -> str:
 <p class="muted" style="margin-top:10px">Select a column heading to sort. "Resolved" is the leaderboard's own verdict (hidden tests). "n&lt;20": too few not-green patches for a rate. One entry publishes no verdicts.</p>
 </section>
 <section>
-<h2>Does it matter for correctness? Pooled, yes. For the strongest models, no sign of it</h2>
+<h2>Does it matter for correctness? No run: yes. Failed run: only in weaker models</h2>
 <p>Share of patches that pass the hidden tests, by what the agent's last run showed. Pooled over all entries and pre-registered: within the same task and strength third, a passing run has {n['h1_or']} times the odds of a failed run and {n['h2_or']} times the odds of no run. One green patch in three still fails.</p>
 <div class="rows">{state_rows(res)}</div>
 <p style="margin-top:18px">An independent review asked whether that holds everywhere. It does not (exploratory):</p>
@@ -162,7 +162,7 @@ def build(res: dict, n: dict) -> str:
 <tr><td>a run that hit a missing module</td><td>{n['red_missing_module_share']}</td><td>{n['red_missing_module_resolved']}</td><td>{n['red_missing_module_or']}</td></tr>
 <tr><td>anything else, such as the agent's own script exiting non-zero</td><td>{n['red_other_share']}</td><td>{n['red_other_resolved']}</td><td>{n['red_other_or']}</td></tr>
 </tbody></table></div>
-<p style="margin-top:12px">Submitting with failing tests in the suite does not predict a wrong patch here. The agent's own check crashing does.</p>
+<p style="margin-top:12px">Submitting with failing tests in the suite does not predict a wrong patch here. The third kind did on this benchmark, but that did not replicate in the second study below.</p>
 </section>
 <section>
 <h2>Regressions are rarely seen</h2>
@@ -172,6 +172,16 @@ def build(res: dict, n: dict) -> str:
 <h2>Same model, newer harness</h2>
 <p>{n['pairs_n']} models were run under scaffold 1.x and again under 2.0.0. The not-green share rose in all {n['pairs_n']}. The two harnesses differ in more than the scaffold: in {n['gen2_missing']} of scaffold 2.0.0 trajectories some command hit a missing module ({n['gen1_missing']} under 1.x), typically a bare <code>python</code> outside the benchmark's conda environment, and reasoning effort differs inside some pairs. This shows that the harness as a whole moves the number, not which part of it does.</p>
 <div class="rows">{pair_rows(res)}</div>
+</section>
+<section>
+<h2>A second study, to test what the first could not</h2>
+<p>The review left two things untestable on data already read: the rules had known errors, and the split by model strength was exploratory. The errors were fixed in a second rule set, tuned on development tasks only, frozen and pushed before the held-out data was parsed, and run on the SWE-bench Multilingual leaderboard: {n['m_n_entries']} entries, {n['m_n_tasks']} held-out tasks, {n['m_n_rows']} trajectories. Three predictions were written first.</p>
+<div class="scroll"><table><thead><tr><th>Prediction</th><th>Result</th><th>Outcome</th></tr></thead><tbody>
+<tr><td style="white-space:normal">A model's not-green share on Multilingual tracks its share on Verified</td><td>Spearman {n['m_r1_rho']}, p = {n['m_r1_p']}</td><td><span class="status">held</span></td></tr>
+<tr><td style="white-space:normal">For these strong models, passing run vs the rest: interval includes 1</td><td>{n['m_r2_or']}</td><td><span class="status">wrong: above 1</span></td></tr>
+<tr><td style="white-space:normal">A passing run resolves more than an "other" failed run</td><td>{n['m_r3_or']}</td><td><span class="status">failed</span></td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">So: submitting with no run after the last edit predicts a wrong patch for strong models too ({n['m_unv_or']} on Multilingual), which overturns the exploratory reading above. A failed last run does not ({n['m_red_or']}). The split of failed runs by kind was a false lead. And the share itself is a stable trait of a model and its harness. Validation here rests on one LLM reader (kappa {n['m_kappa']}); the second was unavailable.</p>
 </section>
 <section>
 <h2>What was pre-registered and what held</h2>

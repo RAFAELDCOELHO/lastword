@@ -23,7 +23,7 @@ were not tuned on. Intervals are 95% bootstrap intervals over tasks unless state
 - **It varies enormously between models:** from <<best_not_green>> (<<best_model>>) to
   <<worst_not_green>> (<<worst_model>>) on the same tasks, under the same scaffold family.
 
-**Does it matter for correctness? Pooled, yes. For the strongest models, we see no sign of it.**
+**Does it matter for correctness? No run: yes. Failed run: only in weaker models.**
 
 - Pre-registered and pooled over all entries: patches submitted on a passing run ("green") passed
   the hidden tests <<resolved_green>> of the time, against <<resolved_red>> after a failed run and
@@ -39,9 +39,9 @@ were not tuned on. Intervals are 95% bootstrap intervals over tasks unless state
   | scaffold 1.x entries | <<gen1_red_or>> | <<gen1_unv_or>> |
   | scaffold 2.0.0 entries | <<gen2_red_or>> | <<gen2_unv_or>> |
 
-  For weaker models, a patch submitted with no run or after a failed one is a real warning. For
-  the strongest third and for the scaffold 2.0.0 entries, the intervals include 1: we cannot tell
-  their verified patches from their unverified ones by correctness.
+  On Verified alone, the strongest third and the scaffold 2.0.0 entries show no association. The
+  pre-registered replication below tested exactly that and contradicts it for "no run": on a second
+  benchmark, strong models' unverified patches are less often right. For "failed run" it agrees.
 - The pooled numbers are also less certain than the task bootstrap suggests. With one effect per
   entry and per task (a logistic model) the odds ratios are <<fe_h1>> and <<fe_h2>>; resampling
   entries instead of tasks gives intervals of <<eb_h1>> and <<eb_h2>>.
@@ -55,7 +55,8 @@ were not tuned on. Intervals are 95% bootstrap intervals over tasks unless state
 | a run that hit a missing module | <<red_missing_module_share>> | <<red_missing_module_resolved>> | <<red_missing_module_or>> |
 | anything else, such as the agent's own script exiting non-zero | <<red_other_share>> | <<red_other_resolved>> | <<red_other_or>> |
 
-Submitting with failing tests in the suite does not predict a wrong patch here. The third kind does.
+Submitting with failing tests in the suite does not predict a wrong patch here. The third kind did
+on Verified; that did not replicate (see below).
 
 **The harness changes the number, and one harness version had a broken environment.**
 <<pairs_n>> models were run under scaffold 1.x and again under 2.0.0. The not-green share rose in
@@ -120,7 +121,48 @@ threshold, while the two readers agree with each other at <<readers_claim>> (and
 <<readers_admit>> on "admits a problem"). The rules for text are the weak instrument, not the
 question.
 
-### Per-model table (held-out tasks)
+### Replication on SWE-bench Multilingual (pre-registered, rules v2)
+
+The review left two things that could not be tested on data already read: the rules had known
+errors, and the "strong models" split was exploratory. So the errors were fixed in a second rule
+set (`rules2.py`, with runners and test summaries for Go, Rust, JavaScript, Java, Ruby, PHP and
+C), tuned on development tasks only, frozen and pushed before the held-out data was parsed, and
+run on a leaderboard nobody here had looked at: <<m_n_entries>> entries, <<m_n_tasks>> held-out
+tasks, <<m_n_rows>> trajectories. Three predictions were written first
+([docs/PREREG2.md](docs/PREREG2.md)).
+
+| | Prediction | Result | Outcome |
+|---|---|---|---|
+| R1 | A model's not-green share on Multilingual tracks its share on Verified | Spearman <<m_r1_rho>> over <<m_r1_n>> models, Holm p = <<m_r1_p>> | **held** |
+| R2 | For these strong models, green vs not-green odds ratio has an interval that includes 1 | <<m_r2_or>>; entries resampled <<m_r2_eb>>; one effect per entry and task <<m_r2_fe>> | **wrong**: the interval is above 1 |
+| R3 | Green resolves more than a red of the "other" kind | odds ratio <<m_r3_or>>, Holm p = <<m_r3_p>> | **failed** |
+
+What that changes:
+
+- **Submitting without running anything is a warning in strong models too.** On Multilingual,
+  green against no-run: <<m_unv_or>> (entries resampled <<m_unv_eb>>; per-entry and per-task
+  effects <<m_unv_fe>>; without the one entry that almost never verifies, <<m_unv_nocodex>>). The
+  exploratory "no sign of it for the strongest third" from Verified does not replicate. The raw
+  rates are closer (<<m_res_green>> green, <<m_res_unverified>> no run; green is ahead in
+  <<m_dir_k>> of <<m_dir_n>> entries). The odds ratio compares patches for the same task, and
+  <<m_tasks_same>> tasks have the same outcome for every entry, so the comparison rests on the
+  rest; an odds ratio within tasks is larger than a difference in pooled rates suggests.
+- **A failed last run is not a warning in these models.** Green against red: <<m_red_or>>,
+  the same direction as the strongest third on Verified.
+- **The kind-of-failed-run split was a false lead.** On Multilingual, patches submitted after an
+  "other" failed run resolved <<m_red_other_resolved>>. The Verified result did not survive.
+- **The share itself is stable.** <<m_not_green>> of submitted patches were not green
+  (<<m_unverified>> no run, <<m_red>> failed run), from <<m_best>> to <<m_worst>>.
+
+Validation: <<m_kappa_n>> held-out trajectories, blind, first reader: state kappa <<m_kappa>>
+weighted, <<m_kappa_raw>> unweighted. The red label is the weakest part (the reader agreed on
+<<m_red_agree>>).
+The second reader's usage limit had run out, so by the pre-registered amendment R1 is "held,
+pending the second reader".
+
+<<m_pairs_table>>
+
+### Per-model table (Verified, held-out tasks)
 
 Sorted by the share of submitted patches without a passing last run.
 
@@ -213,6 +255,8 @@ For <<audit_exact>> of <<audit_n>> entries our per-task verdicts reproduce the p
   in both directions; the reader comparison above suggests the net effect is a not-green share
   about one to two points too high.
 - "Ran code" cannot tell a real test from a script that prints a file.
+- The replication has <<m_n_entries>> entries of one harness generation, one LLM reader so far,
+  and a red label that reader agreed with in only <<m_red_agree>> cases.
 - Everything marked exploratory was designed after the held-out results were read.
 - State shares use all <<n_submitted>> submitted patches; outcome analyses use the <<n_population>>
   that have a verdict. Entries are not independent: one model can appear in up to three entries.

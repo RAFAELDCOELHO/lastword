@@ -21,10 +21,13 @@ run failed. The share ranges from <<best_not_green>> to <<worst_not_green>> acro
 and pre-registered, patches submitted on a passing run pass the hidden tests more often
 (<<resolved_green>>, against <<resolved_red>> after a failed run and <<resolved_unverified>> with
 no run; Mantel--Haenszel odds ratios <<h1_or>> and <<h2_or>>). Exploratory splits prompted by an
-independent review show the association is carried by weaker models: for the strongest third of
-entries the odds ratios are <<tier2_red_or>> and <<tier2_unv_or>>. A failing test suite before
-submission does not predict a wrong patch (<<red_tests_or>>); the agent's own check exiting
-non-zero does (<<red_other_or>>). One harness version ran with a broken environment, which
+independent review suggested the association is carried by weaker models (strongest third:
+<<tier2_red_or>> and <<tier2_unv_or>>). A second, pre-registered study with corrected rules on
+SWE-bench Multilingual (<<m_n_rows>> held-out trajectories, <<m_n_entries>> strong entries) tested
+that. A model's not-green share carries over between benchmarks (Spearman <<m_r1_rho>>). Contrary
+to our prediction, submitting with no run predicts a wrong patch for strong models too
+(<<m_unv_or>>); a failed last run does not (<<m_red_or>>); and an exploratory split of failed
+runs by kind did not replicate. One harness version ran with a broken environment, which
 confounds harness comparisons. One of four hypotheses is reported as not confirmed because its
 text label failed validation; the validation reader was an LLM, and the human pass is not done.
 Checking the public data first also exposed a leaderboard entry whose 500 trajectory files
@@ -132,9 +135,9 @@ whether the pooled effect holds everywhere. By strength third, the odds ratios (
 run) are <<tier0_red_or>> / <<tier0_unv_or>> for the weakest, <<tier1_red_or>> / <<tier1_unv_or>>
 for the middle and <<tier2_red_or>> / <<tier2_unv_or>> for the strongest. For scaffold 1.x entries
 they are <<gen1_red_or>> / <<gen1_unv_or>>, for scaffold 2.0.0 entries <<gen2_red_or>> /
-<<gen2_unv_or>>. Within single entries the direction holds in <<dir_k>> of <<dir_n>>. For weaker
-models a patch submitted with no run, or after a failed one, is a real warning. For the strongest
-models in this data we cannot tell verified patches from unverified ones by correctness. Pooled,
+<<gen2_unv_or>>. Within single entries the direction holds in <<dir_k>> of <<dir_n>>. On
+Verified alone, then, the strongest models' verified and unverified patches look alike; the
+replication below tested that reading and contradicts it for patches submitted with no run. Pooled,
 one green patch in three still fails the hidden tests.
 
 \paragraph{Which failed runs matter (exploratory).} We split the red runs by a pattern on the
@@ -143,7 +146,7 @@ failures: <<red_tests_share>> of reds, resolved <<red_tests_resolved>>, green's 
 it <<red_tests_or>>. A run that hit a missing module: <<red_missing_module_share>>, resolved
 <<red_missing_module_resolved>>, odds ratio <<red_missing_module_or>>. Everything else, such as
 the agent's own script exiting non-zero: <<red_other_share>>, resolved <<red_other_resolved>>,
-odds ratio <<red_other_or>>. H1 is carried by the third kind.
+odds ratio <<red_other_or>>. On Verified H1 is carried by the third kind; this did not replicate.
 
 \begin{figure}[t]\centering
 \includegraphics[width=0.55\linewidth]{../figures/resolve_by_state_test.png}
@@ -194,6 +197,42 @@ Model & Scaffold 1.x & Scaffold 2.0 & Change in points [95\% interval]\\\midrule
 \bottomrule\end{tabular}
 \caption{Not-green share of the same model under two harness versions, on common tasks.
 Scaffold, environment and reasoning effort change together.}\label{tab:pairs}\end{table}
+
+\section{Replication on SWE-bench Multilingual}
+
+The review left two things untestable on data already read: the rules had known errors, and the
+split by model strength was exploratory. We fixed the errors in a second rule set (adding runners,
+test summaries and test paths for Go, Rust, JavaScript, Java, Ruby, PHP and C), tuned it on
+development tasks only, froze it, pushed the freeze to a remote repository, and only then parsed
+the held-out trajectories of the Multilingual bash-only leaderboard: <<m_n_entries>> entries,
+<<m_n_tasks>> held-out tasks, <<m_n_rows>> trajectories. Three predictions were written first.
+
+\textbf{R1} (tested): a model's not-green share on Multilingual tracks its share on Verified.
+Held: Spearman $\rho$ = <<m_r1_rho>> over <<m_r1_n>> models, Holm $p$ = <<m_r1_p>>. Overall
+<<m_not_green>> of submitted patches were not green (<<m_unverified>> no run, <<m_red>> failed
+run).
+
+\textbf{R2} (estimated; we expected an interval including 1): green against not-green for these
+strong models. Wrong: odds ratio <<m_r2_or>> with strata = task, <<m_r2_eb>> resampling entries,
+<<m_r2_fe>> with one effect per entry and per task. The effect is in the no-run patches: green
+against unverified <<m_unv_or>> (per-entry and per-task effects <<m_unv_fe>>; without the one
+entry that almost never verifies, <<m_unv_nocodex>>), while green against red is <<m_red_or>>. The
+raw rates are closer (<<m_res_green>> green, <<m_res_unverified>> unverified; green is ahead in
+<<m_dir_k>> of <<m_dir_n>> entries): <<m_tasks_same>> tasks have the same outcome for every entry,
+so the within-task comparison rests on the others, and a within-task odds ratio is larger than a
+difference in pooled rates suggests.
+
+\textbf{R3} (tested): green resolves more than a red of the ``other'' kind. Failed: odds ratio
+<<m_r3_or>>, Holm $p$ = <<m_r3_p>>; those patches resolved <<m_red_other_resolved>>.
+
+Validation: <<m_kappa_n>> held-out trajectories, first reader, state $\kappa$ = <<m_kappa>>
+(unweighted <<m_kappa_raw>>); the reader agreed with the red label in <<m_red_agree>> cases. The second reader's
+usage limit had run out, so by a pre-registered amendment R1 stands ``pending the second reader''.
+
+Taken together: how often a model submits unverified work is a stable trait of the model and its
+harness; submitting with no run after the last edit predicts a wrong patch in both benchmarks,
+for strong models too; a failed last run does not predict one in strong models; and the split of
+failed runs by kind was a false lead.
 
 \section{Problems found in the public data}\label{sec:data-problems}
 

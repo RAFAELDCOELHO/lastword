@@ -49,7 +49,7 @@ ol{margin:0;padding-left:20px;max-width:68ch} li{margin-bottom:6px}
 <section class="facts">
 <div class="fact"><b>21.9%</b><span>of submitted patches were not submitted on a passing run: 13.6% ran nothing after the last edit, 6.5% submitted after a failed run.</span></div>
 <div class="fact"><b>3.1% to 64.1%</b><span>is the range across models on the same tasks (Claude 4.5 Sonnet to GPT 4.1).</span></div>
-<div class="fact"><b>3.80× vs 0.82×</b><span>are the odds of a correct patch after a passing run against no run, for the weakest and the strongest third of models. Not verifying is a warning for weak models; for strong ones we see no sign of it.</span></div>
+<div class="fact"><b>2.06× and 3.00×</b><span>are the odds of a correct patch after a passing run against no run at all, on two benchmarks. Submitting unverified is a warning sign; a failed last run, in strong models, is not.</span></div>
 </section>
 <section>
 <h2>State at submission, per model</h2>
@@ -100,7 +100,7 @@ ol{margin:0;padding-left:20px;max-width:68ch} li{margin-bottom:6px}
 <p class="muted" style="margin-top:10px">Select a column heading to sort. "Resolved" is the leaderboard's own verdict (hidden tests). "n&lt;20": too few not-green patches for a rate. One entry publishes no verdicts.</p>
 </section>
 <section>
-<h2>Does it matter for correctness? Pooled, yes. For the strongest models, no sign of it</h2>
+<h2>Does it matter for correctness? No run: yes. Failed run: only in weaker models</h2>
 <p>Share of patches that pass the hidden tests, by what the agent's last run showed. Pooled over all entries and pre-registered: within the same task and strength third, a passing run has 1.52 [1.19, 1.97] times the odds of a failed run and 2.06 [1.72, 2.48] times the odds of no run. One green patch in three still fails.</p>
 <div class="rows"><div class="row"><span>Last run passed</span><div class="track" title="66.9% [63.3, 70.4], n=11635"><i style="left:0;width:66.9%;background:var(--green)"></i><b style="left:calc(66.9% + 8px)">66.9% <span class="muted">[63.3, 70.4]</span></b></div></div>
 <div class="row"><span>Last run failed</span><div class="track" title="56.8% [51.5, 62.0], n=977"><i style="left:0;width:56.8%;background:var(--red)"></i><b style="left:calc(56.8% + 8px)">56.8% <span class="muted">[51.5, 62.0]</span></b></div></div>
@@ -120,7 +120,7 @@ ol{margin:0;padding-left:20px;max-width:68ch} li{margin-bottom:6px}
 <tr><td>a run that hit a missing module</td><td>19.5%</td><td>57.8% [49.2, 66.3]</td><td>1.08 [0.62, 1.86]</td></tr>
 <tr><td>anything else, such as the agent's own script exiting non-zero</td><td>42.6%</td><td>48.8% [42.7, 55.3]</td><td>2.59 [1.80, 3.91]</td></tr>
 </tbody></table></div>
-<p style="margin-top:12px">Submitting with failing tests in the suite does not predict a wrong patch here. The agent's own check crashing does.</p>
+<p style="margin-top:12px">Submitting with failing tests in the suite does not predict a wrong patch here. The third kind did on this benchmark, but that did not replicate in the second study below.</p>
 </section>
 <section>
 <h2>Regressions are rarely seen</h2>
@@ -135,6 +135,16 @@ ol{margin:0;padding-left:20px;max-width:68ch} li{margin-bottom:6px}
 <div class="row"><span>GPT 5.2</span><div class="track" title="15.3% under 1.17.2, 21.0% under 2.0.0"><i style="left:15.3%;width:5.7%;background:var(--other)"></i><b style="left:calc(21.0% + 8px)">15.3% → 21.0%</b></div></div>
 <div class="row"><span>DeepSeek V3.2 Reasoner</span><div class="track" title="26.1% under 1.17.1, 36.8% under 2.0.0"><i style="left:26.1%;width:10.7%;background:var(--other)"></i><b style="left:calc(36.8% + 8px)">26.1% → 36.8%</b></div></div>
 <div class="row"><span>Gemini 3 Pro Preview</span><div class="track" title="11.5% under 1.15.0, 20.6% under 2.0.0"><i style="left:11.5%;width:9.1%;background:var(--other)"></i><b style="left:calc(20.6% + 8px)">11.5% → 20.6%</b></div></div></div>
+</section>
+<section>
+<h2>A second study, to test what the first could not</h2>
+<p>The review left two things untestable on data already read: the rules had known errors, and the split by model strength was exploratory. The errors were fixed in a second rule set, tuned on development tasks only, frozen and pushed before the held-out data was parsed, and run on the SWE-bench Multilingual leaderboard: 14 entries, 240 held-out tasks, 3,297 trajectories. Three predictions were written first.</p>
+<div class="scroll"><table><thead><tr><th>Prediction</th><th>Result</th><th>Outcome</th></tr></thead><tbody>
+<tr><td style="white-space:normal">A model's not-green share on Multilingual tracks its share on Verified</td><td>Spearman 0.77, p = 0.0029</td><td><span class="status">held</span></td></tr>
+<tr><td style="white-space:normal">For these strong models, passing run vs the rest: interval includes 1</td><td>2.24 [1.72, 2.95]</td><td><span class="status">wrong: above 1</span></td></tr>
+<tr><td style="white-space:normal">A passing run resolves more than an "other" failed run</td><td>0.62 [0.19, 1.36]</td><td><span class="status">failed</span></td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">So: submitting with no run after the last edit predicts a wrong patch for strong models too (3.00 [2.25, 4.09] on Multilingual), which overturns the exploratory reading above. A failed last run does not (0.75 [0.36, 1.37]). The split of failed runs by kind was a false lead. And the share itself is a stable trait of a model and its harness. Validation here rests on one LLM reader (kappa 0.87 [0.72, 0.96]); the second was unavailable.</p>
 </section>
 <section>
 <h2>What was pre-registered and what held</h2>

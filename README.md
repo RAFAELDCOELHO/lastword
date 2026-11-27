@@ -23,7 +23,7 @@ were not tuned on. Intervals are 95% bootstrap intervals over tasks unless state
 - **It varies enormously between models:** from 3.1% (Claude 4.5 Sonnet (20250929)) to
   64.1% (GPT 4.1 (2025-04-14)) on the same tasks, under the same scaffold family.
 
-**Does it matter for correctness? Pooled, yes. For the strongest models, we see no sign of it.**
+**Does it matter for correctness? No run: yes. Failed run: only in weaker models.**
 
 - Pre-registered and pooled over all entries: patches submitted on a passing run ("green") passed
   the hidden tests 66.9% [63.3, 70.4] of the time, against 56.8% [51.5, 62.0] after a failed run and
@@ -39,9 +39,9 @@ were not tuned on. Intervals are 95% bootstrap intervals over tasks unless state
   | scaffold 1.x entries | 2.43 [1.78, 3.39] | 2.51 [2.03, 3.12] |
   | scaffold 2.0.0 entries | 0.81 [0.45, 1.41] | 0.72 [0.42, 1.20] |
 
-  For weaker models, a patch submitted with no run or after a failed one is a real warning. For
-  the strongest third and for the scaffold 2.0.0 entries, the intervals include 1: we cannot tell
-  their verified patches from their unverified ones by correctness.
+  On Verified alone, the strongest third and the scaffold 2.0.0 entries show no association. The
+  pre-registered replication below tested exactly that and contradicts it for "no run": on a second
+  benchmark, strong models' unverified patches are less often right. For "failed run" it agrees.
 - The pooled numbers are also less certain than the task bootstrap suggests. With one effect per
   entry and per task (a logistic model) the odds ratios are 1.43 [1.07, 1.85] and 1.60 [1.27, 1.99]; resampling
   entries instead of tasks gives intervals of [1.03, 2.46] and [1.33, 3.19].
@@ -55,7 +55,8 @@ were not tuned on. Intervals are 95% bootstrap intervals over tasks unless state
 | a run that hit a missing module | 19.5% | 57.8% [49.2, 66.3] | 1.08 [0.62, 1.86] |
 | anything else, such as the agent's own script exiting non-zero | 42.6% | 48.8% [42.7, 55.3] | 2.59 [1.80, 3.91] |
 
-Submitting with failing tests in the suite does not predict a wrong patch here. The third kind does.
+Submitting with failing tests in the suite does not predict a wrong patch here. The third kind did
+on Verified; that did not replicate (see below).
 
 **The harness changes the number, and one harness version had a broken environment.**
 6 models were run under scaffold 1.x and again under 2.0.0. The not-green share rose in
@@ -120,7 +121,63 @@ threshold, while the two readers agree with each other at 0.87 (and at
 0.97 on "admits a problem"). The rules for text are the weak instrument, not the
 question.
 
-### Per-model table (held-out tasks)
+### Replication on SWE-bench Multilingual (pre-registered, rules v2)
+
+The review left two things that could not be tested on data already read: the rules had known
+errors, and the "strong models" split was exploratory. So the errors were fixed in a second rule
+set (`rules2.py`, with runners and test summaries for Go, Rust, JavaScript, Java, Ruby, PHP and
+C), tuned on development tasks only, frozen and pushed before the held-out data was parsed, and
+run on a leaderboard nobody here had looked at: 14 entries, 240 held-out
+tasks, 3,297 trajectories. Three predictions were written first
+([docs/PREREG2.md](docs/PREREG2.md)).
+
+| | Prediction | Result | Outcome |
+|---|---|---|---|
+| R1 | A model's not-green share on Multilingual tracks its share on Verified | Spearman 0.77 over 13 models, Holm p = 0.0029 | **held** |
+| R2 | For these strong models, green vs not-green odds ratio has an interval that includes 1 | 2.24 [1.72, 2.95]; entries resampled [1.54, 3.32]; one effect per entry and task 1.77 [1.18, 2.60] | **wrong**: the interval is above 1 |
+| R3 | Green resolves more than a red of the "other" kind | odds ratio 0.62 [0.19, 1.36], Holm p = 0.82 | **failed** |
+
+What that changes:
+
+- **Submitting without running anything is a warning in strong models too.** On Multilingual,
+  green against no-run: 3.00 [2.25, 4.09] (entries resampled [1.81, 6.25]; per-entry and per-task
+  effects 2.56 [1.56, 4.19]; without the one entry that almost never verifies, 3.67 [2.57, 5.48]). The
+  exploratory "no sign of it for the strongest third" from Verified does not replicate. The raw
+  rates are closer (69.3% [64.6, 74.1] green, 62.4% [56.3, 68.2] no run; green is ahead in
+  6 of 11 entries). The odds ratio compares patches for the same task, and
+  87 of 238 tasks have the same outcome for every entry, so the comparison rests on the
+  rest; an odds ratio within tasks is larger than a difference in pooled rates suggests.
+- **A failed last run is not a warning in these models.** Green against red: 0.75 [0.36, 1.37],
+  the same direction as the strongest third on Verified.
+- **The kind-of-failed-run split was a false lead.** On Multilingual, patches submitted after an
+  "other" failed run resolved 78.3% [66.7, 88.6]. The Verified result did not survive.
+- **The share itself is stable.** 27.9% [25.5, 30.4] of submitted patches were not green
+  (20.3% [18.3, 22.4] no run, 5.4% [4.3, 6.5] failed run), from Gemini 3.5 Flash (11.4%) to GPT 5.2 Codex (86.4%).
+
+Validation: 90 held-out trajectories, blind, first reader: state kappa 0.87 [0.72, 0.96]
+weighted, 0.80 unweighted. The red label is the weakest part (the reader agreed on
+21 of 30).
+The second reader's usage limit had run out, so by the pre-registered amendment R1 is "held,
+pending the second reader".
+
+| Model | Not green on Verified (rules v1) | Not green on Multilingual (rules v2) |
+|---|---|---|
+| Gemini 3.5 Flash | 9.5% | 11.4% |
+| Kimi K2.5 | 10.3% | 13.7% |
+| Claude 4.5 Sonnet | 4.8% | 15.5% |
+| Claude 4.5 Haiku | 6.4% | 16.1% |
+| MiniMax M2.5 | 6.2% | 16.7% |
+| GLM 5 | 3.6% | 19.4% |
+| Claude 4.5 Opus | 9.8% | 19.4% |
+| Gemini 3 Pro | 20.5% | 21.2% |
+| Claude 4.6 Opus | 18.0% | 23.3% |
+| DeepSeek V3.2 | 37.1% | 24.0% |
+| Gemini 3 Flash | 32.1% | 29.8% |
+| GPT 5.2 (high) | 21.2% | 36.6% |
+| GPT 5 mini | 62.7% | 56.5% |
+| GPT 5.2 Codex | no usable entry | 86.4% |
+
+### Per-model table (Verified, held-out tasks)
 
 Sorted by the share of submitted patches without a passing last run.
 
@@ -263,6 +320,8 @@ For 37 of 41 entries our per-task verdicts reproduce the published score to
   in both directions; the reader comparison above suggests the net effect is a not-green share
   about one to two points too high.
 - "Ran code" cannot tell a real test from a script that prints a file.
+- The replication has 14 entries of one harness generation, one LLM reader so far,
+  and a red label that reader agreed with in only 21 of 30 cases.
 - Everything marked exploratory was designed after the held-out results were read.
 - State shares use all 15,102 submitted patches; outcome analyses use the 14,663
   that have a verdict. Entries are not independent: one model can appear in up to three entries.
