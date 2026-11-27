@@ -33,6 +33,8 @@ RUNS = {
     "dev": ("verified", "dev", rules, None, 500),
     "test": ("verified", "test", rules, "FROZEN.lock", 500),
     "dev_v2": ("verified", "dev", rules2, None, 500),  # regression check of the new rules on old development tasks
+    # re-analysis of already-read Verified held-out tasks with the corrected rules; never confirmatory
+    "test_v2": ("verified", "test", rules2, "FROZEN2.lock", 500),
     "mdev": ("multilingual", "dev", rules2, None, 300),
     "mtest": ("multilingual", "test", rules2, "FROZEN2.lock", 300),
 }

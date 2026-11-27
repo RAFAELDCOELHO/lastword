@@ -229,10 +229,18 @@ Validation: <<m_kappa_n>> held-out trajectories, first reader, state $\kappa$ = 
 (unweighted <<m_kappa_raw>>); the reader agreed with the red label in <<m_red_agree>> cases. The second reader's
 usage limit had run out, so by a pre-registered amendment R1 stands ``pending the second reader''.
 
+Re-running the corrected rules over the Verified held-out tasks (a re-analysis of data already
+read, not a test) changes the state of <<rv2_changed>> of <<rv2_rows>> trajectories and leaves the
+estimates in place: not green <<rv2_not_green>>, pooled odds ratios <<rv2_h1>> and <<rv2_h2>>,
+strongest third against no-run <<rv2_tier2_unv>>. The disagreement between the benchmarks about
+strong models is therefore not an artefact of the rule errors. We cannot explain it; untested
+candidates are the age and exposure of Verified and the missing dependencies in the harness most
+strong Verified entries ran in.
+
 Taken together: how often a model submits unverified work is a stable trait of the model and its
-harness; submitting with no run after the last edit predicts a wrong patch in both benchmarks,
-for strong models too; a failed last run does not predict one in strong models; and the split of
-failed runs by kind was a false lead.
+harness; submitting with no run after the last edit predicts a wrong patch pooled over Verified
+and, for strong models, on Multilingual but not on Verified; a failed last run does not predict
+one in strong models on either; and the split of failed runs by kind was a false lead.
 
 \section{Problems found in the public data}\label{sec:data-problems}
 

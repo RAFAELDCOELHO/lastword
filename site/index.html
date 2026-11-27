@@ -144,7 +144,7 @@ ol{margin:0;padding-left:20px;max-width:68ch} li{margin-bottom:6px}
 <tr><td style="white-space:normal">For these strong models, passing run vs the rest: interval includes 1</td><td>2.24 [1.72, 2.95]</td><td><span class="status">wrong: above 1</span></td></tr>
 <tr><td style="white-space:normal">A passing run resolves more than an "other" failed run</td><td>0.62 [0.19, 1.36]</td><td><span class="status">failed</span></td></tr>
 </tbody></table></div>
-<p style="margin-top:12px">So: submitting with no run after the last edit predicts a wrong patch for strong models too (3.00 [2.25, 4.09] on Multilingual), which overturns the exploratory reading above. A failed last run does not (0.75 [0.36, 1.37]). The split of failed runs by kind was a false lead. And the share itself is a stable trait of a model and its harness. Validation here rests on one LLM reader (kappa 0.87 [0.72, 0.96]); the second was unavailable.</p>
+<p style="margin-top:12px">So: submitting with no run after the last edit predicts a wrong patch for strong models too (3.00 [2.25, 4.09] on Multilingual), which overturns the exploratory reading above. A failed last run does not (0.75 [0.36, 1.37]). The split of failed runs by kind was a false lead. Re-running the corrected rules on the first benchmark changes 157 of 16,067 states and none of its estimates, so the two benchmarks really do disagree about strong models, and we do not know why. And the share itself is a stable trait of a model and its harness. Validation here rests on one LLM reader (kappa 0.87 [0.72, 0.96]); the second was unavailable.</p>
 </section>
 <section>
 <h2>What was pre-registered and what held</h2>

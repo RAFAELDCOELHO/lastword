@@ -67,6 +67,14 @@ unavailable (usage limit), so the validation rests on one reader (0.87 [0.72, 0.
 written before the freeze allows. The regression analysis was not repeated: its test-id matching
 is not adapted to other languages.
 
+## Re-analysis of Verified with rules v2
+
+Not a test: the Verified held-out tasks had been read. With the corrected rules the state changes
+in 157 of 16,067 trajectories; not green 21.6% (v1:
+21.9% [20.8, 23.0]); pooled odds ratios 1.52 [1.20, 1.95] and 2.14 [1.78, 2.58] (v1: 1.52 [1.19, 1.97], 2.06 [1.72, 2.48]);
+strongest third 0.86 [0.51, 1.42] and 0.95 [0.54, 1.62] (v1: 0.83 [0.50, 1.36], 0.82 [0.47, 1.37]).
+The known errors of the v1 rules did not drive any reported estimate.
+
 ## Second reader
 
 Added after the review, not pre-registered: the Codex CLI's default model labelled the same

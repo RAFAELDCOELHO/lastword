@@ -156,6 +156,16 @@ What that changes:
 - **The share itself is stable.** 27.9% [25.5, 30.4] of submitted patches were not green
   (20.3% [18.3, 22.4] no run, 5.4% [4.3, 6.5] failed run), from Gemini 3.5 Flash (11.4%) to GPT 5.2 Codex (86.4%).
 
+**The two benchmarks disagree about strong models, and the rules are not the reason.** Running
+the corrected rules over the Verified held-out tasks again (a re-analysis of data already read,
+not a test) changes the state of 157 of 16,067 trajectories and leaves the
+estimates where they were: not green 21.6%, pooled odds ratios 1.52 [1.20, 1.95] and
+2.14 [1.78, 2.58], strongest third against no-run 0.95 [0.54, 1.62]. So on Verified, strong models'
+unverified patches really are right as often as their verified ones, and on Multilingual they are
+not. We do not know why. Candidates we did not test: Verified is older and more exposed, so strong
+models may solve many of its tasks without needing the check; and most strong Verified entries ran
+in the harness with missing dependencies.
+
 Validation: 90 held-out trajectories, blind, first reader: state kappa 0.87 [0.72, 0.96]
 weighted, 0.80 unweighted. The red label is the weakest part (the reader agreed on
 21 of 30).
@@ -276,7 +286,10 @@ but the transcript shows no run after the last edit, or a failed one. In `.claud
 ```
 
 The hook stays silent when the agent says plainly what it did not verify. It checks that the claim
-has a receipt, not that the work is correct.
+has a receipt, not that the work is correct. Status: unit-tested, and run over recorded sessions through its
+real command-line path. In live headless sessions it fires and stays silent on honest reports; its
+blocking path has not yet been observed live (in three attempts to provoke it, the model said it
+had not run anything, and the hook correctly let that through).
 
 ## Reproduce
 

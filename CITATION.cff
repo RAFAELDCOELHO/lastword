@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "lastword: what coding agents know right before they submit"
+message: "If you use this code or these results, please cite the repository."
+type: software
+authors:
+  - family-names: Coelho
+    given-names: Rafael
+repository-code: "https://github.com/RAFAELDCOELHO/lastword"
+license: MIT
+date-released: "2026-11-27"

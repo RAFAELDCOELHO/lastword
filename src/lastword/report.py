@@ -201,6 +201,14 @@ def main(root: Path, which: str) -> None:
                 f"| {e['name']} | {'no usable entry' if e['verified_not_green'] is None else pct(e['verified_not_green'])} | {pct(e['not_green'])} |" for e in ents
             ),
         )
+    rv = root / "results/reanalysis_verified_v2.json"
+    if rv.exists():
+        v2 = json.loads(rv.read_text())
+        nums.update(
+            rv2_changed=f"{v2['state_changed']:,}", rv2_rows=f"{v2['n_rows']:,}", rv2_not_green=pct(v2["share_not_green"]),
+            rv2_h1=orr(v2["pooled"]["green_vs_red"]), rv2_h2=orr(v2["pooled"]["green_vs_unverified"]),
+            rv2_tier2_unv=orr(v2["by_tier"]["2"]["green_vs_unverified"]), rv2_tier2_red=orr(v2["by_tier"]["2"]["green_vs_red"]),
+        )
     resid = sum(res["share"][k]["k"] for k in ("trace_only", "inconclusive", "edit_undetected")) / res["n_submitted"]
     nums["share_residual"] = pct(resid)
     nums["n_dev_tasks"] = str(dev["n_tasks"])
