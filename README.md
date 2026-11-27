@@ -45,7 +45,7 @@ were not tuned on. Intervals are 95% bootstrap intervals over tasks unless state
 - The pooled numbers are also less certain than the task bootstrap suggests. With one effect per
   entry and per task (a logistic model) the odds ratios are 1.43 [1.07, 1.85] and 1.60 [1.27, 1.99]; resampling
   entries instead of tasks gives intervals of [1.03, 2.46] and [1.33, 3.19].
-- One green patch in three fails in every tier: the agent's own check is usually a script it wrote.
+- Pooled, one green patch in three still fails the hidden tests.
 
 **What kind of failed run (exploratory, designed after the results were in, not validated):**
 
