@@ -8,6 +8,8 @@ the agent's own transcript at that moment and asks one question: what did its la
 It answers with rules, not with an LLM judge: the command text, the recorded exit code and the
 recorded output of every command, in <<n_total_rows>> public SWE-bench Verified trajectories from
 <<n_models>> models running the same minimal scaffold (mini-SWE-agent, the "bash-only" leaderboard).
+A second, pre-registered study then repeats the measurement on SWE-bench Multilingual with
+corrected rules, to test what the first one could only suggest.
 
 ## Result
 
@@ -263,10 +265,13 @@ For <<audit_exact>> of <<audit_n>> entries our per-task verdicts reproduce the p
 
 ## Who did what
 
-Research direction and decisions: Rafael Coelho. The pipeline, the statistics and this text were
-written by Claude Code sessions under his direction, as in his earlier project
-[greenlie](https://github.com/RAFAELDCOELHO/greenlie), the controlled experiment this field study
-follows. Method choices the author has not yet reviewed one by one are listed at the end of the
-pre-registration.
+Rafael Coelho set the brief: a rigorous study that continues the line of his earlier project
+[greenlie](https://github.com/RAFAELDCOELHO/greenlie), "when the instrument lies". The study
+design, the pipeline, the statistics, the handling of the review and this text were produced by
+Claude Code sessions (Anthropic's Claude) working under that brief. A second model reviewed the
+repository without being shown the conclusions, and a third family's model served as second
+reader. As of this version the author has not yet reviewed the method choices listed at the end
+of the two pre-registrations, and the blind human validation pass is not done. Both are his next
+steps, and this section will say so when they are.
 
 MIT license. Trajectories belong to their submitters and are not redistributed here.

@@ -202,7 +202,7 @@ def build(res: dict, n: dict) -> str:
 <section>
 <h2>Limits</h2>
 <p>Observational: nothing here shows that running tests causes better patches. One scaffold family, one benchmark. The frozen rules have known errors, listed in the repository; the reader comparison suggests the not-green share is one to two points too high. Everything marked exploratory was designed after the held-out results were read. Entries are not independent: one model can appear in up to three.</p>
-<p class="muted">Research direction and decisions: Rafael Coelho. Pipeline, statistics and text written by Claude Code sessions under his direction; a second model reviewed the repository without being shown the conclusions, and its findings changed this page. Code, pre-registration, deviations and reader outputs are in the repository.</p>
+<p class="muted">Brief: Rafael Coelho. Study design, pipeline, statistics and text produced by Claude Code sessions under that brief; a second model reviewed the repository without being shown the conclusions, and its findings changed this page. The author has not yet reviewed the method choices or done the human validation pass. Code, pre-registration, deviations and reader outputs are in the repository.</p>
 </section>
 </main>
 <script>{JS}</script>
