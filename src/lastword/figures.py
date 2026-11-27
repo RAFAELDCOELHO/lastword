@@ -13,7 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-C = {"unverified": "#f2a600", "red": "#ec4647", "other": "#b8b8b8", "green": "#00b894", "one": "#257de0"}
+C = {"unverified": "#257de0", "red": "#ec4647", "other": "#b8b8b8", "green": "#00b894", "one": "#6a4ce2"}
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": MUTED,
     "xtick.color": MUTED, "ytick.color": INK, "axes.spines.top": False, "axes.spines.right": False,

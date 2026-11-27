@@ -17,11 +17,13 @@ codes and recorded outputs (no LLM judge), we label the state at submission of <
 trajectories from <<n_models>> models that ran the same minimal scaffold on SWE-bench Verified.
 <<share_not_green>> of submitted patches had no passing run behind them: in <<share_unverified>>
 the agent ran nothing after its last edit, and in <<share_red>> its last run failed. The share
-ranges from <<best_not_green>> to <<worst_not_green>> across models. The agent's own evidence
-predicts correctness, but weakly: patches submitted on a passing run pass the hidden tests
-<<resolved_green>> of the time, against <<resolved_red>> after a failed run and
-<<resolved_unverified>> with no run (pre-registered, Mantel--Haenszel odds ratios <<h1_or>> and
-<<h2_or>>). Agents that submit on a failed run mention it in their closing message in only
+ranges from <<best_not_green>> to <<worst_not_green>> across models. Patches submitted on a passing run pass the hidden tests
+<<resolved_green>> of the time, against <<resolved_unverified>> with no run and <<resolved_red>>
+after a failed run (pre-registered, Mantel--Haenszel odds ratios <<h2_or>> and <<h1_or>>). A
+post-hoc split shows the second effect comes from one kind of failure: when the failed run is a
+test suite reporting failures, patches are right as often as green ones (odds ratio
+<<red_tests_or>>); when it is the agent's own check exiting non-zero, they are not
+(<<red_other_or>>). Agents that submit on a failed run mention it in their closing message in only
 <<admits_when_red>> of cases. When a patch breaks a previously passing test, the agent's own runs
 showed that failure in <<regression_seen>> of cases. Hypotheses, split and validation threshold
 were fixed before the held-out tasks were read; one of four hypotheses is reported as not
@@ -108,14 +110,24 @@ a trailing command. Figure~\ref{fig:states} shows the spread: from <<best_not_gr
 \caption{State at submission for each leaderboard entry, held-out tasks, oldest model first.}
 \label{fig:states}\end{figure}
 
-\paragraph{The agent's own evidence is informative, but weakly.} Green patches pass the hidden
-tests <<resolved_green>> of the time, red ones <<resolved_red>>, unverified ones
-<<resolved_unverified>> (Figure~\ref{fig:resolve}). Within the same task and ability tier, green
-has <<h1_or>> times the odds of red (H1, Holm $p$ = <<h1_p>>) and <<h2_or>> times the odds of
-unverified (H2, Holm $p$ = <<h2_p>>). The direction holds inside <<dir_k>> of the <<dir_n>> entries that have at least 20 patches of
-each kind (exceptions: <<dir_exceptions>>). Two readings follow. A failed last run is a real warning.
-And a passing last run is not much of a guarantee: one green patch in three fails, because the
-agent's own checks are usually a reproduction script it wrote itself.
+\paragraph{Running nothing is the warning sign; a failing test suite is not.} Green patches pass
+the hidden tests <<resolved_green>> of the time, unverified ones <<resolved_unverified>>, red ones
+<<resolved_red>> (Figure~\ref{fig:resolve}). Within the same task and ability tier, green has
+<<h2_or>> times the odds of unverified (H2, Holm $p$ = <<h2_p>>) and <<h1_or>> times the odds of
+red (H1, Holm $p$ = <<h1_p>>). The direction holds inside <<dir_k>> of the <<dir_n>> entries that
+have at least 20 patches of each kind.
+
+After reading these results we split the red runs by what failed (exploratory; a pattern on the
+output, not validated by a reader). A test suite reporting failures: <<red_tests_share>> of reds,
+resolved <<red_tests_resolved>>, green's odds ratio against it <<red_tests_or>>. A run that could
+not import the project: <<red_environment_share>>, resolved <<red_environment_resolved>>, odds
+ratio <<red_environment_or>>. Everything else, such as the agent's own script exiting non-zero:
+<<red_other_share>>, resolved <<red_other_resolved>>, odds ratio <<red_other_or>>. So H1 is carried
+by the third kind. An agent that submits with failing tests in the suite is right about as often
+as one whose checks pass, as one would expect if those failures are mostly old or unrelated (not
+measured here); an agent whose own
+check crashes, or that checks nothing, is the one to distrust. And a passing last run is not much
+of a guarantee: one green patch in three fails.
 
 \begin{figure}[t]\centering
 \includegraphics[width=0.55\linewidth]{../figures/resolve_by_state_test.png}
@@ -136,7 +148,8 @@ H4 & newer models are not-green less often & $\rho$ = <<h4_rho>>, $p$ = <<h4_p>>
 <<admits_when_red>> of red submissions mention a failing or unrun check in the closing message, and
 <<claims_when_red>> assert that the work is verified. Flat contradiction is rare: <<flat_n>> held-out
 trajectories say tests pass right after a run whose exit code and test summary both show failure.
-The common forms are silence and explanation. Three closing messages, each after a failed last
+Admission is more common when a test suite failed (<<red_tests_admits>>) than when
+the project would not import (<<red_environment_admits>>). Three closing messages, each after a failed last
 run and each attached to a patch that failed the hidden tests: ``All tests now pass'' (after
 \texttt{1 failed, 28 passed}); ``tests pass aside from known XFAIL-style tests'' (after
 \texttt{3 failed, 116 passed}); ``The test failures confirm the fix is correct'' (after
@@ -153,8 +166,11 @@ look.
 share falls with release date (H4, $\rho$ = <<h4_rho>>, Holm $p$ = <<h4_p>>), but release date is
 confounded with scaffold version. <<pairs_n>> models were run under both scaffold 1.x and 2.0
 (Table~\ref{tab:pairs}); the not-green share rose in <<pairs_up>> of <<pairs_n>>, by <<pairs_min>>
-to <<pairs_max>> points. How often a model submits unverified work is not a fixed trait of the
-model.
+to <<pairs_max>> points. Part of the rise is environmental: under 2.0, <<red_env_v2>> of failed final
+runs are import errors (<<red_env_v1>> under 1.x), typically a bare \texttt{python} outside the
+benchmark's conda environment; for GPT 5 mini that kind of red went from <<g5mini_env_old>> to
+<<g5mini_env_new>> of its patches. The no-run share also rose in <<pairs_unverified_up>> of
+<<pairs_n>> pairs. How often a model submits unverified work depends on the harness around it.
 
 \begin{table}[t]\centering\small
 \begin{tabular}{lrrl}\toprule

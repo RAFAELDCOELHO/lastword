@@ -18,6 +18,15 @@ Everything here happened after the held-out trajectories were first read. The ru
 3. **Same model, two scaffolds.** The pre-registration lists this comparison as descriptive. The
    six pairs were chosen after the held-out data was read, by matching model identifiers.
 
+4. **What kind of failure a red is.** Not pre-registered. One entry's red patches resolved more
+   often than its green ones; reading them showed import errors, not failing tests. A second pass
+   (`src/lastword/posthoc.py`) re-reads the last run of every red trajectory and sorts it by a
+   pattern on the output: test summary with failures, import or missing-file error, other. The
+   rule files are untouched. Result: green's odds ratio is <<red_tests_or>> against reds of the
+   first kind, <<red_environment_or>> against the second, <<red_other_or>> against the third. H1
+   as pre-registered pools the three (<<h1_or>>) and stands as written, but the pooled number
+   should be read with this split. The split has not been checked by a blind reader.
+
 ## Outcome of the validation rule
 
 The claim label ("the closing text claims verification") reached kappa <<kappa_claim>> against the

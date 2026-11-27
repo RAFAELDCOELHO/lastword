@@ -127,6 +127,20 @@ def main(root: Path, which: str) -> None:
     dev = json.loads((root / "results/results_dev.json").read_text())
     kp, ap = root / f"validation/{which}_kappa.json", root / "results/data_audit.json"
     nums = numbers(res, json.loads(kp.read_text()) if kp.exists() else None, json.loads(ap.read_text()) if ap.exists() else None)
+    ph = json.loads((root / f"results/posthoc_{which}.json").read_text())
+    for k in ("tests", "environment", "other"):
+        nums[f"red_{k}_share"] = pct(ph["red_kind_share"][k])
+        nums[f"red_{k}_n"] = f"{ph['red_kind_share'][k]['k']:,}"
+        nums[f"red_{k}_resolved"] = ci(ph["resolved_by_red_kind"][k])
+        v = ph[f"green_vs_red_{k}"]
+        nums[f"red_{k}_or"] = f"{v['or']:.2f} [{v['lo']:.2f}, {v['hi']:.2f}]"
+        nums[f"red_{k}_admits"] = pct(ph["admits_by_red_kind"][k])
+    nums["red_env_v1"] = pct(ph["red_environment_share_scaffold_1x"])
+    nums["red_env_v2"] = pct(ph["red_environment_share_scaffold_2x"])
+    g5 = next(p for p in ph["pairs"] if "gpt-5-mini" in p["old"])
+    nums["g5mini_env_old"] = f"{100 * g5['old_red_environment']:.1f}%"
+    nums["g5mini_env_new"] = f"{100 * g5['new_red_environment']:.1f}%"
+    nums["pairs_unverified_up"] = str(sum(p["new_unverified"] > p["old_unverified"] for p in ph["pairs"]))
     nums["n_dev_tasks"] = str(dev["n_tasks"])
     nums["n_total_rows"] = f"{dev['n_rows'] + res['n_rows']:,}"
     nums["leaderboard"] = leaderboard(res)

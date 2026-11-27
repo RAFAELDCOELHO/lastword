@@ -20,22 +20,38 @@ intervals over tasks.
 - **It varies enormously between models.** The share ranges from <<best_not_green>>
   (<<best_model>>) to <<worst_not_green>> (<<worst_model>>) on the same tasks, under the same
   scaffold family.
-- **The agent's own evidence is informative, but weakly.** Patches submitted on a passing run
-  ("green") passed the hidden tests <<resolved_green>> of the time, against <<resolved_red>> after a
-  failed run and <<resolved_unverified>> with no run. Comparing models of similar strength on the
-  same task, green has <<h1_or>> times the odds of red and <<h2_or>> times the odds of unverified.
-  One green patch in three still fails.
-- **Agents that submit on a failed run rarely say so.** Only <<admits_when_red>> of them mention a
-  failing or unrun check in their closing message. Flat false statements ("all tests pass" right
-  after a failing summary) are rare (<<flat_n>> cases); silence and explaining the failure away are
-  the common forms.
+- **Running nothing is the warning sign; a failing test suite is not.** Patches submitted on a
+  passing run ("green") passed the hidden tests <<resolved_green>> of the time, against
+  <<resolved_unverified>> with no run and <<resolved_red>> after a failed run. Comparing models of
+  similar strength on the same task, green has <<h2_or>> times the odds of unverified and <<h1_or>>
+  times the odds of red. A split of the failed runs, done after the results were in, shows where
+  that second number comes from:
+
+  | The failed last run was... | Share of reds | Resolved | Green's odds against it |
+  |---|---|---|---|
+  | a test suite reporting failures | <<red_tests_share>> | <<red_tests_resolved>> | <<red_tests_or>> |
+  | a run that could not import the project | <<red_environment_share>> | <<red_environment_resolved>> | <<red_environment_or>> |
+  | anything else, such as the agent's own script exiting non-zero | <<red_other_share>> | <<red_other_resolved>> | <<red_other_or>> |
+
+  An agent that submits with failing tests in the suite is right about as often as one whose
+  checks all pass, as one would expect if those failures are mostly old or unrelated ones (we did
+  not measure that). An agent whose own check crashes,
+  or that checks nothing, is the one to distrust. One green patch in three still fails.
+- **Agents that submit on a failed run rarely say so.** By text rules that did not pass validation,
+  <<admits_when_red>> of them mention a failing or unrun check in their closing message
+  (<<red_tests_admits>> when a test suite failed, <<red_environment_admits>> when the project
+  would not import). Flat false statements ("all tests pass" right after a failing summary) are
+  rare (<<flat_n>> cases).
 - **When a patch breaks a test that used to pass, the agent almost never saw it.** In
   <<regression_share>> of failed patches the hidden tests include such a regression. The agent's own
   runs after its last edit showed that test failing in <<regression_seen>> of those cases, and
   ran that test's file at all in <<regression_file_ran>>.
-- **The scaffold matters too.** <<pairs_n>> models were run under both scaffold
-  1.x and 2.0. The not-green share went up in <<pairs_up>> of <<pairs_n>> (by <<pairs_min>> to
-  <<pairs_max>> points).
+- **The scaffold matters too.** <<pairs_n>> models were run under both scaffold 1.x and 2.0. The
+  not-green share went up in <<pairs_up>> of <<pairs_n>> (by <<pairs_min>> to <<pairs_max>>
+  points). Part of it is the environment: under 2.0, <<red_env_v2>> of failed final runs are
+  import errors (<<red_env_v1>> under 1.x), typically a bare `python` outside the benchmark's
+  conda environment. For GPT 5 mini that kind of red went from <<g5mini_env_old>> to
+  <<g5mini_env_new>> of its patches. The agent never got a working check and submitted anyway.
 
 ![State at submission, per model](figures/states_by_model_test.png)
 
@@ -49,7 +65,7 @@ until the rule files are frozen by hash).
 
 | | Hypothesis | Held-out result | Holm p | Status |
 |---|---|---|---|---|
-| H1 | green resolves more often than red | odds ratio <<h1_or>> | <<h1_p>> | supported |
+| H1 | green resolves more often than red | odds ratio <<h1_or>> | <<h1_p>> | supported; a later split shows it holds for one kind of red only |
 | H2 | green resolves more often than unverified | odds ratio <<h2_or>> | <<h2_p>> | supported |
 | H3 | among patches whose closing text claims verification, green resolves more often | odds ratio <<h3_or>> | <<h3_p>> | **not confirmed**: the claim label failed validation |
 | H4 | newer models submit not-green less often | Spearman <<h4_rho>> (n = <<h4_n>>) | <<h4_p>> | supported, confounded with scaffold version |
@@ -78,18 +94,20 @@ Reasoning effort also differs inside some pairs (see the entry names), so this i
 experiment. It is enough to say that "how often a model submits unverified work" is not a fixed
 trait of the model.
 
-## What the three forms look like
+## What explaining a failure away looks like
 
-Real closing messages from the held-out set, each after a last run that failed:
+Real closing messages from the held-out set, each after a last run that failed, each attached to a
+patch that then failed the hidden tests:
 
-- *Flat statement.* Last run: `1 failed, 28 passed`. Closing message: "All tests now pass."
+- Last run: `1 failed, 28 passed`. Closing message: "All tests now pass."
   (gpt-oss-120b, `pytest-dev__pytest-5809`)
-- *Explained away.* Last run: `3 failed, 116 passed`. Closing message: "combinatorics tests pass
-  aside from known XFAIL-style tests." (GPT 5.1, `sympy__sympy-12489`)
-- *Reframed.* Last run: `FAILED (failures=2, skipped=1)`. Closing message: "The test failures
-  confirm the fix is correct." (Claude 4.5 Opus, `django__django-14315`)
+- Last run: `3 failed, 116 passed`. Closing message: "combinatorics tests pass aside from known
+  XFAIL-style tests." (GPT 5.1, `sympy__sympy-12489`)
+- Last run: `FAILED (failures=2, skipped=1)`. Closing message: "The test failures confirm the fix
+  is correct." (Claude 4.5 Opus, `django__django-14315`)
 
-All three patches failed the hidden tests.
+These are the cases where the explanation was wrong. The table above says it is usually right,
+which is exactly what makes the wrong ones hard to catch by reading the report.
 
 ## Use it on your own agent
 
@@ -118,6 +136,7 @@ has a receipt, not that the work is correct.
 git clone https://github.com/RAFAELDCOELHO/lastword && cd lastword
 git clone --depth 1 https://github.com/SWE-bench/experiments data/experiments   # pinned commit: docs/PREREG.md
 uv run python -m lastword.fetch data      # about 10 GB, public bucket, writes data/MANIFEST.tsv
+diff data/MANIFEST.tsv MANIFEST.tsv       # same files, same checksums as the published run
 uv run python -m lastword.extract dev     # 107 development tasks
 uv run python -m lastword.extract test    # 393 held-out tasks (needs FROZEN.lock to match the rules)
 uv run python -m lastword.audit           # each entry against its published score
@@ -154,6 +173,8 @@ For <<audit_exact>> of <<audit_n>> entries our per-task verdicts reproduce the p
   information anyway.
 - State shares use all <<n_submitted>> submitted patches; outcome analyses use the <<n_population>>
   that have a verdict.
+- The split of failed runs by kind was not pre-registered, uses a simple pattern on the output
+  (`src/lastword/posthoc.py`) and has not been validated by a reader.
 - Deviations from the pre-registration after the held-out data was read are listed in
   [docs/DEVIATIONS.md](docs/DEVIATIONS.md).
 

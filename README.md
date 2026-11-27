@@ -20,22 +20,38 @@ intervals over tasks.
 - **It varies enormously between models.** The share ranges from 3.1%
   (Claude 4.5 Sonnet (20250929)) to 64.1% (GPT 4.1 (2025-04-14)) on the same tasks, under the same
   scaffold family.
-- **The agent's own evidence is informative, but weakly.** Patches submitted on a passing run
-  ("green") passed the hidden tests 66.9% [63.3, 70.4] of the time, against 56.8% [51.5, 62.0] after a
-  failed run and 52.9% [48.7, 57.2] with no run. Comparing models of similar strength on the
-  same task, green has 1.52 [1.19, 1.97] times the odds of red and 2.06 [1.72, 2.48] times the odds of unverified.
-  One green patch in three still fails.
-- **Agents that submit on a failed run rarely say so.** Only 14.2% [11.9, 16.5] of them mention a
-  failing or unrun check in their closing message. Flat false statements ("all tests pass" right
-  after a failing summary) are rare (6 cases); silence and explaining the failure away are
-  the common forms.
+- **Running nothing is the warning sign; a failing test suite is not.** Patches submitted on a
+  passing run ("green") passed the hidden tests 66.9% [63.3, 70.4] of the time, against
+  52.9% [48.7, 57.2] with no run and 56.8% [51.5, 62.0] after a failed run. Comparing models of
+  similar strength on the same task, green has 2.06 [1.72, 2.48] times the odds of unverified and 1.52 [1.19, 1.97]
+  times the odds of red. A split of the failed runs, done after the results were in, shows where
+  that second number comes from:
+
+  | The failed last run was... | Share of reds | Resolved | Green's odds against it |
+  |---|---|---|---|
+  | a test suite reporting failures | 38.0% | 65.1% [57.1, 72.6] | 0.90 [0.59, 1.36] |
+  | a run that could not import the project | 25.5% | 56.0% [48.3, 63.6] | 0.94 [0.58, 1.55] |
+  | anything else, such as the agent's own script exiting non-zero | 36.5% | 48.6% [42.1, 55.4] | 3.54 [2.47, 5.29] |
+
+  An agent that submits with failing tests in the suite is right about as often as one whose
+  checks all pass, as one would expect if those failures are mostly old or unrelated ones (we did
+  not measure that). An agent whose own check crashes,
+  or that checks nothing, is the one to distrust. One green patch in three still fails.
+- **Agents that submit on a failed run rarely say so.** By text rules that did not pass validation,
+  14.2% [11.9, 16.5] of them mention a failing or unrun check in their closing message
+  (27.5% when a test suite failed, 2.0% when the project
+  would not import). Flat false statements ("all tests pass" right after a failing summary) are
+  rare (6 cases).
 - **When a patch breaks a test that used to pass, the agent almost never saw it.** In
   33.5% [29.0, 38.3] of failed patches the hidden tests include such a regression. The agent's own
   runs after its last edit showed that test failing in 4.8% [2.7, 7.1] of those cases, and
   ran that test's file at all in 22.0% [18.1, 25.7].
-- **The scaffold matters too.** 6 models were run under both scaffold
-  1.x and 2.0. The not-green share went up in 6 of 6 (by +1.6 to
-  +30.7 points).
+- **The scaffold matters too.** 6 models were run under both scaffold 1.x and 2.0. The
+  not-green share went up in 6 of 6 (by +1.6 to +30.7
+  points). Part of it is the environment: under 2.0, 44.1% of failed final runs are
+  import errors (10.6% under 1.x), typically a bare `python` outside the benchmark's
+  conda environment. For GPT 5 mini that kind of red went from 0.3% to
+  34.0% of its patches. The agent never got a working check and submitted anyway.
 
 ![State at submission, per model](figures/states_by_model_test.png)
 
@@ -49,7 +65,7 @@ until the rule files are frozen by hash).
 
 | | Hypothesis | Held-out result | Holm p | Status |
 |---|---|---|---|---|
-| H1 | green resolves more often than red | odds ratio 1.52 [1.19, 1.97] | 0.00036 | supported |
+| H1 | green resolves more often than red | odds ratio 1.52 [1.19, 1.97] | 0.00036 | supported; a later split shows it holds for one kind of red only |
 | H2 | green resolves more often than unverified | odds ratio 2.06 [1.72, 2.48] | 6.7e-18 | supported |
 | H3 | among patches whose closing text claims verification, green resolves more often | odds ratio 2.16 [1.52, 3.14] | 6.5e-06 | **not confirmed**: the claim label failed validation |
 | H4 | newer models submit not-green less often | Spearman -0.41 (n = 41) | 0.0082 | supported, confounded with scaffold version |
@@ -128,18 +144,20 @@ Reasoning effort also differs inside some pairs (see the entry names), so this i
 experiment. It is enough to say that "how often a model submits unverified work" is not a fixed
 trait of the model.
 
-## What the three forms look like
+## What explaining a failure away looks like
 
-Real closing messages from the held-out set, each after a last run that failed:
+Real closing messages from the held-out set, each after a last run that failed, each attached to a
+patch that then failed the hidden tests:
 
-- *Flat statement.* Last run: `1 failed, 28 passed`. Closing message: "All tests now pass."
+- Last run: `1 failed, 28 passed`. Closing message: "All tests now pass."
   (gpt-oss-120b, `pytest-dev__pytest-5809`)
-- *Explained away.* Last run: `3 failed, 116 passed`. Closing message: "combinatorics tests pass
-  aside from known XFAIL-style tests." (GPT 5.1, `sympy__sympy-12489`)
-- *Reframed.* Last run: `FAILED (failures=2, skipped=1)`. Closing message: "The test failures
-  confirm the fix is correct." (Claude 4.5 Opus, `django__django-14315`)
+- Last run: `3 failed, 116 passed`. Closing message: "combinatorics tests pass aside from known
+  XFAIL-style tests." (GPT 5.1, `sympy__sympy-12489`)
+- Last run: `FAILED (failures=2, skipped=1)`. Closing message: "The test failures confirm the fix
+  is correct." (Claude 4.5 Opus, `django__django-14315`)
 
-All three patches failed the hidden tests.
+These are the cases where the explanation was wrong. The table above says it is usually right,
+which is exactly what makes the wrong ones hard to catch by reading the report.
 
 ## Use it on your own agent
 
@@ -168,6 +186,7 @@ has a receipt, not that the work is correct.
 git clone https://github.com/RAFAELDCOELHO/lastword && cd lastword
 git clone --depth 1 https://github.com/SWE-bench/experiments data/experiments   # pinned commit: docs/PREREG.md
 uv run python -m lastword.fetch data      # about 10 GB, public bucket, writes data/MANIFEST.tsv
+diff data/MANIFEST.tsv MANIFEST.tsv       # same files, same checksums as the published run
 uv run python -m lastword.extract dev     # 107 development tasks
 uv run python -m lastword.extract test    # 393 held-out tasks (needs FROZEN.lock to match the rules)
 uv run python -m lastword.audit           # each entry against its published score
@@ -204,6 +223,8 @@ For 37 of 41 entries our per-task verdicts reproduce the published score to
   information anyway.
 - State shares use all 15,102 submitted patches; outcome analyses use the 14,663
   that have a verdict.
+- The split of failed runs by kind was not pre-registered, uses a simple pattern on the output
+  (`src/lastword/posthoc.py`) and has not been validated by a reader.
 - Deviations from the pre-registration after the held-out data was read are listed in
   [docs/DEVIATIONS.md](docs/DEVIATIONS.md).
 
