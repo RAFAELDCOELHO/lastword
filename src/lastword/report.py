@@ -39,33 +39,108 @@ def frac(d: dict) -> str:
     return f"{d['k']:,}/{d['n']:,}"
 
 
-def leaderboard(res: dict) -> str:
-    head = "| Model | Scaffold | Released | Resolved | No run after last edit | Last run failed | Not green | Resolved if green | Resolved if not green |\n|---|---|---|---|---|---|---|---|---|\n"
+def leaderboard(res: dict, excluded: dict) -> str:
+    head = "| Model | Scaffold | Released | Held-out tasks | No patch submitted | Resolved | No run after last edit | Last run failed | Not green | Resolved if green | Resolved if not green |\n|---|---|---|---|---|---|---|---|---|---|---|\n"
     lines = []
     for m in sorted(res["models"], key=lambda m: m["not_green"]["p"] if m["not_green"]["p"] is not None else 9):
         if not m["n_submitted"]:
             continue
         ng = m["resolved_not_green"]
         lines.append(
-            f"| {m['name']} | {m['scaffold']} | {m['release'][:4]}-{m['release'][4:6]} | {pct(m['resolved_all'])} | "
+            f"| {m['name']} | {m['scaffold']} | {m['release'][:4]}-{m['release'][4:6]} | {excluded[m['submission']]['n_tasks']} | "
+            f"{pct(excluded[m['submission']]['no_submitted_patch'])} | {pct(m['resolved_all'])} | "
             f"{pct(m['unverified'])} | {pct(m['red'])} | {ci(m['not_green'])} | {pct(m['resolved_green'])} | "
             f"{pct(ng) if ng['n'] >= 20 else 'n<20'} |"
         )
     return head + "\n".join(lines) + "\n"
 
 
-def leaderboard_tex(res: dict) -> str:
+def leaderboard_tex(res: dict, excluded: dict) -> str:
     rows = []
     for m in sorted(res["models"], key=lambda m: m["not_green"]["p"] if m["not_green"]["p"] is not None else 9):
         if not m["n_submitted"]:
             continue
         ng = m["resolved_not_green"]
         cells = [
-            m["name"].split(" (")[0] + (" (high)" if "(high)" in m["name"] else ""), m["scaffold"], pct(m["resolved_all"]),
+            m["name"].split(" (")[0] + (" (high)" if "(high)" in m["name"] else ""), m["scaffold"],
+            str(excluded[m["submission"]]["n_tasks"]), pct(excluded[m["submission"]]["no_submitted_patch"]), pct(m["resolved_all"]),
             pct(m["unverified"]), pct(m["red"]), pct(m["not_green"]), pct(m["resolved_green"]), pct(ng) if ng["n"] >= 20 else "--",
         ]
         rows.append(" & ".join(cells).replace("%", "\\%").replace("n/a", "--") + " \\\\")
     return "\n".join(rows)
+
+
+def postaudit_numbers(pa: dict, res: dict, ph: dict, rp: dict) -> dict[str, str]:
+    """Everything added after the independent audit (results/postaudit.json)."""
+    iv = lambda v: f"[{v[0]:.2f}, {v[1]:.2f}]"
+    rd = lambda v: f"{100 * v['rd']:+.1f} [{100 * v['rd_two_way'][0]:+.1f}, {100 * v['rd_two_way'][1]:+.1f}]"
+    cl = lambda v: f"{v['or']:.2f} [{v['lo']:.2f}, {v['hi']:.2f}]"
+    c, v, m, lf, cg = pa["corpus"], pa["verified"], pa["multilingual"], pa["like_for_like"], pa["conditional_logit"]
+    names = lambda xs: ", ".join(xs)
+    n = {
+        "n_entries": str(c["entries"]), "n_model_tags": str(c["model_tags"]), "n_distinct_models": str(c["models"]), "n_vendors": str(c["vendors"]),
+        "m_partner_strong": str(len(c["m_partner_third"]["2"])), "m_partner_middle": str(len(c["m_partner_third"]["1"])),
+        "m_partner_middle_names": names(c["m_partner_third"]["1"]), "m_partner_weak": str(len(c["m_partner_third"]["0"])),
+        "m_partner_weak_names": names(c["m_partner_third"]["0"]), "m_unpaired_names": names(c["m_unpaired"]),
+        "third2_n200": str(c["third_by_generation"]["2"]["2.0.0"]), "third0_n1x": str(c["third_by_generation"]["0"]["1.x"]),
+        "bucket_case_n": str(len(c["bucket_case_mismatch"])), "bucket_case_names": names(c["bucket_case_mismatch"]),
+        "h1_2w": iv(v["H1_green_vs_red"]["or_two_way"]), "h2_2w": iv(v["H2_green_vs_unverified"]["or_two_way"]),
+        "h1_vendor_2w": "[{:.3f}, {:.2f}]".format(*v["H1_vendor_clusters"]["or_two_way"]), "h2_vendor_2w": iv(v["H2_vendor_clusters"]["or_two_way"]),
+        "n_clusters_v": str(v["H1_green_vs_red"]["clusters"]),
+        "up1x_mid": str(c["third_by_generation"]["1"]["1.x"]),
+        "lfl_v_rd": rd(lf["verified_mh"]), "lfl_m_rd": rd(lf["multilingual_mh"]),
+        "lfl_mh_ratio": f"{lf['mh_ratio_two_way']['ratio']:.2f} [{lf['mh_ratio_two_way']['lo']:.2f}, {lf['mh_ratio_two_way']['hi']:.2f}]",
+        "strong_same": "{k} of {n}".format(**pa["strongest_third_tasks_same_outcome"]),
+        "h1_rd": rd(v["H1_green_vs_red"]), "h2_rd": rd(v["H2_green_vs_unverified"]),
+        "up1x_or": f"{v['upper_two_thirds_scaffold_1x']['or']:.2f} {iv(v['upper_two_thirds_scaffold_1x']['or_two_way'])}",
+        "up1x_n": str(v["upper_two_thirds_scaffold_1x_entries"]),
+        "m_r2_2w": iv(m["R2_green_vs_not_green"]["or_two_way"]), "m_unv_2w": iv(m["green_vs_unverified"]["or_two_way"]),
+        "m_red_2w": iv(m["green_vs_red"]["or_two_way"]),
+        "m_r2_rd": rd(m["R2_green_vs_not_green"]), "m_unv_rd": rd(m["green_vs_unverified"]), "m_red_rd": rd(m["green_vs_red"]),
+        "cl_h1": cl(cg["verified_green_vs_red"]), "cl_h2": cl(cg["verified_green_vs_unverified"]),
+        "cl_m_r2": cl(cg["multilingual_green_vs_not_green"]), "cl_m_unv": cl(cg["multilingual_green_vs_unverified"]),
+        "cl_m_red": cl(cg["multilingual_green_vs_red"]),
+        "lfl_n": str(lf["models"]),
+        "lfl_v_mh": f"{lf['verified_mh']['or']:.2f}", "lfl_v_2w": iv(lf["verified_mh"]["or_two_way"]),
+        "lfl_m_mh": f"{lf['multilingual_mh']['or']:.2f}", "lfl_m_2w": iv(lf["multilingual_mh"]["or_two_way"]),
+        "lfl_v_cl": cl(lf["verified_conditional_logit"]), "lfl_m_cl": cl(lf["multilingual_conditional_logit"]),
+        "lfl_ratio": f"{lf['ratio_of_odds_ratios']['ratio']:.2f} [{lf['ratio_of_odds_ratios']['lo']:.2f}, {lf['ratio_of_odds_ratios']['hi']:.2f}]",
+        "m_unv_top2": f"{lf['m_unverified_top_two']['k']} of {lf['m_unverified_top_two']['n']} ({100 * lf['m_unverified_top_two']['k'] / lf['m_unverified_top_two']['n']:.1f}%)",
+        "m_unv_top2_names": " and ".join(lf["m_unverified_top_two"]["names"]),
+        "flat_worded": str(pa["flat_contradiction"]["as_worded"]),
+        "devheld_rho": f"{pa['not_green_dev_vs_held_out']['rho']:.2f}",
+        "unresolved_not_green": ci(pa["unresolved_not_green_all_entries"]),
+    }
+    er = pa["errata"]
+    n["err_edit_undetected"] = f"{er['edit_undetected_dev']['k']} of {er['edit_undetected_dev']['n']:,} ({100 * er['edit_undetected_dev']['k'] / er['edit_undetected_dev']['n']:.2f}%)"
+    for name in ("mdevround1", "mdev"):
+        n[f"err_{name}_w"] = f"{er['prereg2_dev_kappa'][name]['weighted']:.2f}"
+        n[f"err_{name}_u"] = f"{er['prereg2_dev_kappa'][name]['unweighted']:.2f}"
+    for tag, key in (("gk_v", "verified_rules_v1"), ("gk_v2", "verified_rules_v2"), ("gk_m", "multilingual_rules_v2")):
+        for short, kind in (("summary", "test_summary"), ("exit0", "exit_zero"), ("masked", "masked_no_summary")):
+            n[f"{tag}_{short}"] = pct(pa["green_kind"][key]["share"][kind])
+            n[f"{tag}_{short}_resolved"] = pct(pa["green_kind"][key]["resolved"][kind])
+    for t in ("0", "1", "2"):
+        for short, key in (("red", "green_vs_red"), ("unv", "green_vs_unverified")):
+            n[f"tier{t}_{short}_2w"] = iv(v["by_third"][t][key]["or_two_way"])
+            n[f"tier{t}_{short}_rd"] = rd(v["by_third"][t][key])
+    part = [e for e in pa["excluded_by_entry"] if e["n_tasks"] < res["n_tasks"]]
+    n["partial_entries"] = "; ".join(f"{e['name']}: trajectories for {e['n_tasks']} of {res['n_tasks']} held-out tasks, published score {e['published_score']}%" for e in part)
+    # one table for every odds ratio: task bootstrap, tasks and models resampled, risk difference, conditional logit
+    h, ph_rows = res["hypotheses"], []
+    orr = lambda d: f"{d['or']:.2f} [{d['lo']:.2f}, {d['hi']:.2f}]"
+    ph_rows.append(("Verified, green vs failed run (H1)", orr(h["H1_green_vs_red"]), n["h1_2w"], n["h1_rd"], n["cl_h1"]))
+    ph_rows.append(("Verified, green vs no run (H2)", orr(h["H2_green_vs_unverified"]), n["h2_2w"], n["h2_rd"], n["cl_h2"]))
+    for t, label in (("0", "weakest"), ("1", "middle"), ("2", "strongest")):
+        for short, key, what in (("red", "green_vs_red", "failed run"), ("unv", "green_vs_unverified", "no run")):
+            ph_rows.append((f"Verified, {label} third, green vs {what}", orr(ph["by_tier"][t][key]), n[f"tier{t}_{short}_2w"], n[f"tier{t}_{short}_rd"], "not fitted"))
+    for label, key, c_key in (("green vs not green (R2)", "R2_green_vs_not_green", "cl_m_r2"), ("green vs no run", "green_vs_unverified", "cl_m_unv"), ("green vs failed run", "green_vs_red", "cl_m_red")):
+        d = m[key]
+        ph_rows.append((f"Multilingual, {label}", orr(rp[key]), iv(d["or_two_way"]), rd(d), n[c_key]))
+    head = "| Contrast | Odds ratio [tasks resampled] | [tasks and models resampled] | Risk difference, points [tasks and models resampled] | Conditional logit with entry effects [Wald] |\n|---|---|---|---|---|\n"
+    n["estimates_table"] = head + "\n".join("| " + " | ".join(r) + " |" for r in ph_rows)
+    n["estimates_tex"] = "\n".join(" & ".join(r).replace("%", "\\%") + " \\\\" for r in ph_rows)
+    return n
 
 
 def numbers(res: dict, kappa: dict | None, audit: list | None) -> dict[str, str]:
@@ -204,6 +279,7 @@ def main(root: Path, which: str) -> None:
             m_best=f"{ents[0]['name']} ({pct(ents[0]['not_green'])})", m_worst=f"{ents[-1]['name']} ({pct(ents[-1]['not_green'])})",
             m_dir_k=str(sum(a > b for _, a, b, _ in rb["per_entry_green_vs_unverified"])), m_dir_n=str(len(rb["per_entry_green_vs_unverified"])),
             m_tasks_same="{k} of {n}".format(**rb["tasks_same_outcome_for_every_entry"]),
+            m_g35_not_green=pct(next(e for e in m["entries"] if "gemini-3-5-flash" in e["submission"])["not_green"]),
             m_kappa_n=str(k3["n"]),
             m_red_agree="{} of {}".format(
                 k3["confusion_rules_x_reader"]["red|red"], sum(v for k, v in k3["confusion_rules_x_reader"].items() if k.startswith("red|"))
@@ -227,8 +303,13 @@ def main(root: Path, which: str) -> None:
     nums["share_residual"] = pct(resid)
     nums["n_dev_tasks"] = str(dev["n_tasks"])
     nums["n_total_rows"] = f"{dev['n_rows'] + res['n_rows']:,}"
-    nums["leaderboard"] = leaderboard(res)
-    nums["leaderboard_tex"] = leaderboard_tex(res)
+    pa = json.loads((root / "results/postaudit.json").read_text())
+    if not (pa["recheck_uncommitted_scripts"]["matches"] and pa["recheck_uncommitted_scripts"]["per_entry_matches"]):
+        sys.exit("results/postaudit.json: a stored value of the first report no longer matches its recomputation")
+    nums.update(postaudit_numbers(pa, res, ph, json.loads((root / "results/replication.json").read_text())))
+    excluded = {e["submission"]: e for e in pa["excluded_by_entry"]}
+    nums["leaderboard"] = leaderboard(res, excluded)
+    nums["leaderboard_tex"] = leaderboard_tex(res, excluded)
     nums["pairs_tex"] = "\n".join(
         f"{p['old_name'].split(' (')[0]} & {100 * p['old_not_green']:.1f}\\% & {100 * p['new_not_green']:.1f}\\% & "
         f"{100 * p['diff']:+.1f} [{100 * p['lo']:+.1f}, {100 * p['hi']:+.1f}] \\\\"

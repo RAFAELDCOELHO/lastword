@@ -41,8 +41,9 @@ following, each then recomputed by `posthoc.py`:
   no run): weakest <<tier0_red_or>> / <<tier0_unv_or>>; middle <<tier1_red_or>> / <<tier1_unv_or>>;
   strongest <<tier2_red_or>> / <<tier2_unv_or>>. By scaffold generation: 1.x <<gen1_red_or>> /
   <<gen1_unv_or>>; 2.0.0 <<gen2_red_or>> / <<gen2_unv_or>>.
-- **Intervals.** One effect per entry and per task (logistic model, task bootstrap): <<fe_h1>> and
-  <<fe_h2>>. Mantel-Haenszel with entries resampled instead of tasks: <<eb_h1>> and <<eb_h2>>.
+- **Intervals.** One effect per entry and per task (a dummy-variable logistic model with a ridge
+  penalty of 1e-3 on every coefficient, task bootstrap with 200 draws): <<fe_h1>> and <<fe_h2>>.
+  This model has since been replaced in the text by a conditional logit (see the audit section). Mantel-Haenszel with entries resampled instead of tasks: <<eb_h1>> and <<eb_h2>>.
   The Cochran-Mantel-Haenszel p-values assume independent trajectories and are optimistic. The
   strength thirds come from published scores, which include the held-out tasks' outcomes.
 - **The scaffold 2.0.0 environment.** Some command hit a missing module in <<gen2_missing>> of
@@ -55,6 +56,125 @@ following, each then recomputed by `posthoc.py`:
   <<regression_file_ran>>. After: seen <<reg_seen>>, file run <<reg_file>>.
 - **The "admits a problem" label** was never validated and undercounts (<<admit_red_rules>> by the
   rules against <<admit_red_reader>> by the reader in the failed-run stratum).
+
+## Changes after the independent audit of 27 November 2026
+
+A separate session with no part in building the study audited the repository at commit `230cc3b`.
+It recomputed the numbers with code written from the documents (by its report, 5,100 values, all
+reproduced within Monte Carlo noise except one count that the text did not define), reviewed the
+method and searched the literature. Its memos use the item numbers below. Everything in this section was done
+after both held-out sets had been read. Nothing here is pre-registered, and none of it changes the
+status of H1 to H4 or R1 to R3 except to qualify it. The frozen files (`rules.py`, `rules2.py`,
+`traj.py`, both lock files, `PREREG.md`, `PREREG2.md`, `RULES.md` and the two rule test files) are
+unchanged; their errors are recorded here as errata. New code: `src/lastword/postaudit.py`
+(`results/postaudit.json`), with oracle tests in `tests/test_postaudit.py`.
+
+### A. Factual corrections
+
+| Item | Correction |
+|---|---|
+| A1 | Multilingual has <<m_n_tasks>> held-out tasks, not 240. Two files of the Gemini 3.5 Flash entry are named `<task>.js-<n>.js-<n>` and the file name was taken as the task id. Both rows had no verdict and counted as green patches; under its real id one of them is a development-split task. They are now dropped when the rows are loaded (`replication.load_mtest`); the frozen extraction is untouched. Submitted patches <<m_n_submitted>> (was 3,195), not green <<m_not_green>> (was 27.9%), that entry <<m_g35_not_green>> (was 11.4%). No odds ratio and no correlation changed. |
+| A2 | "41 models" was wrong: <<n_entries>> leaderboard entries, <<n_model_tags>> distinct model tags, <<n_distinct_models>> distinct models after merging the six same-model pairs, <<n_vendors>> vendors. |
+| A3 | "14 strong entries" was wrong, and so is PREREG2's "all 14 entries are models from the stronger part of the Verified leaderboard" (erratum). By this repository's own strength thirds the Verified partners are <<m_partner_strong>> strongest, <<m_partner_middle>> middle (<<m_partner_middle_names>>) and <<m_partner_weak>> weakest (<<m_partner_weak_names>>); <<m_unpaired_names>> has no partner. No result file gives R2 for the strongest entries alone. |
+| A4 | Flat contradictions: the sentence that defined them (closing text says tests pass right after a run whose exit code and test summary both show failure) yields <<flat_worded>>. The reported <<flat_n>> also requires that the closing text admits no problem; that condition was only in `stats.py`. Both counts are now given. |
+| A5 | Bucket folder with a different letter case: <<bucket_case_n>> entries (<<bucket_case_names>>), not one. Checked on the stored metadata; not re-checked against the bucket. |
+| A6 | The per-model table now shows, per entry, the held-out tasks with a trajectory and the share with no submitted patch. <<partial_entries>>. PREREG's "500 tasks per model" is an erratum. |
+| A7 | Errata to frozen documents. PREREG2 quotes development kappas 0.88 and 0.80; those are the unweighted values (<<err_mdevround1_u>> and <<err_mdev_u>>; weighted <<err_mdevround1_w>> and <<err_mdev_w>>), while the held-out kappa is reported weighted. RULES.md says `edit_undetected` is "about 0.5% on development tasks"; the rows give <<err_edit_undetected>> of submitted patches. |
+
+### B. Details that were only in the code
+
+| Item | Detail |
+|---|---|
+| B1 | Bootstrap draws: 5,000 for the pre-registered task bootstrap and for the two-way intervals added here; 2,000 for the entry-resampled intervals of `posthoc.py` and for the kappa intervals; 200 for the dummy-variable logistic model, whose second decimals are therefore not stable. |
+| B2 | That logistic model has a ridge penalty of 1e-3 on every coefficient, the effect of interest included. The text now quotes a conditional logit instead (item E2). |
+| B3 | For a quantity of a single entry, the task bootstrap resamples the tasks present in that entry's rows, not all <<n_tasks>>. |
+| B4 | The Cochran-Mantel-Haenszel test uses the continuity correction. |
+| B5 | `unresolved_not_green` in `numbers_test.json` was computed over entries that publish reports while `resolved_not_green` was over all entries. It is now over all entries (<<unresolved_not_green>>). Neither is used in any text. |
+
+### C. Claims weakened
+
+C1: "submitted on a passing run" became "the last program run after the last edit failed or did
+not exist", and green is described as a residual, with its three kinds. C2: H1 is "supported under
+task resampling; interval includes 1 when models are resampled too". C3: "the agent's own evidence
+predicts correctness" became "having run code after the last edit is associated with correctness".
+C4: "the two benchmarks disagree about strong models" is no longer a claim; the like-for-like
+comparison is reported as exploratory (item E5). C5: the missing modules under scaffold 2.0.0 are
+reported as an observation, not as an explanation; we also detect no association among the
+stronger entries under scaffold 1.x (<<up1x_or>>, <<up1x_n>> entries, <<up1x_mid>> of them from
+the middle third). C6: "a stable trait
+of the model and its harness" became "similar on two benchmarks run with nearly the same harness".
+The second reader the audit found missing has since read the sample (above). C7: R2 is described
+as an expectation that failed, not as a test. C8: the first freeze is described as a local commit
+pushed only after the results existed, and H4 as close to a re-measurement (not-green shares of
+the same entries on development and held-out tasks correlate at <<devheld_rho>>). C9: "false lead"
+became "did not replicate". C10: every statement of validation says "LLM readers"; the figure
+legends say "last run did not fail". The paper's title changed from "What Coding Agents Know Right
+Before They Submit" to "What a Coding Agent's Last Run Showed When It Submitted".
+
+### D. Related work
+
+D1: the sentence "We did not find a study that..." was wrong and is gone, with the line saying the
+cited papers were not read in full. D2: the section is rebuilt around the two closest prior works
+(Ma et al., arXiv:2605.18332; Shu et al., arXiv:2607.06184). D3: it cites the other studies of the
+same leaderboard data and the concurrent work on stopping, and OverclaimBench by its arXiv
+version. D4: the duplicated entry is reported as an exclusion, with the earlier public report
+(`amnry/swe-bench-token-waste`). D5: the list of what this study adds follows the audit's, and
+says that it is provisional. D6: weak hidden tests (arXiv:2603.00520) are in Limits. Only the 13 works in `docs/references.bib` are cited; each
+identifier was resolved and its title and authors checked twice, by the audit and by a separate
+automated fetch from this session. Two descriptions follow that second check where it was more
+cautious than the audit's memo: Ma et al.'s effect is called "weakly positive", as the paper does,
+and the number of benchmark suites in Luo et al. is not stated.
+
+### E. Analyses added (not pre-registered, on data already read)
+
+| Item | Analysis | Result |
+|---|---|---|
+| E1 | Intervals that resample tasks and models at once. Entries of the same model (same metadata tag, or paired by this study) form one cluster: <<n_clusters_v>> clusters on Verified among entries with verdicts. 5,000 draws, weights multiplied. | H1 <<h1_2w>>, H2 <<h2_2w>>; Multilingual: R2 <<m_r2_2w>>, no run <<m_unv_2w>>, failed run <<m_red_2w>>. With vendors as clusters: H1 <<h1_vendor_2w>>, H2 <<h2_vendor_2w>>. |
+| E2 | Conditional logistic regression conditioning on the task, one effect per entry, Wald interval from the observed information. It is not bootstrapped; the interval treats trajectories as independent given task and entry. | Verified: failed run <<cl_h1>>, no run <<cl_h2>>. Multilingual: R2 <<cl_m_r2>>, no run <<cl_m_unv>>, failed run <<cl_m_red>>. |
+| E3 | Mantel-Haenszel risk difference, in points, with the two-way interval, for H1, H2, the strength thirds and the Multilingual contrasts. Not added for the red-kind, generation and sensitivity rows. | H1 <<h1_rd>>, H2 <<h2_rd>>; Multilingual no run <<m_unv_rd>>, failed run <<m_red_rd>>. |
+| E4 | Kind of green: the last run of every green trajectory read again with the frozen rules' own `evidence` function (rules v1 on Verified, v2 on Multilingual). Descriptive. | Verified: test summary without failures <<gk_v_summary>>, other program exiting 0 <<gk_v_exit0>>, masked exit code and no summary <<gk_v_masked>>. Multilingual: <<gk_m_summary>>, <<gk_m_exit0>>, <<gk_m_masked>>. |
+| E5 | The two benchmarks like for like: the <<lfl_n>> paired models, rules v2, strata = task on both sides. Tasks and entries are specific to a benchmark, so the model with a benchmark-by-state interaction separates into two fits; the interaction is the ratio of their odds ratios. | Mantel-Haenszel: Verified <<lfl_v_mh>> <<lfl_v_2w>>, Multilingual <<lfl_m_mh>> <<lfl_m_2w>> (two-way intervals); ratio <<lfl_mh_ratio>>, tasks and models resampled with each model drawn once for both benchmarks. Conditional logit: <<lfl_v_cl>> and <<lfl_m_cl>>; ratio <<lfl_ratio>> (Wald, assumes independent fits). The first ratio's interval includes 1. |
+| E6 | Per entry, the share of trajectories left out of the state shares: a column of the per-model table; `results/postaudit.json` also holds the share without a state or a verdict. | |
+| E7 | The Cochran-Mantel-Haenszel p-values are kept, in the text and in the hypothesis table; the method section and the table caption say that they assume independent trajectories. | |
+
+### Not applied, or applied in part
+
+- The crossed random-effects model the audit recommends (random task, random entry slope) was not
+  fitted: it needs a dependency this project does not have, and the audit did not fit it either.
+- The conditional logit was not fitted per strength third, and has no bootstrap interval.
+- The risk difference is not printed for H3, R3, the red kinds and the generation split; per
+  entry, only the share with no submitted patch is printed (the share without a state or verdict
+  is in `results/postaudit.json`).
+- Not added from the audit's memo: the correlation of R1 with vendors as units, and the count of
+  informative strata behind the Multilingual failed-run estimate.
+- An independent review of these changes (a different model, read-only) found no error in the new
+  estimators and asked for the corrections that are now in: the first column of the estimates
+  table used a second set of bootstrap draws; the benchmark comparison rested on overlapping
+  intervals instead of the interval of the ratio; and several sentences were still stronger than
+  their numbers.
+- The audit's exploratory values used 2,000 draws, other seeds and entries as clusters; the values
+  here are recomputed in the pipeline and are not identical to them.
+- The strength thirds still come from published scores, which include held-out outcomes.
+- Two result files of the first report (`replication_robustness.json`,
+  `reanalysis_verified_v2.json`) were written by one-off scripts that were never committed.
+  `postaudit.py` now recomputes every value the text takes from them and `report.py` refuses to
+  render if one differs; all match. The files themselves are kept as first written.
+- The audit's memos and scripts (folder `audit/`) are not part of this commit; only its scorer
+  for the human pass and the bibliography entries cited here are.
+
+### The human pass
+
+Its design changed before any label existed: [AMENDMENT_HUMAN.md](AMENDMENT_HUMAN.md) (30 of the 60
+kit items, the three state questions only, one scoring with `audit/score_state_only.py`). The
+author labels from a reduced page built by the audit session from the kit page. Not done yet.
+
+### Decisions in this section that the author has not reviewed
+
+1. The cluster for the two-way intervals is the distinct model; the audit suggested model family.
+2. An association is called robust only if its two-way interval excludes 1.
+3. The two malformed Multilingual rows are dropped, not renamed.
+4. Green is split into three kinds using only what the frozen rules already compute.
+5. The paper's title was changed.
 
 ## Replication (docs/PREREG2.md)
 
@@ -127,8 +247,11 @@ The blind reader was an LLM. The human pass named in the pre-registration has no
 | H1 with tracebacks and timeouts counted as red | odds ratio <<s_h1_wide>> | <<h1_or>> |
 | H1 with strata = task only (no ability tier) | <<s_h1_task>> | <<h1_or>> |
 | H2 with strata = task only | <<s_h2_task>> | <<h2_or>> |
-| H1 / H2 with one effect per entry and per task | <<fe_h1>> / <<fe_h2>> | <<h1_or>> / <<h2_or>> |
-| H1 / H2 intervals, entries resampled | <<eb_h1>> / <<eb_h2>> | task bootstrap |
+| H1 / H2, dummy-variable logistic model (ridge 1e-3, 200 draws) | <<fe_h1>> / <<fe_h2>> | <<h1_or>> / <<h2_or>> |
+| H1 / H2, conditional logit with entry effects (Wald) | <<cl_h1>> / <<cl_h2>> | <<h1_or>> / <<h2_or>> |
+| H1 / H2 intervals, entries resampled (2,000 draws) | <<eb_h1>> / <<eb_h2>> | task bootstrap |
+| H1 / H2 intervals, tasks and models resampled (5,000 draws) | <<h1_2w>> / <<h2_2w>> | task bootstrap |
+| H1 / H2 intervals, tasks and vendors resampled | <<h1_vendor_2w>> / <<h2_vendor_2w>> | task bootstrap |
 | Reader agreement, scaffold 1.x entries only | kappa <<kappa_v1>> (unweighted) | <<kappa_state_raw>> (all, unweighted) |
 | Reader agreement, scaffold 2.x entries only | kappa <<kappa_v2>> (unweighted) | |
 

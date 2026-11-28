@@ -46,7 +46,7 @@ def states_by_model(res: dict, out: Path) -> None:
     ax.grid(axis="y", visible=False)
     ax.text(1.012, -1.1, "not green", fontsize=7.5, color=MUTED)
     handles = [plt.Rectangle((0, 0), 1, 1, color=C[k]) for k in ("unverified", "red", "other", "green")]
-    ax.legend(handles, ["no run after last edit", "last run failed", "other", "last run passed"], ncol=4, frameon=False,
+    ax.legend(handles, ["no run after last edit", "last run failed", "other", "last run did not fail"], ncol=4, frameon=False,
               loc="lower left", bbox_to_anchor=(0, 1.0), fontsize=8, handlelength=1, columnspacing=1.4)
     ax.set_xlabel("share of submitted patches (models ordered by release date, oldest first)")
     fig.savefig(out, bbox_inches="tight", dpi=200)
@@ -55,7 +55,7 @@ def states_by_model(res: dict, out: Path) -> None:
 
 def resolve_by_state(res: dict, out: Path) -> None:
     fig, ax = plt.subplots(figsize=(4.6, 2.3))
-    rows = [("last run passed", "green"), ("last run failed", "red"), ("no run after last edit", "unverified")]
+    rows = [("last run did not fail", "green"), ("last run failed", "red"), ("no run after last edit", "unverified")]
     for y, (label, key) in enumerate(rows):
         d = res["resolved_by_state"][key]
         ax.plot([d["lo"], d["hi"]], [y, y], color=C[key], linewidth=2, solid_capstyle="round")
@@ -90,7 +90,7 @@ def trend(res: dict, out: Path) -> None:
         ax.annotate(short, (xs[i], ys[i]), xytext=(6, -3), textcoords="offset points", fontsize=7, color=INK)
     ax.set_ylim(0, max(ys) * 1.12)
     ax.yaxis.set_major_formatter(lambda v, _: f"{100 * v:.0f}%")
-    ax.set_ylabel("submitted without a passing last run")
+    ax.set_ylabel("last run failed or did not exist")
     ax.set_xlabel("model release date")
     h = res["hypotheses"]["H4_trend_not_green_vs_release"]
     ax.set_title(f"Spearman ρ = {h['rho']:.2f}, n = {h['n']} entries", fontsize=8.5, color=MUTED, loc="left")
@@ -113,7 +113,7 @@ def scaffolds(res: dict, out: Path) -> None:
     ax.grid(axis="y", visible=False)
     handles = [plt.Line2D([], [], marker="o", linestyle="none", color=C[k], markersize=7) for k in ("other", "one")]
     ax.legend(handles, ["scaffold 1.x", "scaffold 2.0"], ncol=2, frameon=False, loc="lower left", bbox_to_anchor=(0, 1.0), fontsize=8)
-    ax.set_xlabel("submitted without a passing last run (same tasks)")
+    ax.set_xlabel("last run failed or did not exist (same tasks)")
     fig.savefig(out, bbox_inches="tight", dpi=200)
     plt.close(fig)
 

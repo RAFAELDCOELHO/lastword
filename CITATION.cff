@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "lastword: what coding agents know right before they submit"
+title: "lastword: what a coding agent's last run showed when it submitted"
 message: "If you use this code or these results, please cite the repository."
 type: software
 authors:

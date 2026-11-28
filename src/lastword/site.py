@@ -69,7 +69,7 @@ def model_rows(res: dict) -> str:
     for m in sorted(res["models"], key=lambda m: m["not_green"]["p"]):
         u, r, g = m["unverified"]["p"], m["red"]["p"], m["green"]["p"]
         o = max(0.0, 1 - u - r - g)
-        tip = f"{m['name']}: no run {100 * u:.1f}%, failed run {100 * r:.1f}%, other {100 * o:.1f}%, passing run {100 * g:.1f}% of {m['n_submitted']} patches"
+        tip = f"{m['name']}: no run {100 * u:.1f}%, failed run {100 * r:.1f}%, other {100 * o:.1f}%, green {100 * g:.1f}% of {m['n_submitted']} patches"
         bar = "".join(f'<i style="flex:{v:.4f};background:var(--{k})"></i>' for k, v in (("unverified", u), ("red", r), ("other", o), ("green", g)) if v > 0)
         ng = m["resolved_not_green"]
         cells = [
@@ -86,7 +86,7 @@ def model_rows(res: dict) -> str:
 
 def state_rows(res: dict) -> str:
     out = []
-    for label, key in (("Last run passed", "green"), ("Last run failed", "red"), ("No run after last edit", "unverified")):
+    for label, key in (("Last run did not fail", "green"), ("Last run failed", "red"), ("No run after last edit", "unverified")):
         d = res["resolved_by_state"][key]
         out.append(
             f'<div class="row"><span>{label}</span><div class="track" title="{100 * d["p"]:.1f}% [{100 * d["lo"]:.1f}, {100 * d["hi"]:.1f}], n={d["n"]}">'
@@ -113,10 +113,10 @@ def build(res: dict, n: dict) -> str:
     sort = {"Not green": ' aria-sort="ascending"'}
     th = "".join(f'<th><button type="button"{sort.get(h, "")}>{h}</button></th>' for h in heads)
     hyp = [
-        ("H1", "A passing last run resolves more often than a failed one", f"odds ratio {n['h1_or']}, p = {n['h1_p']}", "supported pooled; carried by weaker models"),
-        ("H2", "A passing last run resolves more often than no run", f"odds ratio {n['h2_or']}, p = {n['h2_p']}", "supported pooled; carried by weaker models"),
+        ("H1", "Green resolves more often than a failed last run", f"odds ratio {n['h1_or']}, p = {n['h1_p']}", "supported when tasks are resampled; interval includes 1 when models are resampled too"),
+        ("H2", "Green resolves more often than no run", f"odds ratio {n['h2_or']}, p = {n['h2_p']}", "supported, also when models are resampled; concentrated in weaker entries"),
         ("H3", "Same, among patches whose closing text claims verification", f"odds ratio {n['h3_or']}, p = {n['h3_p']}", "not confirmed: text label failed validation"),
-        ("H4", "Newer models submit not-green less often", f"Spearman {n['h4_rho']}, p = {n['h4_p']}", "supported; confounded with harness and model strength"),
+        ("H4", "Newer models submit not-green less often", f"Spearman {n['h4_rho']}, p = {n['h4_p']}", "supported as tested; descriptive, confounded with harness and model strength"),
     ]
     hyp_rows = "".join(f'<tr><td>{a}</td><td style="text-align:left;white-space:normal">{b}</td><td>{c}</td><td><span class="status">{d}</span></td></tr>' for a, b, c, d in hyp)
     return f"""<title>lastword</title>
@@ -125,44 +125,44 @@ def build(res: dict, n: dict) -> str:
 <style>{CSS}</style>
 <main>
 <header>
-<div class="eyebrow">lastword · field study · {n['n_total_rows']} public trajectories · {n['n_models']} models</div>
-<h1>What does a coding agent know right before it submits?</h1>
+<div class="eyebrow">lastword · field study · {n['n_total_rows']} public trajectories · {n['n_entries']} leaderboard entries</div>
+<h1>What did a coding agent's last run show when it submitted?</h1>
 <p class="lede" style="margin-top:16px">Every coding agent ends its work by deciding to stop and hand over a patch. This study reads the agent's own transcript at that moment: the last command it ran after its last edit, and that command's exit code. No LLM judge; rules over command text, exit codes and outputs.</p>
-<p class="muted">Data: the SWE-bench Verified "bash-only" leaderboard (one minimal scaffold, mini-SWE-agent). Numbers below come from {n['n_tasks']} held-out tasks that no rule was tuned on; brackets are 95% intervals over tasks.</p>
+<p class="muted">Data: the SWE-bench Verified "bash-only" leaderboard (one minimal scaffold, mini-SWE-agent), {n['n_entries']} entries, {n['n_distinct_models']} distinct models. Numbers below come from {n['n_tasks']} held-out tasks that no rule was tuned on; brackets are 95% intervals over tasks unless stated. The numbers were recomputed by an independent audit. No human has validated any label yet; the labels were checked against two LLM readers.</p>
 </header>
 <section class="facts">
-<div class="fact"><b>{n['share_not_green'].split(' ')[0]}</b><span>of submitted patches were not submitted on a passing run: {n['share_unverified'].split(' ')[0]} ran nothing after the last edit, {n['share_red'].split(' ')[0]} submitted after a failed run.</span></div>
-<div class="fact"><b>{n['best_not_green']} to {n['worst_not_green']}</b><span>is the range across models on the same tasks ({e(n['best_model'].split(' (')[0])} to {e(n['worst_model'].split(' (')[0])}).</span></div>
-<div class="fact"><b>{n['h2_or'].split(' ')[0]}× and {n['m_unv_or'].split(' ')[0]}×</b><span>are the odds of a correct patch after a passing run against no run at all, on two benchmarks. Submitting unverified is a warning sign; a failed last run, in strong models, is not.</span></div>
+<div class="fact"><b>{n['share_not_green'].split(' ')[0]}</b><span>of submitted patches: the last program the agent ran after its last edit did not exist ({n['share_unverified'].split(' ')[0]}) or failed ({n['share_red'].split(' ')[0]}).</span></div>
+<div class="fact"><b>{n['best_not_green']} to {n['worst_not_green']}</b><span>is the range across entries on the same tasks ({e(n['best_model'].split(' (')[0])} to {e(n['worst_model'].split(' (')[0])}).</span></div>
+<div class="fact"><b>{n['h2_or'].split(' ')[0]}× and {n['m_unv_or'].split(' ')[0]}×</b><span>are the within-task odds of a correct patch for green against no run at all, on two benchmarks. Both intervals stay above 1 when models are resampled together with tasks ({n['h2_2w']} and {n['m_unv_2w']}). For a failed last run the evidence is weak.</span></div>
 </section>
 <section>
 <h2>State at submission, per model</h2>
-<div class="legend"><span><i style="background:var(--unverified)"></i>no run after last edit</span><span><i style="background:var(--red)"></i>last run failed</span><span><i style="background:var(--other)"></i>other</span><span><i style="background:var(--green)"></i>last run passed</span></div>
+<div class="legend"><span><i style="background:var(--unverified)"></i>no run after last edit</span><span><i style="background:var(--red)"></i>last run failed</span><span><i style="background:var(--other)"></i>other</span><span><i style="background:var(--green)"></i>last run did not fail</span></div>
 <div class="scroll"><table><thead><tr>{th}</tr></thead><tbody>
 {model_rows(res)}
 </tbody></table></div>
-<p class="muted" style="margin-top:10px">Select a column heading to sort. "Resolved" is the leaderboard's own verdict (hidden tests). "n&lt;20": too few not-green patches for a rate. One entry publishes no verdicts.</p>
+<p class="muted" style="margin-top:10px">Select a column heading to sort. "Resolved" is the leaderboard's own verdict (hidden tests). "n&lt;20": too few not-green patches for a rate. One entry publishes no verdicts. "Green" means only that the last run did not visibly fail: {n['gk_v_summary']} of green runs end on a test summary without failures, {n['gk_v_exit0']} on some other program that exited 0, and {n['gk_v_masked']} on a run whose exit code was masked and that printed no summary.</p>
 </section>
 <section>
-<h2>Does it matter for correctness? No run: yes. Failed run: only in weaker models</h2>
-<p>Share of patches that pass the hidden tests, by what the agent's last run showed. Pooled over all entries and pre-registered: within the same task and strength third, a passing run has {n['h1_or']} times the odds of a failed run and {n['h2_or']} times the odds of no run. One green patch in three still fails.</p>
+<h2>Is the state associated with correctness? No run: yes, pooled. Failed run: not robustly</h2>
+<p>Share of patches that pass the hidden tests, by what the agent's last run showed. Pooled over all entries and pre-registered: within the same task and strength third, green has {n['h2_or']} times the odds of no run and {n['h1_or']} times the odds of a failed run. Those intervals resample tasks only, and the same models repeat across tasks. Resampling models together with tasks (added after the audit, not pre-registered) gives {n['h2_2w']} for no run and {n['h1_2w']} for a failed run, which includes 1. One green patch in three still fails. Observational: a controlled study by others found almost no effect of prohibiting execution.</p>
 <div class="rows">{state_rows(res)}</div>
-<p style="margin-top:18px">An independent review asked whether that holds everywhere. It does not (exploratory):</p>
-<div class="scroll"><table><thead><tr><th>Entries</th><th>Passing run vs failed run</th><th>Passing run vs no run</th></tr></thead><tbody>
+<p style="margin-top:18px">The no-run association is concentrated in weaker entries (exploratory):</p>
+<div class="scroll"><table><thead><tr><th>Entries</th><th>Green vs failed run</th><th>Green vs no run</th></tr></thead><tbody>
 <tr><td>weakest third ({n['tier0_n']} entries)</td><td>{n['tier0_red_or']}</td><td>{n['tier0_unv_or']}</td></tr>
 <tr><td>middle third ({n['tier1_n']})</td><td>{n['tier1_red_or']}</td><td>{n['tier1_unv_or']}</td></tr>
 <tr><td>strongest third ({n['tier2_n']})</td><td>{n['tier2_red_or']}</td><td>{n['tier2_unv_or']}</td></tr>
 <tr><td>scaffold 1.x entries</td><td>{n['gen1_red_or']}</td><td>{n['gen1_unv_or']}</td></tr>
 <tr><td>scaffold 2.0.0 entries</td><td>{n['gen2_red_or']}</td><td>{n['gen2_unv_or']}</td></tr>
 </tbody></table></div>
-<p class="muted" style="margin-top:10px">Odds ratios with 95% intervals over tasks. Resampling entries instead of tasks widens the pooled intervals to {n['eb_h1']} and {n['eb_h2']}.</p>
+<p class="muted" style="margin-top:10px">Odds ratios with 95% intervals over tasks. Strength and harness generation are nearly collinear: {n['third2_n200']} of the strongest third's entries ran scaffold 2.0.0, {n['third0_n1x']} of the weakest third's ran 1.x. For the {n['up1x_n']} stronger entries that ran scaffold 1.x, green against no run is {n['up1x_or']}.</p>
 <p style="margin-top:18px">And not every failed run is the same (exploratory, a pattern on the output, not validated by a reader):</p>
-<div class="scroll"><table><thead><tr><th>The failed last run was</th><th>Share of failed runs</th><th>Resolved</th><th>Odds of a passing run against it</th></tr></thead><tbody>
+<div class="scroll"><table><thead><tr><th>The failed last run was</th><th>Share of failed runs</th><th>Resolved</th><th>Green's odds against it</th></tr></thead><tbody>
 <tr><td>a test suite reporting failures</td><td>{n['red_tests_share']}</td><td>{n['red_tests_resolved']}</td><td>{n['red_tests_or']}</td></tr>
 <tr><td>a run that hit a missing module</td><td>{n['red_missing_module_share']}</td><td>{n['red_missing_module_resolved']}</td><td>{n['red_missing_module_or']}</td></tr>
 <tr><td>anything else, such as the agent's own script exiting non-zero</td><td>{n['red_other_share']}</td><td>{n['red_other_resolved']}</td><td>{n['red_other_or']}</td></tr>
 </tbody></table></div>
-<p style="margin-top:12px">Submitting with failing tests in the suite does not predict a wrong patch here. The third kind did on this benchmark, but that did not replicate in the second study below.</p>
+<p style="margin-top:12px">On this benchmark the third kind carried the failed-run result. That did not replicate in the second study below.</p>
 </section>
 <section>
 <h2>Regressions are rarely seen</h2>
@@ -170,39 +170,46 @@ def build(res: dict, n: dict) -> str:
 </section>
 <section>
 <h2>Same model, newer harness</h2>
-<p>{n['pairs_n']} models were run under scaffold 1.x and again under 2.0.0. The not-green share rose in all {n['pairs_n']}. The two harnesses differ in more than the scaffold: in {n['gen2_missing']} of scaffold 2.0.0 trajectories some command hit a missing module ({n['gen1_missing']} under 1.x), typically a bare <code>python</code> outside the benchmark's conda environment, and reasoning effort differs inside some pairs. This shows that the harness as a whole moves the number, not which part of it does.</p>
+<p>{n['pairs_n']} models were run under scaffold 1.x and again under 2.0.0. The not-green share rose in all {n['pairs_n']}. The two harnesses differ in more than the scaffold: in {n['gen2_missing']} of scaffold 2.0.0 trajectories some command hit a missing module ({n['gen1_missing']} under 1.x), typically a bare <code>python</code> outside the benchmark's conda environment, and reasoning effort differs inside some pairs. We did not measure how often a missing module prevented the agent from running tests, so this comparison is not interpretable as an effect of the scaffold.</p>
 <div class="rows">{pair_rows(res)}</div>
 </section>
 <section>
-<h2>A second study, to test what the first could not</h2>
-<p>The review left two things untestable on data already read: the rules had known errors, and the split by model strength was exploratory. The errors were fixed in a second rule set, tuned on development tasks only, frozen and pushed before the held-out data was parsed, and run on the SWE-bench Multilingual leaderboard: {n['m_n_entries']} entries, {n['m_n_tasks']} held-out tasks, {n['m_n_rows']} trajectories. Three predictions were written first.</p>
+<h2>A second study, with predictions written first</h2>
+<p>The first study left two things untestable on data already read: the rules had known errors, and the split by model strength was exploratory. The errors were fixed in a second rule set, tuned on development tasks only, frozen and pushed before the held-out data was parsed, and run on the SWE-bench Multilingual leaderboard: {n['m_n_entries']} entries, {n['m_n_tasks']} held-out tasks, {n['m_n_rows']} trajectories. {n['m_r1_n']} of the entries are models with a Verified entry: {n['m_partner_strong']} in Verified's strongest third, {n['m_partner_middle']} in the middle, {n['m_partner_weak']} in the weakest. Three predictions were written first; the second was an expectation with an estimate, not a test.</p>
 <div class="scroll"><table><thead><tr><th>Prediction</th><th>Result</th><th>Outcome</th></tr></thead><tbody>
 <tr><td style="white-space:normal">A model's not-green share on Multilingual tracks its share on Verified</td><td>Spearman {n['m_r1_rho']}, p = {n['m_r1_p']}</td><td><span class="status">held</span></td></tr>
-<tr><td style="white-space:normal">For these strong models, passing run vs the rest: interval includes 1</td><td>{n['m_r2_or']}</td><td><span class="status">wrong: above 1</span></td></tr>
-<tr><td style="white-space:normal">A passing run resolves more than an "other" failed run</td><td>{n['m_r3_or']}</td><td><span class="status">failed</span></td></tr>
+<tr><td style="white-space:normal">For these entries, green vs the rest: interval includes 1</td><td>{n['m_r2_or']}</td><td><span class="status">wrong: above 1</span></td></tr>
+<tr><td style="white-space:normal">Green resolves more than an "other" failed run</td><td>{n['m_r3_or']}</td><td><span class="status">failed</span></td></tr>
 </tbody></table></div>
-<p style="margin-top:12px">So: submitting with no run after the last edit predicts a wrong patch for strong models too ({n['m_unv_or']} on Multilingual), which overturns the exploratory reading above. A failed last run does not ({n['m_red_or']}). The split of failed runs by kind was a false lead. Re-running the corrected rules on the first benchmark changes {n['rv2_changed']} of {n['rv2_rows']} states and none of its estimates, so the two benchmarks really do disagree about strong models, and we do not know why. And the share itself is a stable trait of a model and its harness. Validation here: two blind LLM readers from different vendors, kappa {n['m_kappa']} and {n['m_kappa2']} against the rules (threshold 0.7); the readers agree with each other on {n['m_readers_agree']} trajectories. No human has labelled this sample.</p>
+<p style="margin-top:12px">Patches submitted with no run resolved less often here too: {n['m_unv_or']} within tasks, {n['m_unv_2w']} when models are resampled as well, {n['cl_m_unv']} with one effect per entry. Two entries supply {n['m_unv_top2']} of the no-run patches. For a failed last run we found no association, with a wide interval ({n['m_red_or']}). The split of failed runs by kind did not replicate. The not-green share was similar on the two benchmarks, run with nearly the same harness; between harness versions the same model's share moved by up to {n['pairs_max']} points.</p>
+<p style="margin-top:12px">Do the two benchmarks differ? Not established. Re-running the corrected rules on the first benchmark changes {n['rv2_changed']} of {n['rv2_rows']} states and moves its estimates little (strongest third against no run: {n['rv2_tier2_unv']}). Like for like (the same {n['lfl_n']} models, the same rules, the same estimator), green against no run is {n['lfl_v_mh']} on Verified and {n['lfl_m_mh']} on Multilingual. The ratio of the two is {n['lfl_mh_ratio']} when tasks and models are resampled, each model drawn once for both benchmarks: the interval includes 1. With one effect per entry the odds ratios are {n['lfl_v_cl']} and {n['lfl_m_cl']}, ratio {n['lfl_ratio']} under an interval that assumes independent trajectories. Exploratory.</p>
+<p style="margin-top:12px">Validation here: two blind LLM readers from different vendors, kappa {n['m_kappa']} and {n['m_kappa2']} against the rules (threshold 0.7); the readers agree with each other on {n['m_readers_agree']} trajectories. No human has labelled this sample.</p>
 </section>
 <section>
 <h2>What was pre-registered and what held</h2>
-<p>Hypotheses, the task split and the validation threshold were written before any held-out trajectory was parsed. The code refuses to read held-out tasks until the rule files are frozen by hash.</p>
+<p>Hypotheses, the task split and the validation threshold were written before any held-out trajectory was parsed. The code refuses to read held-out tasks until the rule files are frozen by hash. For the first study that freeze is a local commit, pushed only after the results existed. The p-values assume independent trajectories.</p>
 <div class="scroll"><table><tbody>{hyp_rows}</tbody></table></div>
-<p style="margin-top:12px">Validation: a blind reader labelled {n['kappa_n']} held-out trajectories without seeing the rule output. Agreement on the state: Cohen's kappa {n['kappa_state']} (threshold 0.7). Agreement on the closing-text claim: {n['kappa_claim']}, below the threshold, so nothing here rests on what agents say. <strong>The reader was an LLM, not a person,</strong> and it was also used to debug the rules, so this is consistency between two machine readings. A blind human pass is planned and not done. By the reader's labels the not-green share in the validation mix would be {n['val_not_green_reader']}, against {n['val_not_green_rules']} by the rules.</p>
+<p style="margin-top:12px">Validation: a blind reader labelled {n['kappa_n']} held-out trajectories without seeing the rule output. Agreement on the state: Cohen's kappa {n['kappa_state']} (threshold 0.7). Agreement on the closing-text claim: {n['kappa_claim']}, below the threshold, so nothing here rests on what agents say. <strong>The reader was an LLM, not a person,</strong> and it was also used to debug the rules, so this is consistency between two machine readings. A blind human pass is planned and not done, so none of the four hypotheses has human validation. By the reader's labels the not-green share in the validation mix would be {n['val_not_green_reader']}, against {n['val_not_green_rules']} by the rules.</p>
 </section>
 <section>
 <h2>What was wrong in the public data</h2>
 <ol>
-<li>The 500 trajectory files published for the "GPT 5.2 Codex" entry are byte-identical to those of the "GPT 5.2 (high)" entry. The duplicate is excluded.</li>
-<li>One entry's metadata points at a bucket folder that does not exist (wrong letter case).</li>
+<li>The 500 trajectory files published for the "GPT 5.2 Codex" entry are byte-identical to those of the "GPT 5.2 (high)" entry. The duplicate is excluded. It had been reported publicly two months earlier (amnry/swe-bench-token-waste).</li>
+<li>The metadata of {n['bucket_case_n']} entries point at a bucket folder with a different letter case from the folder that holds the files.</li>
 <li>One entry's per-task table marks all 500 tasks unresolved while its published score is 69.6%.</li>
 <li>One entry publishes no trajectories, one publishes no verdicts, one publishes verdicts for 418 of 500 tasks.</li>
+<li>Two files of one Multilingual entry carry malformed task ids; they are dropped.</li>
 </ol>
 <p class="muted" style="margin-top:10px">For {n['audit_exact']} of {n['audit_n']} analysed entries, the per-task verdicts used here reproduce the published score to 0.1 point.</p>
 </section>
 <section>
+<h2>Related work</h2>
+<p>Measuring with rules whether an agent validated after its last edit, and relating it to resolution, has been done: Ma et al. (arXiv:2605.18332) on 64,380 Verified runs, including 16,522 trajectories of this same leaderboard, find a weakly positive mean effect whose sign differs across configurations; Shu et al. (arXiv:2607.06184) freeze a rule-based detector of no validation after the last source write. What this study adds: a three-way state that separates a failed last run from an absent one, read from recorded exit codes; rules frozen before the held-out tasks were read; task-stratified estimates shown with the checks that weaken them; and a second study whose failed predictions are reported.</p>
+</section>
+<section>
 <h2>Limits</h2>
-<p>Observational: nothing here shows that running tests causes better patches. One scaffold family, one benchmark. The frozen rules have known errors, listed in the repository; the reader comparison suggests the not-green share is one to two points too high. Everything marked exploratory was designed after the held-out results were read. Entries are not independent: one model can appear in up to three.</p>
-<p class="muted">Brief: Rafael Coelho. Study design, pipeline, statistics and text produced by Claude Code sessions under that brief; a second model reviewed the repository without being shown the conclusions, and its findings changed this page. The author has not yet reviewed the method choices or done the human validation pass. Code, pre-registration, deviations and reader outputs are in the repository.</p>
+<p>Observational: nothing here shows that running tests causes better patches. No human has validated any label. "Green" is a residual, and "resolved" is a hidden-test verdict that passes some wrong patches. Trajectories are not independent. One scaffold family. The frozen rules have known errors, listed in the repository; the reader comparison suggests the not-green share is one to two points too high. Everything marked exploratory, and everything added after the audit, was designed after the held-out results were read.</p>
+<p class="muted">Brief: Rafael Coelho. Study design, pipeline, statistics and text produced by Claude Code sessions under that brief. A second model reviewed the repository without being shown the conclusions; a separate session then audited it, reproduced the numbers and found the claims too strong, and this page carries its corrections. The author has not yet reviewed the method choices or done the human validation pass. Code, pre-registrations, deviations and reader outputs are in the repository.</p>
 </section>
 </main>
 <script>{JS}</script>

@@ -31,6 +31,17 @@ PAIRS = {
 }
 
 
+# Two files of one entry (Gemini 3.5 Flash) are named `<task>.js-<n>.js-<n>`, and the file name is
+# taken as the task id. They are not tasks of the benchmark (one of them is a development-split task
+# under its real id), have no verdict, and were counted as two extra tasks and two green patches.
+# Dropped after the freeze, in answer to an independent audit; see docs/DEVIATIONS.md.
+MALFORMED_IDS = {"mrdoob__three.js-25687.js-25687", "mrdoob__three.js-26589.js-26589"}
+
+
+def load_mtest(root: Path) -> list[dict]:
+    return [r for r in stats.load(root / "data/derived/rows_mtest.jsonl") if r["instance_id"] not in MALFORMED_IDS]
+
+
 def one_sided_spearman(x: list[float], y: list[float], n_perm: int = 20000) -> dict:
     from scipy.stats import rankdata
 
@@ -49,7 +60,7 @@ def mh(rows: list[dict], exposed: str, reference: str, flat: dict) -> dict:
 
 
 def main(root: Path) -> None:
-    rows = stats.load(root / "data/derived/rows_mtest.jsonl")
+    rows = load_mtest(root)
     meta = json.loads((root / "data/derived/submissions_multilingual.json").read_text())
     verified = {m["submission"]: m for m in json.loads((root / "results/results_test.json").read_text())["models"]}
     sub, pop = stats.submitted(rows), stats.population(rows)

@@ -1,0 +1,1326 @@
+{
+ "corpus": {
+  "entries": 41,
+  "model_tags": 37,
+  "models": 34,
+  "vendors": 9,
+  "m_entries": 14,
+  "m_vendors": 7,
+  "m_partner_third": {
+   "0": [
+    "GPT 5 mini"
+   ],
+   "1": [
+    "Claude 4.5 Haiku",
+    "Gemini 3 Pro"
+   ],
+   "2": [
+    "Claude 4.5 Opus",
+    "Claude 4.5 Sonnet",
+    "Claude 4.6 Opus",
+    "DeepSeek V3.2",
+    "GLM 5",
+    "GPT 5.2 (high)",
+    "Gemini 3 Flash",
+    "Gemini 3.5 Flash",
+    "Kimi K2.5",
+    "MiniMax M2.5"
+   ]
+  },
+  "m_unpaired": [
+   "GPT 5.2 Codex"
+  ],
+  "third_by_generation": {
+   "0": {
+    "1.x": 13,
+    "2.0.0": 1,
+    "later": 0
+   },
+   "1": {
+    "1.x": 11,
+    "2.0.0": 2,
+    "later": 0
+   },
+   "2": {
+    "1.x": 4,
+    "2.0.0": 9,
+    "later": 1
+   }
+  },
+  "bucket_case_mismatch": [
+   "Kimi K2 Instruct",
+   "Qwen3-Coder 480B/A35B Instruct"
+  ]
+ },
+ "verified": {
+  "H1_green_vs_red": {
+   "or": 1.521852127886641,
+   "rd": 0.04092251395316174,
+   "n_exposed": 11635,
+   "n_reference": 977,
+   "clusters": 33,
+   "draws": 5000,
+   "undefined_draws_task": 0,
+   "or_task": [
+    1.1944032250632608,
+    1.9608262428048953
+   ],
+   "rd_task": [
+    0.016929785437735316,
+    0.0649452741547452
+   ],
+   "undefined_draws_cluster": 0,
+   "or_cluster": [
+    0.9925039243137113,
+    2.6848178328881795
+   ],
+   "rd_cluster": [
+    -0.0007415751576087278,
+    0.09632559076171125
+   ],
+   "undefined_draws_two_way": 0,
+   "or_two_way": [
+    0.8634399139664173,
+    3.075713171647494
+   ],
+   "rd_two_way": [
+    -0.01391401353924358,
+    0.10621156456265919
+   ]
+  },
+  "H2_green_vs_unverified": {
+   "or": 2.0642879088605084,
+   "rd": 0.07996315796221976,
+   "n_exposed": 11635,
+   "n_reference": 1798,
+   "clusters": 33,
+   "draws": 5000,
+   "undefined_draws_task": 0,
+   "or_task": [
+    1.7295389163178194,
+    2.4769004468866376
+   ],
+   "rd_task": [
+    0.06034039354843678,
+    0.10030325538144876
+   ],
+   "undefined_draws_cluster": 0,
+   "or_cluster": [
+    1.309974430642491,
+    3.3460265707943386
+   ],
+   "rd_cluster": [
+    0.026839918289809892,
+    0.14300012485935198
+   ],
+   "undefined_draws_two_way": 0,
+   "or_two_way": [
+    1.231211864906042,
+    3.5376642394892137
+   ],
+   "rd_two_way": [
+    0.021186966806846785,
+    0.14799866007718507
+   ]
+  },
+  "H2_vendor_clusters": {
+   "or": 2.0642879088605084,
+   "rd": 0.07996315796221976,
+   "n_exposed": 11635,
+   "n_reference": 1798,
+   "clusters": 9,
+   "draws": 5000,
+   "undefined_draws_task": 0,
+   "or_task": [
+    1.7184767929236429,
+    2.475956192974872
+   ],
+   "rd_task": [
+    0.060195256863003095,
+    0.09946254773913994
+   ],
+   "undefined_draws_cluster": 0,
+   "or_cluster": [
+    1.4745687121609925,
+    5.71293586282977
+   ],
+   "rd_cluster": [
+    0.03708216694835942,
+    0.1929103856147233
+   ],
+   "undefined_draws_two_way": 0,
+   "or_two_way": [
+    1.3410096012338566,
+    6.031706752750488
+   ],
+   "rd_two_way": [
+    0.028645754789311258,
+    0.1955413967732331
+   ]
+  },
+  "H1_vendor_clusters": {
+   "or": 1.521852127886641,
+   "rd": 0.04092251395316174,
+   "n_exposed": 11635,
+   "n_reference": 977,
+   "clusters": 9,
+   "draws": 5000,
+   "undefined_draws_task": 0,
+   "or_task": [
+    1.1970613642986474,
+    1.9373381099583513
+   ],
+   "rd_task": [
+    0.017441048372548982,
+    0.06328284627959657
+   ],
+   "undefined_draws_cluster": 0,
+   "or_cluster": [
+    1.1837758877935745,
+    2.189401555305073
+   ],
+   "rd_cluster": [
+    0.015952024326244697,
+    0.07096624654708135
+   ],
+   "undefined_draws_two_way": 0,
+   "or_two_way": [
+    0.9980087780579524,
+    2.7587532836058957
+   ],
+   "rd_two_way": [
+    -0.0001541049908588522,
+    0.08722842020487316
+   ]
+  },
+  "by_third": {
+   "0": {
+    "green_vs_red": {
+     "or": 1.9876753356188572,
+     "rd": 0.08811480642448949,
+     "n_exposed": 3016,
+     "n_reference": 364,
+     "clusters": 13,
+     "draws": 5000,
+     "undefined_draws_task": 0,
+     "or_task": [
+      1.4084639529356358,
+      2.9040608624416935
+     ],
+     "rd_task": [
+      0.04321205144134182,
+      0.13492199203730848
+     ],
+     "undefined_draws_cluster": 0,
+     "or_cluster": [
+      1.0458410492202679,
+      6.07650030919557
+     ],
+     "rd_cluster": [
+      0.005433596877485077,
+      0.23362944581325165
+     ],
+     "undefined_draws_two_way": 0,
+     "or_two_way": [
+      0.8976264493918832,
+      8.516876968732749
+     ],
+     "rd_two_way": [
+      -0.014154333447915394,
+      0.2559680724998444
+     ]
+    },
+    "green_vs_unverified": {
+     "or": 3.7953299570808534,
+     "rd": 0.18182773321982224,
+     "n_exposed": 3016,
+     "n_reference": 840,
+     "clusters": 13,
+     "draws": 5000,
+     "undefined_draws_task": 0,
+     "or_task": [
+      2.961637508806818,
+      4.979076646762482
+     ],
+     "rd_task": [
+      0.14856392907848387,
+      0.21656657975598592
+     ],
+     "undefined_draws_cluster": 0,
+     "or_cluster": [
+      1.918750301200364,
+      9.808803727899935
+     ],
+     "rd_cluster": [
+      0.08688258003597328,
+      0.2914300332428754
+     ],
+     "undefined_draws_two_way": 0,
+     "or_two_way": [
+      1.7710137508050559,
+      11.058115631037426
+     ],
+     "rd_two_way": [
+      0.07336152023241228,
+      0.30131108032711296
+     ]
+    }
+   },
+   "1": {
+    "green_vs_red": {
+     "or": 1.5213646993228584,
+     "rd": 0.03973607129996948,
+     "n_exposed": 3945,
+     "n_reference": 304,
+     "clusters": 13,
+     "draws": 5000,
+     "undefined_draws_task": 0,
+     "or_task": [
+      1.0057316040009736,
+      2.2900452074074815
+     ],
+     "rd_task": [
+      0.0005195991781487391,
+      0.07922844257585031
+     ],
+     "undefined_draws_cluster": 0,
+     "or_cluster": [
+      0.9818018623516432,
+      3.1155389626362355
+     ],
+     "rd_cluster": [
+      -0.0017335831797067674,
+      0.09408708878840145
+     ],
+     "undefined_draws_two_way": 1,
+     "or_two_way": [
+      0.7438191007340094,
+      4.0455311464126495
+     ],
+     "rd_two_way": [
+      -0.027383148941944147,
+      0.11819459025667249
+     ]
+    },
+    "green_vs_unverified": {
+     "or": 1.2184868113193605,
+     "rd": 0.01864562009281005,
+     "n_exposed": 3945,
+     "n_reference": 610,
+     "clusters": 13,
+     "draws": 5000,
+     "undefined_draws_task": 0,
+     "or_task": [
+      0.8944123327883161,
+      1.6414961495821128
+     ],
+     "rd_task": [
+      -0.010131279904462774,
+      0.047383542609592245
+     ],
+     "undefined_draws_cluster": 0,
+     "or_cluster": [
+      0.9500031766246831,
+      1.5868053258025652
+     ],
+     "rd_cluster": [
+      -0.004900049421731177,
+      0.04441131340682419
+     ],
+     "undefined_draws_two_way": 0,
+     "or_two_way": [
+      0.7210889770895159,
+      2.0055058216727275
+     ],
+     "rd_two_way": [
+      -0.02907815666199196,
+      0.06792766640622154
+     ]
+    }
+   },
+   "2": {
+    "green_vs_red": {
+     "or": 0.8308397576402505,
+     "rd": -0.011551822235154751,
+     "n_exposed": 4674,
+     "n_reference": 309,
+     "clusters": 11,
+     "draws": 5000,
+     "undefined_draws_task": 0,
+     "or_task": [
+      0.4944906521190321,
+      1.350746256021625
+     ],
+     "rd_task": [
+      -0.042654802265353266,
+      0.018452751370179547
+     ],
+     "undefined_draws_cluster": 0,
+     "or_cluster": [
+      0.3973780938890312,
+      1.456850845581644
+     ],
+     "rd_cluster": [
+      -0.058528256048022476,
+      0.021983537811260057
+     ],
+     "undefined_draws_two_way": 0,
+     "or_two_way": [
+      0.28301616275787583,
+      2.0080631296321894
+     ],
+     "rd_two_way": [
+      -0.07918151260407787,
+      0.042028950213341
+     ]
+    },
+    "green_vs_unverified": {
+     "or": 0.8226438169759749,
+     "rd": -0.01378086854180566,
+     "n_exposed": 4674,
+     "n_reference": 348,
+     "clusters": 11,
+     "draws": 5000,
+     "undefined_draws_task": 0,
+     "or_task": [
+      0.4805203106969881,
+      1.396320800674269
+     ],
+     "rd_task": [
+      -0.04887691935801482,
+      0.023328074387678886
+     ],
+     "undefined_draws_cluster": 0,
+     "or_cluster": [
+      0.4900625927024638,
+      1.325141570526036
+     ],
+     "rd_cluster": [
+      -0.047260239310687076,
+      0.0210107683203022
+     ],
+     "undefined_draws_two_way": 0,
+     "or_two_way": [
+      0.32690295984649553,
+      1.843582186371629
+     ],
+     "rd_two_way": [
+      -0.0704413022235816,
+      0.044958441766873185
+     ]
+    }
+   }
+  },
+  "upper_two_thirds_scaffold_1x": {
+   "or": 1.0531970908753572,
+   "rd": 0.004936493224636748,
+   "n_exposed": 4698,
+   "n_reference": 634,
+   "clusters": 14,
+   "draws": 5000,
+   "undefined_draws_task": 0,
+   "or_task": [
+    0.7650530769347061,
+    1.4517690160494063
+   ],
+   "rd_task": [
+    -0.02500249051538584,
+    0.035041938230214516
+   ],
+   "undefined_draws_cluster": 0,
+   "or_cluster": [
+    0.7929086627590929,
+    1.3897376079878658
+   ],
+   "rd_cluster": [
+    -0.02132901457780995,
+    0.03468068839775514
+   ],
+   "undefined_draws_two_way": 0,
+   "or_two_way": [
+    0.616496885564994,
+    1.7885492973865809
+   ],
+   "rd_two_way": [
+    -0.04489773687786439,
+    0.05673433354056214
+   ]
+  },
+  "upper_two_thirds_scaffold_1x_entries": 15
+ },
+ "multilingual": {
+  "R2_green_vs_not_green": {
+   "or": 2.2355648081885806,
+   "rd": 0.09091381116799505,
+   "n_exposed": 2300,
+   "n_reference": 893,
+   "clusters": 14,
+   "draws": 5000,
+   "undefined_draws_task": 0,
+   "or_task": [
+    1.7060858727917825,
+    2.9284019668067636
+   ],
+   "rd_task": [
+    0.06011631397327568,
+    0.12203167054480751
+   ],
+   "undefined_draws_cluster": 0,
+   "or_cluster": [
+    1.5165178048973122,
+    3.2711451432111467
+   ],
+   "rd_cluster": [
+    0.04241813956549864,
+    0.15314955331787217
+   ],
+   "undefined_draws_two_way": 0,
+   "or_two_way": [
+    1.3024812685340497,
+    3.866193241278394
+   ],
+   "rd_two_way": [
+    0.027426923100726683,
+    0.16708002667138655
+   ]
+  },
+  "green_vs_unverified": {
+   "or": 3.0010822435257394,
+   "rd": 0.1284319099887912,
+   "n_exposed": 2300,
+   "n_reference": 649,
+   "clusters": 14,
+   "draws": 5000,
+   "undefined_draws_task": 0,
+   "or_task": [
+    2.2299975385050654,
+    4.0683629120993565
+   ],
+   "rd_task": [
+    0.0917342012917844,
+    0.16646092397989373
+   ],
+   "undefined_draws_cluster": 0,
+   "or_cluster": [
+    1.8405427332124362,
+    5.981266906841134
+   ],
+   "rd_cluster": [
+    0.06635590472294903,
+    0.22740823763814458
+   ],
+   "undefined_draws_two_way": 0,
+   "or_two_way": [
+    1.5452718191240302,
+    6.96242592762905
+   ],
+   "rd_two_way": [
+    0.048749674291763405,
+    0.24149540570677602
+   ]
+  },
+  "green_vs_red": {
+   "or": 0.7516705082942083,
+   "rd": -0.02530928684530363,
+   "n_exposed": 2300,
+   "n_reference": 171,
+   "clusters": 14,
+   "draws": 5000,
+   "undefined_draws_task": 0,
+   "or_task": [
+    0.36028383718936424,
+    1.432622852938662
+   ],
+   "rd_task": [
+    -0.08230173000667457,
+    0.03165348952422278
+   ],
+   "undefined_draws_cluster": 0,
+   "or_cluster": [
+    0.36744916905900044,
+    1.462825964958031
+   ],
+   "rd_cluster": [
+    -0.08810552475413404,
+    0.030691760550971815
+   ],
+   "undefined_draws_two_way": 0,
+   "or_two_way": [
+    0.20396254427490812,
+    2.262547440259119
+   ],
+   "rd_two_way": [
+    -0.12573460328959857,
+    0.06896436384184551
+   ]
+  }
+ },
+ "conditional_logit": {
+  "verified_green_vs_red": {
+   "or": 1.4012151412749618,
+   "lo": 1.1028099590317495,
+   "hi": 1.7803646549057737,
+   "beta": 0.337339818216983,
+   "se": 0.1221828507205145,
+   "n": 9638,
+   "tasks": 299,
+   "entries": 40,
+   "converged": true
+  },
+  "verified_green_vs_unverified": {
+   "or": 1.5634287632401693,
+   "lo": 1.2909713182660572,
+   "hi": 1.893387918958348,
+   "beta": 0.44688133451138556,
+   "se": 0.09769716304781782,
+   "n": 10836,
+   "tasks": 317,
+   "entries": 40,
+   "converged": true
+  },
+  "multilingual_green_vs_not_green": {
+   "or": 1.680384137678878,
+   "lo": 1.2275212479497373,
+   "hi": 2.3003193263489696,
+   "beta": 0.519022420658252,
+   "se": 0.16021710723614416,
+   "n": 2020,
+   "tasks": 151,
+   "entries": 14,
+   "converged": true
+  },
+  "multilingual_green_vs_unverified": {
+   "or": 2.3230548307716807,
+   "lo": 1.5889574452083788,
+   "hi": 3.3963047676609888,
+   "beta": 0.8428830569413472,
+   "se": 0.19377803602478558,
+   "n": 1810,
+   "tasks": 146,
+   "entries": 14,
+   "converged": true
+  },
+  "multilingual_green_vs_red": {
+   "or": 0.6972240254024367,
+   "lo": 0.3608070794046354,
+   "hi": 1.34731652826913,
+   "beta": -0.36064850608714555,
+   "se": 0.3361037568822841,
+   "n": 1323,
+   "tasks": 126,
+   "entries": 14,
+   "converged": true
+  }
+ },
+ "like_for_like": {
+  "models": 13,
+  "verified_mh": {
+   "or": 1.5820740727620883,
+   "rd": 0.03868811332765733,
+   "n_exposed": 4075,
+   "n_reference": 374,
+   "clusters": 13,
+   "draws": 5000,
+   "undefined_draws_task": 0,
+   "or_task": [
+    1.0803173620448299,
+    2.321934925640841
+   ],
+   "rd_task": [
+    0.006306811116803326,
+    0.07256252877697444
+   ],
+   "undefined_draws_cluster": 0,
+   "or_cluster": [
+    0.6717917557394517,
+    3.3153859755456168
+   ],
+   "rd_cluster": [
+    -0.029114723963405482,
+    0.10565842584907538
+   ],
+   "undefined_draws_two_way": 0,
+   "or_two_way": [
+    0.5383791227409187,
+    4.37106386398363
+   ],
+   "rd_two_way": [
+    -0.04314280243832424,
+    0.12536395692111185
+   ]
+  },
+  "multilingual_mh": {
+   "or": 3.671259102483103,
+   "rd": 0.16390597359425446,
+   "n_exposed": 2268,
+   "n_reference": 452,
+   "clusters": 13,
+   "draws": 5000,
+   "undefined_draws_task": 0,
+   "or_task": [
+    2.5617498127315024,
+    5.441395799333023
+   ],
+   "rd_task": [
+    0.11591682055235233,
+    0.21344141605824477
+   ],
+   "undefined_draws_cluster": 0,
+   "or_cluster": [
+    1.7072409987028665,
+    7.638548438205712
+   ],
+   "rd_cluster": [
+    0.059857907724675384,
+    0.2540002150073404
+   ],
+   "undefined_draws_two_way": 0,
+   "or_two_way": [
+    1.402616519653514,
+    9.16468207959514
+   ],
+   "rd_two_way": [
+    0.038634768688035157,
+    0.27208673661180516
+   ]
+  },
+  "verified_conditional_logit": {
+   "or": 0.9882530308127038,
+   "lo": 0.6087774276185229,
+   "hi": 1.6042711319488794,
+   "beta": -0.011816509961875197,
+   "se": 0.24718675510319377,
+   "n": 1886,
+   "tasks": 165,
+   "entries": 13,
+   "converged": true
+  },
+  "multilingual_conditional_logit": {
+   "or": 2.203426617993622,
+   "lo": 1.4831822806469492,
+   "hi": 3.2734269578551527,
+   "beta": 0.7900137022691325,
+   "se": 0.2019508842939656,
+   "n": 1631,
+   "tasks": 143,
+   "entries": 13,
+   "converged": true
+  },
+  "ratio_of_odds_ratios": {
+   "ratio": 2.229617870416854,
+   "lo": 1.1926861131863584,
+   "hi": 4.1680671830757134
+  },
+  "mh_ratio_two_way": {
+   "ratio": 2.320535533506076,
+   "lo": 0.8899865372191792,
+   "hi": 5.769378192485255,
+   "draws": 5000,
+   "undefined_draws": 0,
+   "clusters": 13
+  },
+  "m_unverified_rows": 649,
+  "m_unverified_top_two": {
+   "names": [
+    "GPT 5.2 Codex",
+    "GPT 5 mini"
+   ],
+   "k": 307,
+   "n": 649
+  }
+ },
+ "green_kind": {
+  "verified_rules_v1": {
+   "n_green": 11794,
+   "share": {
+    "test_summary": {
+     "k": 3050,
+     "n": 11794,
+     "p": 0.25860607088350007,
+     "lo": 0.24208485949747582,
+     "hi": 0.2755038494286214
+    },
+    "exit_zero": {
+     "k": 8290,
+     "n": 11794,
+     "p": 0.7028997795489231,
+     "lo": 0.6851370107256819,
+     "hi": 0.7200647003076878
+    },
+    "masked_no_summary": {
+     "k": 454,
+     "n": 11794,
+     "p": 0.038494149567576734,
+     "lo": 0.03314351520682942,
+     "hi": 0.04434047478645593
+    }
+   },
+   "resolved": {
+    "test_summary": {
+     "k": 2201,
+     "n": 3049,
+     "p": 0.7218760249262053,
+     "lo": 0.6813317186943053,
+     "hi": 0.7627040313869272
+    },
+    "exit_zero": {
+     "k": 5310,
+     "n": 8133,
+     "p": 0.6528956104758392,
+     "lo": 0.6155371534073227,
+     "hi": 0.690534276386054
+    },
+    "masked_no_summary": {
+     "k": 270,
+     "n": 453,
+     "p": 0.5960264900662252,
+     "lo": 0.5279241741741743,
+     "hi": 0.6673904255198851
+    }
+   }
+  },
+  "verified_rules_v2": {
+   "n_green": 11837,
+   "share": {
+    "test_summary": {
+     "k": 3194,
+     "n": 11837,
+     "p": 0.2698318830784827,
+     "lo": 0.2540040547280885,
+     "hi": 0.2863796792484215
+    },
+    "exit_zero": {
+     "k": 8195,
+     "n": 11837,
+     "p": 0.692320689363859,
+     "lo": 0.6749303265485266,
+     "hi": 0.7088529851924024
+    },
+    "masked_no_summary": {
+     "k": 448,
+     "n": 11837,
+     "p": 0.03784742755765819,
+     "lo": 0.03247077179776211,
+     "hi": 0.04371178426436545
+    }
+   },
+   "resolved": {
+    "test_summary": {
+     "k": 2308,
+     "n": 3193,
+     "p": 0.722831193235202,
+     "lo": 0.6829818989168985,
+     "hi": 0.7628911679331329
+    },
+    "exit_zero": {
+     "k": 5238,
+     "n": 8038,
+     "p": 0.6516546404578253,
+     "lo": 0.6141071057433638,
+     "hi": 0.6890558359518694
+    },
+    "masked_no_summary": {
+     "k": 265,
+     "n": 447,
+     "p": 0.5928411633109619,
+     "lo": 0.5240381864988558,
+     "hi": 0.6650605291981322
+    }
+   }
+  },
+  "multilingual_rules_v2": {
+   "n_green": 2300,
+   "share": {
+    "test_summary": {
+     "k": 945,
+     "n": 2300,
+     "p": 0.4108695652173913,
+     "lo": 0.37202248712490404,
+     "hi": 0.44928834441985205
+    },
+    "exit_zero": {
+     "k": 963,
+     "n": 2300,
+     "p": 0.418695652173913,
+     "lo": 0.3877962526105742,
+     "hi": 0.4497778748180495
+    },
+    "masked_no_summary": {
+     "k": 392,
+     "n": 2300,
+     "p": 0.17043478260869566,
+     "lo": 0.1478631647211414,
+     "hi": 0.19482773718219698
+    }
+   },
+   "resolved": {
+    "test_summary": {
+     "k": 673,
+     "n": 945,
+     "p": 0.7121693121693121,
+     "lo": 0.6496895122302454,
+     "hi": 0.774472580161822
+    },
+    "exit_zero": {
+     "k": 660,
+     "n": 963,
+     "p": 0.6853582554517134,
+     "lo": 0.627471383975026,
+     "hi": 0.7421675010481146
+    },
+    "masked_no_summary": {
+     "k": 261,
+     "n": 392,
+     "p": 0.6658163265306123,
+     "lo": 0.5990095908087049,
+     "hi": 0.729017623889715
+    }
+   }
+  }
+ },
+ "excluded_by_entry": [
+  {
+   "submission": "20250726_mini-v1.0.0_claude-sonnet-4-20250514",
+   "name": "Claude 4 Sonnet (20250514)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 64.93,
+   "no_submitted_patch": 0.007633587786259542,
+   "no_state_or_no_verdict": 0.010178117048346036
+  },
+  {
+   "submission": "20250726_mini-v1.0.0_gemini-2.5-flash",
+   "name": "Gemini 2.5 Flash (2025-04-17)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 28.73,
+   "no_submitted_patch": 0.19338422391857507,
+   "no_state_or_no_verdict": 0.3562340966921119
+  },
+  {
+   "submission": "20250726_mini-v1.0.0_gemini-2.5-pro",
+   "name": "Gemini 2.5 Pro (2025-05-06)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 53.6,
+   "no_submitted_patch": 0.017811704834605598,
+   "no_state_or_no_verdict": 0.03562340966921118
+  },
+  {
+   "submission": "20250726_mini-v1.0.0_gpt-4.1-2025-04-14",
+   "name": "GPT 4.1 (2025-04-14)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 39.58,
+   "no_submitted_patch": 0.035623409669211195,
+   "no_state_or_no_verdict": 1.0
+  },
+  {
+   "submission": "20250726_mini-v1.0.0_o3-2025-04-16",
+   "name": "o3 (2025-04-16)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 58.4,
+   "no_submitted_patch": 0.022900763358778626,
+   "no_state_or_no_verdict": 0.0814249363867684
+  },
+  {
+   "submission": "20250726_mini-v1.0.0_o4-mini-2025-04-16",
+   "name": "o4-mini (2025-04-16)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 45.0,
+   "no_submitted_patch": 0.030534351145038167,
+   "no_state_or_no_verdict": 0.06361323155216281
+  },
+  {
+   "submission": "20250802_mini-v1.0.0_claude-4-opus-20250514",
+   "name": "Claude 4 Opus (20250514)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 67.6,
+   "no_submitted_patch": 0.05089058524173028,
+   "no_state_or_no_verdict": 0.05343511450381677
+  },
+  {
+   "submission": "20250802_mini-v1.0.0_qwen3-coder-480b-a35b-instruct",
+   "name": "Qwen3-Coder 480B/A35B Instruct",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 55.4,
+   "no_submitted_patch": 0.035623409669211195,
+   "no_state_or_no_verdict": 0.040712468193384255
+  },
+  {
+   "submission": "20250803_mini-v1.0.0_qwen2-5-coder-32b-instruct",
+   "name": "Qwen2.5-Coder 32B Instruct",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 9.0,
+   "no_submitted_patch": 0.648854961832061,
+   "no_state_or_no_verdict": 0.6564885496183206
+  },
+  {
+   "submission": "20250807_mini-v1.7.0_gpt-5",
+   "name": "GPT 5 (2025-08-07) (medium)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 65.0,
+   "no_submitted_patch": 0.005089058524173028,
+   "no_state_or_no_verdict": 0.010178117048346036
+  },
+  {
+   "submission": "20250807_mini-v1.7.0_gpt-5-mini",
+   "name": "GPT 5 mini (2025-08-07) (medium)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 59.8,
+   "no_submitted_patch": 0.030534351145038167,
+   "no_state_or_no_verdict": 0.040712468193384255
+  },
+  {
+   "submission": "20250807_mini-v1.7.0_gpt-5-nano",
+   "name": "GPT 5 nano (2025-08-07) (medium)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 34.8,
+   "no_submitted_patch": 0.16030534351145037,
+   "no_state_or_no_verdict": 0.2137404580152672
+  },
+  {
+   "submission": "20250807_mini-v1.7.0_gpt-oss-120b",
+   "name": "gpt-oss-120b",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 26.0,
+   "no_submitted_patch": 0.1475826972010178,
+   "no_state_or_no_verdict": 0.1959287531806616
+  },
+  {
+   "submission": "20250807_mini-v1.7.0_kimi-k2-instruct",
+   "name": "Kimi K2 Instruct",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 43.8,
+   "no_submitted_patch": 0.19083969465648856,
+   "no_state_or_no_verdict": 0.20865139949109412
+  },
+  {
+   "submission": "20250822_mini-v1.9.1_glm-4.5",
+   "name": "GLM 4.5 (2025-08-22)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 54.2,
+   "no_submitted_patch": 0.017811704834605598,
+   "no_state_or_no_verdict": 0.0330788804071247
+  },
+  {
+   "submission": "20250929_mini-v1.13.3_sonnet-4-5-20250929",
+   "name": "Claude 4.5 Sonnet (20250929)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 70.6,
+   "no_submitted_patch": 0.015267175572519083,
+   "no_state_or_no_verdict": 0.022900763358778664
+  },
+  {
+   "submission": "20251118_mini-v1.15.0_gemini-3-pro-preview-20251118",
+   "name": "Gemini 3 Pro Preview (2025-11-18)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 74.2,
+   "no_submitted_patch": 0.002544529262086514,
+   "no_state_or_no_verdict": 0.010178117048346036
+  },
+  {
+   "submission": "20251120_mini-v1.15.0_gpt-5.1-2025-11-13",
+   "name": "GPT 5.1 (2025-11-13) (medium)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 66.0,
+   "no_submitted_patch": 0.007633587786259542,
+   "no_state_or_no_verdict": 0.01781170483460559
+  },
+  {
+   "submission": "20251124_mini-v1.16.0_claude-opus-4-5-20251101",
+   "name": "Claude 4.5 Opus (20251101) (medium)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 74.4,
+   "no_submitted_patch": 0.017811704834605598,
+   "no_state_or_no_verdict": 0.022900763358778664
+  },
+  {
+   "submission": "20251124_mini-v1.16.0_gpt-5.1-codex",
+   "name": "GPT 5.1 Codex (medium)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 66.0,
+   "no_submitted_patch": 0.06361323155216285,
+   "no_state_or_no_verdict": 0.07124681933842236
+  },
+  {
+   "submission": "20251124_mini-v1.17.0_minimax-m2",
+   "name": "MiniMax M2",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 61.0,
+   "no_submitted_patch": 0.058524173027989825,
+   "no_state_or_no_verdict": 0.07379134860050895
+  },
+  {
+   "submission": "20251201_mini-v1.17.1_deepseek-v3.2-reasoner",
+   "name": "DeepSeek V3.2 Reasoner",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 60.0,
+   "no_submitted_patch": 0.06615776081424936,
+   "no_state_or_no_verdict": 0.12722646310432573
+  },
+  {
+   "submission": "20251201_mini-v1.17.1_glm-4.6",
+   "name": "GLM 4.6 (T=1)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 55.4,
+   "no_submitted_patch": 0.06361323155216285,
+   "no_state_or_no_verdict": 0.07888040712468192
+  },
+  {
+   "submission": "20251209_mini-v1.17.2_devstral-2512",
+   "name": "Devstral (2512)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 53.8,
+   "no_submitted_patch": 0.16539440203562342,
+   "no_state_or_no_verdict": 0.18320610687022898
+  },
+  {
+   "submission": "20251209_mini-v1.17.2_devstral-small-2512",
+   "name": "Devstral Small (2512)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 56.4,
+   "no_submitted_patch": 0.11959287531806616,
+   "no_state_or_no_verdict": 0.1297709923664122
+  },
+  {
+   "submission": "20251210_mini-v1.17.2_kimi-k2-thinking",
+   "name": "Kimi K2 Thinking",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 63.4,
+   "no_submitted_patch": 0.027989821882951654,
+   "no_state_or_no_verdict": 0.027989821882951627
+  },
+  {
+   "submission": "20251211_mini-v1.17.2_gpt-5.2-2025-12-11",
+   "name": "GPT 5.2 (2025-12-11)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 69.0,
+   "no_submitted_patch": 0.035623409669211195,
+   "no_state_or_no_verdict": 0.04834605597964381
+  },
+  {
+   "submission": "20251211_mini-v1.17.2_gpt-5.2-2025-12-11-high",
+   "name": "GPT 5.2 (2025-12-11) (high)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 71.8,
+   "no_submitted_patch": 0.020356234096692113,
+   "no_state_or_no_verdict": 0.0330788804071247
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_claude-4-5-haiku-high",
+   "name": "Claude 4.5 Haiku (high)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 66.6,
+   "no_submitted_patch": 0.002544529262086514,
+   "no_state_or_no_verdict": 0.020356234096692072
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_claude-4-5-opus-high",
+   "name": "Claude 4.5 Opus (high)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 76.8,
+   "no_submitted_patch": 0.015267175572519083,
+   "no_state_or_no_verdict": 0.020356234096692072
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_claude-4-5-sonnet-high",
+   "name": "Claude 4.5 Sonnet (high)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 71.4,
+   "no_submitted_patch": 0.002544529262086514,
+   "no_state_or_no_verdict": 0.012722646310432517
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_claude-4-6-opus",
+   "name": "Claude 4.6 Opus",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 75.6,
+   "no_submitted_patch": 0.01272264631043257,
+   "no_state_or_no_verdict": 0.01781170483460559
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_deepseek-3-2-high",
+   "name": "DeepSeek V3.2 (high)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 70.0,
+   "no_submitted_patch": 0.01272264631043257,
+   "no_state_or_no_verdict": 0.07888040712468192
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_gemini-3-flash-high",
+   "name": "Gemini 3 Flash (high)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 75.8,
+   "no_submitted_patch": 0.007633587786259542,
+   "no_state_or_no_verdict": 0.025445292620865145
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_glm-5-high",
+   "name": "GLM 5 (high)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 72.8,
+   "no_submitted_patch": 0.022900763358778626,
+   "no_state_or_no_verdict": 0.025445292620865145
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_gpt-5-2-high",
+   "name": "GPT 5.2 (high)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 72.8,
+   "no_submitted_patch": 0.002544529262086514,
+   "no_state_or_no_verdict": 0.012722646310432517
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_gpt-5-mini",
+   "name": "GPT 5 mini",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 56.2,
+   "no_submitted_patch": 0.05089058524173028,
+   "no_state_or_no_verdict": 0.0661577608142494
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_kimi-k2-5-high",
+   "name": "Kimi K2.5 (high)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 70.8,
+   "no_submitted_patch": 0.007633587786259542,
+   "no_state_or_no_verdict": 0.022900763358778664
+  },
+  {
+   "submission": "20260217_mini-v2.0.0_minimax-2-5-high",
+   "name": "MiniMax M2.5 (high)",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 75.8,
+   "no_submitted_patch": 0.01272264631043257,
+   "no_state_or_no_verdict": 0.012722646310432517
+  },
+  {
+   "submission": "20260226_mini-v2.0.0_gemini-3-pro-high",
+   "name": "Gemini 3 Pro",
+   "n_traj": 393,
+   "n_tasks": 393,
+   "published_score": 69.6,
+   "no_submitted_patch": 0.04580152671755725,
+   "no_state_or_no_verdict": 0.05343511450381677
+  },
+  {
+   "submission": "20260901_mini-v2.4.2_gemini-3-5-flash",
+   "name": "Gemini 3.5 Flash",
+   "n_traj": 347,
+   "n_tasks": 347,
+   "published_score": 71.8,
+   "no_submitted_patch": 0.0,
+   "no_state_or_no_verdict": 0.0
+  }
+ ],
+ "flat_contradiction": {
+  "as_worded": 10,
+  "and_admits_no_problem": 6
+ },
+ "not_green_dev_vs_held_out": {
+  "rho": 0.96440864844969,
+  "p": 4.999750012499375e-05,
+  "n": 41
+ },
+ "unresolved_not_green_all_entries": {
+  "k": 1396,
+  "n": 5250,
+  "p": 0.2659047619047619,
+  "lo": 0.24798113767561863,
+  "hi": 0.2859361631630119
+ },
+ "strongest_third_tasks_same_outcome": {
+  "k": 239,
+  "n": 393
+ },
+ "recheck_uncommitted_scripts": {
+  "stored_vs_recomputed": [
+   [
+    3.671259102483103,
+    3.671259102483103
+   ],
+   [
+    87.0,
+    87.0
+   ],
+   [
+    238.0,
+    238.0
+   ],
+   [
+    157.0,
+    157.0
+   ],
+   [
+    0.21593694111412864,
+    0.21593694111412864
+   ],
+   [
+    1.5155326442770776,
+    1.5155326442770776
+   ],
+   [
+    2.135378714082723,
+    2.135378714082723
+   ],
+   [
+    0.9529548705099076,
+    0.9529548705099076
+   ]
+  ],
+  "per_entry_matches": true,
+  "matches": true
+ },
+ "errata": {
+  "edit_undetected_dev": {
+   "k": 29,
+   "n": 4094
+  },
+  "prereg2_dev_kappa": {
+   "mdevround1": {
+    "weighted": 0.8730202168781869,
+    "unweighted": 0.8757763975155297
+   },
+   "mdev": {
+    "weighted": 0.767056712304925,
+    "unweighted": 0.7968144640551
+   }
+  }
+ }
+}
