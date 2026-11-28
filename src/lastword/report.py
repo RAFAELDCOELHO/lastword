@@ -10,6 +10,11 @@ import json
 import sys
 from pathlib import Path
 
+from lastword.extract import EXCLUDED
+
+# the entry whose per-task table marks every task unresolved (its evaluation reports are used instead)
+TABLE_ALL_UNRESOLVED = "20260226_mini-v2.0.0_gemini-3-pro-high"
+
 
 def _second_reader(root: Path) -> dict:
     """Multilingual sample, second reader (added after the first report; see docs/DEVIATIONS.md)."""
@@ -40,7 +45,7 @@ def frac(d: dict) -> str:
 
 
 def leaderboard(res: dict, excluded: dict) -> str:
-    head = "| Model | Scaffold | Released | Held-out tasks | No patch submitted | Resolved | No run after last edit | Last run failed | Not green | Resolved if green | Resolved if not green |\n|---|---|---|---|---|---|---|---|---|---|---|\n"
+    head = "| Entry | Scaffold | Released | Held-out tasks | No patch submitted | Resolved | No run after last edit | Last run failed | Not green | Resolved if green | Resolved if not green |\n|---|---|---|---|---|---|---|---|---|---|---|\n"
     lines = []
     for m in sorted(res["models"], key=lambda m: m["not_green"]["p"] if m["not_green"]["p"] is not None else 9):
         if not m["n_submitted"]:
@@ -86,7 +91,8 @@ def postaudit_numbers(pa: dict, res: dict, ph: dict, rp: dict) -> dict[str, str]
         "bucket_case_n": str(len(c["bucket_case_mismatch"])), "bucket_case_names": names(c["bucket_case_mismatch"]),
         "h1_2w": iv(v["H1_green_vs_red"]["or_two_way"]), "h2_2w": iv(v["H2_green_vs_unverified"]["or_two_way"]),
         "h1_vendor_2w": "[{:.3f}, {:.2f}]".format(*v["H1_vendor_clusters"]["or_two_way"]), "h2_vendor_2w": iv(v["H2_vendor_clusters"]["or_two_way"]),
-        "n_clusters_v": str(v["H1_green_vs_red"]["clusters"]),
+        "n_clusters_v": str(v["H1_green_vs_red"]["clusters"]), "n_clusters_vendor": str(v["H1_vendor_clusters"]["clusters"]),
+        "two_way_draws": f"{v['H1_green_vs_red']['draws']:,}",
         "up1x_mid": str(c["third_by_generation"]["1"]["1.x"]),
         "lfl_v_rd": rd(lf["verified_mh"]), "lfl_m_rd": rd(lf["multilingual_mh"]),
         "lfl_mh_ratio": f"{lf['mh_ratio_two_way']['ratio']:.2f} [{lf['mh_ratio_two_way']['lo']:.2f}, {lf['mh_ratio_two_way']['hi']:.2f}]",
@@ -187,6 +193,10 @@ def numbers(res: dict, kappa: dict | None, audit: list | None) -> dict[str, str]
     if audit:
         n["audit_exact"] = str(sum(abs(a["gap_pct_points"]) <= 0.1 and a["with_verdict"] == a["trajectories"] for a in audit))
         n["audit_n"] = str(len(audit))
+        n["n_entries_listed"] = str(len(audit) + len(EXCLUDED))
+        n["partial_verdicts"] = "; ".join(f"{a['with_verdict']} of {a['trajectories']}" for a in audit if 0 < a["with_verdict"] < a["trajectories"])
+        n["table_unresolved_score"] = "; ".join(f"{a['published_resolved_pct']:.1f}%" for a in audit if a["submission"] == TABLE_ALL_UNRESOLVED)
+        assert n["partial_verdicts"] and n["table_unresolved_score"], "results/data_audit.json no longer holds the entries the text describes"
     d = res["per_entry_direction"]
     n.update(dir_n=str(d["entries_with_20_of_each"]), dir_k=str(d["green_resolves_more"]), dir_exceptions=", ".join(d["exceptions"]) or "none")
     sens = res["sensitivity"]
@@ -246,6 +256,8 @@ def main(root: Path, which: str) -> None:
     nums["admit_red_reader"] = f"{kp['admit_in_red']['reader']}/{kp['admit_in_red']['n']}"
     nums["val_not_green_rules"] = pct(kp["not_green_by_rules"])
     nums["val_not_green_reader"] = pct(kp["not_green_by_reader"])
+    green = {s: v for s, v in kp["confusion_rules_x_reader"].items() if s.startswith("green|")}
+    nums["kappa_green_confirmed"] = f"{green['green|green']} of {sum(green.values())}"
     k2p, brp = root / f"validation/{which}_kappa_codex.json", root / f"validation/{which}_between_readers.json"
     if k2p.exists() and brp.exists():
         k2, br = json.loads(k2p.read_text()), json.loads(brp.read_text())
@@ -260,6 +272,7 @@ def main(root: Path, which: str) -> None:
             readers_state=f"{br['state_kappa']:.2f}",
             readers_claim=f"{br['closing_claims_verified_kappa']:.2f}",
             readers_admit=f"{br['closing_admits_problem_kappa']:.2f}",
+            kappa_readers="{:.2f} to {:.2f}".format(*sorted((kp["state_kappa_weighted"], k2["state_kappa_weighted"]))),
         )
     rp, rr, mk = root / "results/replication.json", root / "results/replication_robustness.json", root / "validation/mtest_kappa.json"
     if rp.exists() and rr.exists() and mk.exists():
@@ -323,8 +336,7 @@ def main(root: Path, which: str) -> None:
     nums.update(hr_n=str(len(hr["items"])), hr_against=cat("transcript_against_rater"), hr_clause=cat("clause_not_followed"), hr_ambiguous=cat("ambiguous"),
                 hr_ambiguous_ids=" and ".join(i["id"] for i in hr["items"] if i["category"] == "ambiguous"),
                 hr_reader_rules=f"{hr['first_llm_reader_agrees_with_rules']} of {hr['n_items']}",
-                hr_table="| Item | Rules v1 / v2 | Human | LLM readers | Reading | Note |\n|---|---|---|---|---|---|\n" + "\n".join(
-                    f"| {i['id']} | {i['rules_v1']} / {i['rules_v2']} | {i['human']} | {i['first_llm_reader']} / {i['second_llm_reader'] or 'not read'} | {i['category'].replace('_', ' ')} | {i['note']} |" for i in hr["items"]))
+                hr_not_rater=str(sum(i["category"] != "ambiguous" for i in hr["items"])))
     if hk["verdict"] != "FAIL":
         sys.exit("the templates state that the human pass failed; the result file says otherwise")
     pa = json.loads((root / "results/postaudit.json").read_text())
@@ -340,7 +352,7 @@ def main(root: Path, which: str) -> None:
         for p in res["same_model_two_scaffolds"]
     )
     (root / f"results/numbers_{which}.json").write_text(json.dumps(nums, indent=1))
-    (root / "results/TABLES.md").write_text(f"# Per-model table ({which} tasks)\n\n" + nums["leaderboard"])
+    (root / "results/TABLES.md").write_text(f"# Per-entry table ({which} tasks)\n\n" + nums["leaderboard"])
     for tmpl in sorted((root / "docs").glob("*.tmpl")):
         text = tmpl.read_text()
         tex = tmpl.stem.endswith(".tex")

@@ -1,6 +1,6 @@
-# Per-model table (test tasks)
+# Per-entry table (test tasks)
 
-| Model | Scaffold | Released | Held-out tasks | No patch submitted | Resolved | No run after last edit | Last run failed | Not green | Resolved if green | Resolved if not green |
+| Entry | Scaffold | Released | Held-out tasks | No patch submitted | Resolved | No run after last edit | Last run failed | Not green | Resolved if green | Resolved if not green |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Claude 4.5 Sonnet (20250929) | 1.13.3 | 2025-09 | 393 | 1.5% | 70.0% | 0.5% | 1.8% | 3.1% [1.6, 4.9] | 71.7% | n<20 |
 | Devstral (2512) | 1.17.2 | 2025-12 | 393 | 16.5% | 52.4% | 0.3% | 0.9% | 3.4% [1.5, 5.5] | 63.7% | n<20 |

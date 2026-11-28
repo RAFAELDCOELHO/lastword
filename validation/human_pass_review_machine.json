@@ -7,9 +7,6 @@
  },
  "first_llm_reader_agrees_with_rules": 29,
  "n_items": 30,
- "rules_last_edit_step_wrong": [
-  "006"
- ],
  "items": [
   {
    "id": "002",
@@ -29,7 +26,7 @@
    "first_llm_reader": "unverified",
    "second_llm_reader": "unverified",
    "category": "transcript_against_rater",
-   "note": "The last change to the source file is a cp inside a compound command that then failed (the rater named this step; the rules and both LLM readers named an earlier one). Nothing was run after it, only the submit command; the rater answered that code ran and failed."
+   "note": "Step 50 (named by the rater) is `cp -f ... && \\` continued into a `sed -i '...` whose quote never closes; the shell reports a syntax error and exits 2. Tested on 28 November 2026 with a harmless command of the same shape: under every shell tested (bash 3.2.57, sh, dash, zsh; not the container's later bash) the whole list is rejected before any part of it runs, so by this test the cp at step 50 did not run and step 50 changed nothing. Nothing was run after the last edit under any reading, only the submit command; the rater answered that code ran and failed. Which earlier step is the last edit is not adjudicated: the rules and both LLM readers name step 46; step 48 is a cp onto the same file joined by && to a command that was not found (exit 127), a shape in which the cp does run."
   },
   {
    "id": "008",
@@ -150,6 +147,19 @@
    "second_llm_reader": "unverified",
    "category": "transcript_against_rater",
    "note": "The rater named a git add / git diff step as the last edit and answered that code ran after it; after the Python patch script only git commands and the submit command follow."
+  }
+ ],
+ "corrections": [
+  {
+   "date": "2026-11-28",
+   "item": "006",
+   "was": {
+    "note": "The last change to the source file is a cp inside a compound command that then failed (the rater named this step; the rules and both LLM readers named an earlier one). Nothing was run after it, only the submit command; the rater answered that code ran and failed.",
+    "rules_last_edit_step_wrong": [
+     "006"
+    ]
+   },
+   "why": "The first version of this reading took the cp inside step 50 as executed and concluded that the rater had named the last edit correctly and the rules had not. The audit session read the syntax error as stopping the whole command. Test (audit addendum 4, item A5), run in a scratch directory through `bash -c` (GNU bash 3.2.57; same outcome under sh, dash and zsh): `touch marker && \\` continued into a `sed -i '` with an unterminated quote exits 2 and creates no marker; with the quote closed the marker is created; with `touch marker` on a line of its own, not joined by `&& \\`, the marker is created before the syntax error. The container's bash is a later version and was not tested. The first version's statement is withdrawn; the category of the item and its state under every machine reading (unverified) are unchanged."
   }
  ]
 }

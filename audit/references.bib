@@ -402,7 +402,7 @@
   archivePrefix = {arXiv},
   primaryClass = {cs.LG},
   url = {https://arxiv.org/abs/2602.07150},
-  annote = {Verified 2026-11-27: arXiv API record 2602.07150v3 resolves; title and authors as in the record. Read: abstract only (arXiv API record); full text not read. 60,000 trajectories; run-to-run variance of pass@1 on SWE-bench Verified.}
+  annote = {Verified 2026-11-27: arXiv API record 2602.07150v3 resolves; title and authors as in the record. Read: full text retrieved (arXiv PDF); Sections 1-2 read and the rest searched by keyword (updated 2026-11-27). 60,000 trajectories, ten independent runs of six model-scaffold configurations on SWE-bench Verified; run-to-run variance of pass@1; PDF header states ICLR 2026 Workshop on Agents in the Wild.}
 }
 
 @misc{fan2026harnessdesign,
@@ -699,4 +699,128 @@
   url = {https://github.com/amnry/swe-bench-token-waste},
   note = {Repository created 2026-09-20; README retrieved 2026-11-27},
   annote = {Verified 2026-11-27: NO arXiv id or DOI (grey literature; author is a GitHub account name). GitHub API returns the repository (created 2026-09-20, last push 2026-09-22); README retrieved and read. It analyses 41 mini-SWE-agent Verified entries (20,441 instance-attempts) and reports that the gpt-5-2-codex and gpt-5-2-high entries match on 17,520 of 17,520 calls and excludes one as a duplicate. Prior public report of the duplicate entry.}
+}
+
+% ---- Added 2026-11-27 for study 3 (repeated-run design and candidate datasets) ----
+
+@misc{badertdinov2026interpreting,
+  author = {Ibragim Badertdinov and Alexander Golubev},
+  title = {{Interpreting Coding Agents Through Their Behavioral Trajectories}},
+  year = {2026},
+  eprint = {2611.17440},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.SE},
+  url = {https://arxiv.org/abs/2611.17440},
+  note = {arXiv comment: Accepted at the 1st Workshop on Interpreting Agent Behavior (IAB) at NeurIPS 2026. Code: https://github.com/SWE-rebench/trajectory-analyzer},
+  annote = {Verified 2026-11-27: arXiv API record 2611.17440v1 resolves; title and authors as in the record. Read: full text retrieved (arXiv PDF v1); read in full incl. Appendices A-F. Companion paper of the SWE-rebench leaderboard trajectories dataset. Rule-based parser; defines a per-rollout termination label no\_write / verified / unverified (verified = passing formal-test event after the final counted non-test write) and uses exit codes; no prevalence of the label and no link to resolution reported; five runs per task are averaged and used for a split-half null.}
+}
+
+@misc{slinko2026taskflow,
+  author = {Igor Slinko and Yaroslav Golubev and Sergey Titov},
+  title = {{Coding-Agent Benchmarks Should Match Their Users' Task Flows}},
+  year = {2026},
+  eprint = {2610.09633},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.LG},
+  url = {https://arxiv.org/abs/2610.09633},
+  annote = {Verified 2026-11-27: arXiv API record 2610.09633v2 resolves; title and authors as in the record. Read: full text retrieved (arXiv PDF v2); main text and Appendices E and H read, other appendices searched by keyword. Companion paper of the SWE-TaskFlow SWE-Bench Pro runs (mini-swe-agent in Harbor, four models, Single/Split/Split+QA, three runs each). Measures resolve rate and cost only; nothing on testing, verification, stopping or exit codes.}
+}
+
+@misc{badertdinov2025swerebench,
+  author = {Ibragim Badertdinov and Alexander Golubev and Maksim Nekrashevich and Anton Shevtsov and Simon Karasik and Andrei Andriushchenko and Maria Trofimova and Daria Litvintseva and Boris Yangel},
+  title = {{SWE-rebench: An Automated Pipeline for Task Collection and Decontaminated Evaluation of Software Engineering Agents}},
+  year = {2025},
+  eprint = {2505.20411},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.SE},
+  url = {https://arxiv.org/abs/2505.20411},
+  note = {arXiv comment: Dataset: https://huggingface.co/datasets/nebius/SWE-rebench, SWE-rebench leaderboard https://swe-rebench.com NeurIPS 2025},
+  annote = {Verified 2026-11-27: arXiv API record 2505.20411v2 resolves; title and authors as in the record. Read: full text retrieved (arXiv PDF v2); Sections 3-5 and Appendices G, H, J (incl. example prompt) read, pipeline sections and Appendices A-F, K searched by keyword. SWE-rebench benchmark paper: fixed ReAct-style scaffold, five runs per model with different seeds, SEM and pass@5; no behavioural analysis.}
+}
+
+@misc{esfandyaridoulabi2026disentangling,
+  author = {Mohsen EsfandyariDoulabi and Lawrence Arkoh and Biruk Tadesse and Vaishvi Patel and Mehul Sharma and Marcelo d'Amorim and Wesley Assun{\c{c}}{\~a}o},
+  title = {{Disentangling Task Difficulty from Run-Level Failure in Agent Failure Prediction}},
+  year = {2026},
+  eprint = {2610.05572},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.LG},
+  url = {https://arxiv.org/abs/2610.05572},
+  annote = {Verified 2026-11-27: arXiv API record 2610.05572v1 resolves; title and authors as in the record. Read: full text retrieved (arXiv PDF); Sections 1-4 and 6 read by keyword, Table 1 read. Within (model, task) unit design on repeated-attempt corpora: pooled AUROC of failure predictors is almost entirely cross-unit; within-unit AUROC 0.509 at one turn to 0.598 at ten; pre-registered same-unit conditional-logit ranker.}
+}
+
+@misc{srinivasan2026continue,
+  author = {Srinath Srinivasan and Lunxiao Li and Tim Menzies and Wesley Assun{\c{c}}{\~a}o},
+  title = {{Continue or Restart? The Limits of Early Failure Prediction in Coding Agents}},
+  year = {2026},
+  eprint = {2610.35971},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.SE},
+  url = {https://arxiv.org/abs/2610.35971},
+  annote = {Verified 2026-11-27: arXiv API record 2610.35971v1 resolves; title and authors as in the record. Read: full text retrieved (arXiv PDF); Sections I-III read. 147,002 traces (Nebius SWE-rebench OpenHands corpus and NVIDIA Open-SWE-Traces); within-task AUC about 0.50 for early-prefix features incl. test invocations; within-task outcome ICC 0.713-0.815.}
+}
+
+@misc{mehta2026confident,
+  author = {Aman Mehta},
+  title = {{Confident and Wrong: Silent Semantic Failures in Coding Agents}},
+  year = {2026},
+  eprint = {2603.25764},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.SE},
+  url = {https://arxiv.org/abs/2603.25764},
+  annote = {Verified 2026-11-27: arXiv API record 2603.25764v3 resolves; title and authors as in the record. Read: full text retrieved (arXiv PDF); abstract and pages 1-3 read. Four models, 50 SWE-bench Verified tasks, five runs each: submit rate versus test-verified resolve rate.}
+}
+
+@misc{banerjee2026consistency,
+  author = {Amritesh Banerjee and Pranil Raichura},
+  title = {{Measuring Cross-Task Behavioral Consistency in Language Model Agents}},
+  year = {2026},
+  eprint = {2608.13598},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  url = {https://arxiv.org/abs/2608.13598},
+  annote = {Verified 2026-11-27: arXiv API record 2608.13598v2 resolves; title and authors as in the record. Read: full text retrieved (arXiv PDF); abstract and introduction read. Cross-task versus within-task behavioural consistency on about 9,000 software-engineering trajectories.}
+}
+
+@misc{rubia2026identical,
+  author = {Eduardo Ari{\~n}o de la Rubia and Szilard Pafka},
+  title = {{Identical Runs, Different Results: Benchmarking AI Coding Agents on Open-Weight Models}},
+  year = {2026},
+  eprint = {2609.33812},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.SE},
+  url = {https://arxiv.org/abs/2609.33812},
+  annote = {Verified 2026-11-27: arXiv API record 2609.33812v1 resolves; title and authors as in the record. Read: abstract only (arXiv API record); full text not read. 584 runs; six agent-model pairings run 52 times each on one task; run-to-run variation exceeds between-pairing differences.}
+}
+
+@misc{mehta2026disagree,
+  author = {Aman Mehta},
+  title = {{When Agents Disagree With Themselves: Behavioral Consistency as an Uncertainty Signal for LLM Agents}},
+  year = {2026},
+  eprint = {2602.11619},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  url = {https://arxiv.org/abs/2602.11619},
+  note = {arXiv comment: Accepted at the ICML 2026 Workshop on Statistical Frameworks for Uncertainty in Agentic Systems. 12 pages, 9 figures},
+  annote = {Verified 2026-11-27: arXiv API record 2602.11619v2 resolves; title and authors as in the record. Read: abstract only (arXiv API record); full text not read. Behavioural variance across repeated runs as an uncertainty signal; SWE-bench validation on 50 tasks, 1,000 runs.}
+}
+
+@misc{nebius2026leaderboardtrajectories,
+  author = {{Nebius}},
+  title = {{SWE-rebench Leaderboard Trajectories}},
+  year = {2026},
+  howpublished = {Hugging Face dataset},
+  url = {https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard-trajectories},
+  note = {Dataset card retrieved 2026-11-27},
+  annote = {Verified 2026-11-27: NO arXiv id or DOI (dataset). Dataset card (README.md) retrieved from Hugging Face and read; no data file was opened. Card states 27,348 trajectories, 221 tasks, 30 models, 52 agent configurations; python\_spring2026 (110 tasks, 36 configurations, 18,468 trajectories) and multilingual\_2026\_07 (111 tasks, 16 configurations, 8,880 trajectories); five runs per task with stated exceptions. The card asks users to cite badertdinov2026interpreting and points to badertdinov2025swerebench for methodology. Author string is the hosting organisation.}
+}
+
+@misc{jetbrains2026taskflowruns,
+  author = {{JetBrains Research}},
+  title = {{SWE-TaskFlow: SWE-Bench Pro Agent Runs}},
+  year = {2026},
+  howpublished = {Hugging Face dataset},
+  url = {https://huggingface.co/datasets/JetBrains-Research/SWE-TaskFlow-SWE-Bench-Pro-Trajectories},
+  note = {Dataset card retrieved 2026-11-27},
+  annote = {Verified 2026-11-27: NO arXiv id or DOI (dataset). Dataset card (README.md) retrieved from Hugging Face and read; no data file was opened. Card states 4 models, 3 conditions, 3 runs per model and condition, 700 tasks, 25,200 rows, and documents how attempts were selected and that Split+QA reuses Split runs for 445 tasks. The card asks users to cite slinko2026taskflow. Author string is the hosting organisation.}
 }

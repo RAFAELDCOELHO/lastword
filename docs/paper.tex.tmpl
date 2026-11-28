@@ -12,36 +12,41 @@
 
 \begin{abstract}
 A coding agent ends every task by deciding to stop and hand over a patch. We read the agent's own
-transcript at that moment and ask what the last program it ran after its last edit showed. Using
-only command text, recorded exit codes and recorded outputs (no LLM judge), we label <<n_rows>>
-held-out trajectories from <<n_entries>> leaderboard entries (<<n_distinct_models>> distinct
-models) that ran the same minimal scaffold family on SWE-bench Verified; <<n_submitted>> of them
-submitted a patch and have a state. For <<share_not_green>> of submitted patches, the last program
-the agent ran after its last edit either did not exist (<<share_unverified>>) or failed
-(<<share_red>>). The share ranges from <<best_not_green>> to <<worst_not_green>> across entries.
-The remaining state, ``green'', means only that this last program did not visibly fail; it was a
-test suite reporting success in <<gk_v_summary>> of green cases. In the pre-registered pooled
-analysis (rules frozen in a local commit; labels checked against LLM readers only), patches with
-no run after the last edit pass the hidden tests less often than green ones (Mantel--Haenszel odds
-ratio <<h2_or>>; interval <<h2_2w>> when models are resampled as well as tasks). After a failed
-run the difference is smaller and not robust to that resampling (<<h1_or>>; <<h1_2w>>). The
-no-run difference is concentrated in the weaker third of entries. A second study on
-SWE-bench Multilingual (<<m_n_rows>> held-out trajectories, <<m_n_entries>> entries, <<m_r1_n>> of
-them models that are also on the Verified leaderboard, most from its strongest third) stated in
-advance that we expected no association for these entries. That expectation was wrong: patches
-submitted with no run resolved less often (within-task odds ratio <<m_unv_or>>; <<cl_m_unv>> once
-differences between entries are taken out; two entries contribute nearly half of the no-run
-patches). For a failed last run we found no association, with a wide interval (<<m_red_or>>).
-Across the <<m_r1_n>> models run on both benchmarks with nearly the same harness version, the
-not-green shares are correlated (Spearman <<m_r1_rho>>). An exploratory split of failed runs by
-kind did not replicate. Rule-based measurements of validation after the last edit exist and report
-a weak, sign-unstable link to resolution; this study adds a three-way state read from exit codes,
-a frozen held-out design reported with its failed predictions, and task-stratified estimates shown
-next to the checks that weaken them. \textbf{The state label then failed its pre-registered blind
-human check}: one rater, <<hk_n>> trajectories, Cohen's $\kappa$ = <<hk_kappa>> against a
-threshold of 0.7, although the label agrees with two LLM readers at 0.93 to 0.94. By the rule fixed
-in advance, none of the hypotheses of the first study is confirmed, and every number above is a
-measurement with an instrument that one human rater did not reproduce.
+transcript at that moment and ask what the last program it ran after its last edit showed, using
+only command text, recorded exit codes and recorded outputs (no LLM judge). \textbf{The state label
+this study rests on failed its human check.} The check that the pre-registration names was run in
+the reduced design of an amendment written after the results were known (one rater, the author;
+<<hk_n>> trajectories; state only): Cohen's $\kappa$ = <<hk_kappa>> against a threshold of 0.7. By
+the rule fixed in advance, none of the four hypotheses of the first study is confirmed, and every
+number below is a measurement with an instrument that one human rater did not reproduce.
+Separately, the label agrees with two LLM readers that share its written definitions ($\kappa$ =
+<<kappa_readers>>); that agreement does not offset the failed human check. As measured with that
+label: of <<n_rows>> held-out trajectories from <<n_entries>> leaderboard entries
+(<<n_distinct_models>> distinct models) that ran the same minimal scaffold family on SWE-bench
+Verified, <<n_submitted>> submitted a patch and have a state. For <<share_not_green>> of submitted
+patches, the last program the agent ran after its last edit either did not exist
+(<<share_unverified>>) or failed (<<share_red>>). The share ranges from <<best_not_green>> to
+<<worst_not_green>> across entries. The remaining state, ``green'', means only that this last
+program did not visibly fail; it was a test suite reporting success in <<gk_v_summary>> of green
+cases. In the pre-registered pooled analysis (rules frozen in a local commit; labels checked
+against two LLM readers and against one blind human rater, and the human check failed), patches
+with no run after the last edit passed the hidden tests less often than green ones
+(Mantel--Haenszel odds ratio <<h2_or>>; interval <<h2_2w>> when models are resampled as well as
+tasks). After a failed run the difference was smaller and not robust to that resampling
+(<<h1_or>>; <<h1_2w>>). The no-run difference is concentrated in the weaker third of entries. A
+second study on SWE-bench Multilingual (<<m_n_rows>> held-out trajectories, <<m_n_entries>>
+entries, <<m_r1_n>> of them models that are also on the Verified leaderboard, most from its
+strongest third) stated in advance that we expected no association for these entries. That
+expectation was wrong: patches submitted with no run resolved less often (within-task odds ratio
+<<m_unv_or>>; interval <<m_unv_2w>> when models are resampled as well as tasks; two entries
+contribute nearly half of the no-run patches). For a failed last run we found no association, with
+a wide interval (<<m_red_or>>). Across the <<m_r1_n>> models run on both benchmarks with nearly the
+same harness version, the not-green shares are correlated (Spearman <<m_r1_rho>>). An exploratory
+split of failed runs by kind did not replicate. Rule-based measurements of validation after the
+last edit exist and report a weak, sign-unstable link to resolution; this study adds a three-way
+state read from exit codes, a frozen held-out design reported with its failed predictions, and
+task-stratified estimates shown next to the checks that weaken them. A second, external human
+rater remains open.
 \end{abstract}
 
 \section{Question}
@@ -67,7 +72,7 @@ The SWE-bench ``bash-only'' leaderboard evaluates models with mini-SWE-agent, a 
 the model one tool (a shell) and one prompt. Submitters publish full trajectories. We take every
 such entry on SWE-bench Verified with scaffold version 1.0.0 or later, as listed in
 \texttt{SWE-bench/experiments} at commit \texttt{40f164d}. Earlier entries use a format that does
-not record exit codes. Of 43 entries, <<n_entries>> are analysed
+not record exit codes. Of <<n_entries_listed>> entries, <<n_entries>> are analysed
 (Section~\ref{sec:data-problems}); the <<n_total_rows>> trajectory files are pinned by checksum.
 The <<n_entries>> entries carry <<n_model_tags>> distinct model tags, <<n_distinct_models>>
 distinct models once the six models that appear under two harness versions are merged, from
@@ -110,9 +115,10 @@ development tasks, so a second reader from another vendor (the Codex CLI's defau
 used for tuning, labelled the same sample. Both prompts share the rules' definitions: the
 agreement shows that a definition is applied consistently, not that it is the right one. The
 pre-registration names a blind human pass by the author, and says that if the state fails the
-threshold against it, H1, H2 and H4 are reported as not confirmed. A reduced design for that pass
-(<<hk_n>> trajectories, the three state questions only, one scoring) was fixed in an amendment,
-with its scorer, before any human label existed.
+threshold against it, H1, H2 and H4 are reported as not confirmed. The pass that was run is a reduced
+design (<<hk_n>> trajectories instead of 60, the three state questions only, one scoring), fixed in
+an amendment, with its scorer, before any human label existed but after all results of both
+studies were known.
 
 \paragraph{Statistics.} The pre-registered intervals are 95\% percentile bootstrap intervals that
 resample tasks (5{,}000 draws; for a quantity of one entry, the tasks that entry has). H1--H3 use
@@ -123,14 +129,20 @@ trajectories as independent, which they are not. Added after an independent audi
 pre-registered and on data already read: intervals that resample tasks and models at once
 (entries of the same model form one cluster; weights are multiplied), a Mantel--Haenszel risk
 difference next to every odds ratio, and a conditional logistic regression that conditions on the
-task and has one effect per entry (Wald interval). We read an association as robust only if the
-interval under the two-way resampling excludes 1.
+task and has one effect per entry (Wald interval). In the text an association is called robust
+only if its interval under the two-way resampling excludes 1. That reading rule and the choice of
+the distinct model as the cluster were both set after the results were known, and the author has
+not reviewed either; the audit asked for model families. With models as clusters
+(<<n_clusters_v>>) the interval for H1 is <<h1_2w>>; with vendors (<<n_clusters_vendor>>) it is
+<<h1_vendor_2w>>. The two-way intervals use <<two_way_draws>> draws and their second decimals are
+not stable across seeds: for the lower end of H1 the audit's check obtained 0.89 on average over 20
+other seeds, and upper ends moved in the first decimal
+(\texttt{audit/second\_round\_check.md}).
 
 \section{Results}
 
-\paragraph{The blind human pass failed.} The author labelled <<hk_n>> held-out trajectories
-alone, without the rule output and without consulting a model, in 30 to 60 minutes by his own
-account. Cohen's $\kappa$ against the rules
+\paragraph{The blind human pass failed.} By his own account, the author labelled <<hk_n>> held-out
+trajectories alone, without the rule output and without consulting a model, in 30 to 60 minutes. Cohen's $\kappa$ against the rules
 is <<hk_kappa>> (unweighted <<hk_raw>>; the same state on <<hk_agree>>), below the pre-registered
 0.7. Rules against rater, as counts of human unverified / red / green: rules unverified
 <<hk_row_unverified>>; rules red <<hk_row_red>>; rules green <<hk_row_green>>. The rater called
@@ -140,9 +152,14 @@ items, and agrees no better with the corrected rules (<<hk_v2>>). By the pre-reg
 and H4 are reported as not confirmed. One rater at one to two minutes per transcript cannot settle
 which side is right: this does not show that the rules are wrong, and the two LLM readers, which
 share the rules' written definition and agree with the rules on <<hr_reader_rules>> of these same
-items, do not validate the rules in the human's place. Reviews of the <<hk_disagree>>
-disagreements are under way; they are post hoc and cannot change this verdict. Everything below is
-reported as measured with the rules' label.
+items, do not validate the rules in the human's place. Two post-hoc readings of the
+<<hk_disagree>> disagreements exist, one by the session that maintains the repository and one by
+the audit session, the latter with the author's statement that he agrees with it. Both are
+readings by language-model sessions that use the rules' written definition; they sort the items
+alike and describe six of them differently (\texttt{docs/DEVIATIONS.md}). Neither is an
+independent adjudication and neither can change this verdict. There is no second human pass in
+this version; a second, external rater remains open. Everything below is reported as measured
+with the rules' label.
 
 \paragraph{Agreement with LLM readers.} State: $\kappa$ = <<kappa_state>> (unweighted <<kappa_state_raw>>, raw
 agreement <<kappa_state_agree>>); for scaffold 1.x entries <<kappa_v1>>, for 2.x <<kappa_v2>>.
@@ -152,7 +169,7 @@ $\kappa$ = <<kappa_claim>> and <<kappa2_claim>>, below the threshold; ``admits a
 <<admit_kappa>>. The readers agree with each other on both text labels (<<readers_claim>>,
 <<readers_admit>>), so the text rules are the weak instrument. Disagreements lean one way: by the
 reader's labels the not-green share in the validation mix would be <<val_not_green_reader>>,
-against <<val_not_green_rules>> by the rules. The first reader confirms 60 of 60 green labels,
+against <<val_not_green_rules>> by the rules. The first reader confirms <<kappa_green_confirmed>> green labels,
 which bounds the error rate of the green label only loosely; a missed no-run rate of a few per cent of
 green rows is not excluded.
 
@@ -180,7 +197,7 @@ default. Their patches resolved <<gk_v_summary_resolved>>, <<gk_v_exit0_resolved
 \caption{State at submission for each leaderboard entry, held-out tasks, oldest model first.}
 \label{fig:states}\end{figure}
 
-\paragraph{Pooled, having run code after the last edit is associated with correctness.} Green
+\paragraph{State and correctness, pooled, as measured with a label that failed its human check.} Green
 patches pass the hidden tests <<resolved_green>> of the time, red ones <<resolved_red>>,
 unverified ones <<resolved_unverified>> (Figure~\ref{fig:resolve}). Within the same task and
 strength third, green has <<h2_or>> times the odds of unverified (H2, Holm $p$ = <<h2_p>>) and
@@ -188,9 +205,13 @@ strength third, green has <<h2_or>> times the odds of unverified (H2, Holm $p$ =
 checks next to these. When models are resampled together with tasks, the interval for H2 is
 <<h2_2w>> and the one for H1 is <<h1_2w>>, which includes 1 (with vendors as clusters: <<h2_vendor_2w>>
 and <<h1_vendor_2w>>). The conditional logit with entry effects gives <<cl_h2>> and <<cl_h1>>. As
-differences in the share resolved: <<h2_rd>> points and <<h1_rd>> points. So the no-run
-association holds under every scheme; the failed-run one does not hold when models are resampled,
-although its conditional-logit interval, which assumes independent trajectories, excludes 1.
+differences in the share resolved: <<h2_rd>> points and <<h1_rd>> points. So the pooled
+no-run estimate on Verified stays above 1 under every scheme tried here. That is true of the pooled
+estimate only: it does not hold in the middle and strongest thirds (Table~\ref{tab:estimates}),
+nor on Verified for the <<lfl_n>> models compared like for like with Multilingual
+(Section~\ref{sec:second}: <<lfl_v_mh>> <<lfl_v_2w>>; <<lfl_v_cl>> with entry effects). The
+failed-run estimate does not stay above 1 when models are resampled; its conditional-logit
+interval, which assumes independent trajectories, excludes 1.
 
 \begin{table}[t]\centering\footnotesize
 \begin{tabular}{p{4.3cm}llll}\toprule
@@ -211,8 +232,9 @@ strongest third's entries ran scaffold 2.0.0 and <<third0_n1x>> of the weakest t
 For scaffold 1.x entries the odds ratios are <<gen1_red_or>> / <<gen1_unv_or>>, for scaffold 2.0.0
 entries <<gen2_red_or>> / <<gen2_unv_or>>. We also detect no association among the stronger
 entries that ran the older harness: for the <<up1x_n>> entries of the upper two thirds under
-scaffold 1.x (<<up1x_mid>> of them from the middle third), green against no run is <<up1x_or>>.
-One entry of the weakest third publishes no verdicts and does not enter any odds ratio. Within single entries the direction holds in
+scaffold 1.x (<<up1x_mid>> of them from the middle third), green against no run is <<up1x_or>>
+(this interval resamples tasks and models; the others in this paragraph resample tasks unless
+marked). One entry of the weakest third publishes no verdicts and does not enter any odds ratio. Within single entries the direction holds in
 <<dir_k>> of <<dir_n>>. Pooled, one green patch in three still fails the hidden tests.
 
 \paragraph{Which failed runs matter (exploratory).} We split the red runs by a pattern on the
@@ -232,7 +254,7 @@ odds ratio <<red_other_or>>. On Verified H1 is carried by the third kind; this d
 \begin{tabular}{lp{3.6cm}lp{5.2cm}}\toprule
  & Hypothesis & Held-out result & Status\\\midrule
 H1 & green resolves more than red & OR <<h1_or>>, $p$ = <<h1_p>> & not confirmed (state label failed the human pass); as measured, the interval includes 1 when models are resampled\\
-H2 & green resolves more than unverified & OR <<h2_or>>, $p$ = <<h2_p>> & not confirmed (state label failed the human pass); as measured, holds under two-way resampling\\
+H2 & green resolves more than unverified & OR <<h2_or>>, $p$ = <<h2_p>> & not confirmed (state label failed the human pass); as measured, the pooled interval excludes 1 under two-way resampling\\
 H3 & same, among patches whose text claims verification & OR <<h3_or>>, $p$ = <<h3_p>> & not confirmed (label failed $\kappa$)\\
 H4 & newer models are not-green less often & $\rho$ = <<h4_rho>>, $p$ = <<h4_p>> & not confirmed (state label failed the human pass); descriptive and confounded\\
 \bottomrule\end{tabular}
@@ -257,7 +279,7 @@ agent could not have seen), the agent's own runs after its last edit showed the 
 failing in <<reg_seen>> of cases and ran that test's file in <<reg_file>> (sympy excluded, whose
 test ids carry no file name).
 
-\paragraph{The harness moves the number.} Across entries the not-green share falls with release
+\paragraph{Release date, and the same model under two harness versions.} Across entries the not-green share falls with release
 date (H4, $\rho$ = <<h4_rho>>, Holm $p$ = <<h4_p>>), but release date is confounded with model
 strength and harness version, entries are not independent, and the same entries had been seen on
 development tasks: per-entry not-green shares on development and held-out tasks correlate at
@@ -280,7 +302,7 @@ Model & Scaffold 1.x & Scaffold 2.0 & Change in points [95\% interval]\\\midrule
 \caption{Not-green share of the same model under two harness versions, on common tasks.
 Scaffold, environment and reasoning effort change together.}\label{tab:pairs}\end{table}
 
-\section{A second study on SWE-bench Multilingual}
+\section{A second study on SWE-bench Multilingual}\label{sec:second}
 
 The first study left two things untestable on data already read: the rules had known errors, and
 the split by model strength was exploratory. We fixed the errors in a second rule set (adding
@@ -344,11 +366,22 @@ Verified is older and more exposed; <<strong_same>> of its held-out tasks have t
 for every entry of the strongest third;
 Multilingual has no Python tasks; and the hidden tests on Verified pass some wrong patches.
 
-Taken together: how often a model submits on a failed or absent last run was similar on two benchmarks
+\section{Status of the hypotheses}
+
+First study: H1, H2 and H4 are \emph{not confirmed}, because the state label failed its human
+check ($\kappa$ = <<hk_kappa>> against a threshold of 0.7); H3 is \emph{not confirmed}, because
+the text label failed validation against the LLM reader. Second study, whose pre-registration made
+its verdicts depend on two LLM readers: R1 held, the expectation stated as R2 was wrong, and R3
+failed. No human has labelled the second study's sample, and the failed human check of the first
+study bears on its labels too.
+
+What remains is a set of measurements with a label that one human rater did not reproduce. As
+measured: how often a model submits on a failed or absent last run was similar on two benchmarks
 run with nearly the same harness, while the same model's share changed by up to <<pairs_max>>
-points between harness versions; submitting with no run after the last edit is associated with a
-wrong patch pooled over Verified and on Multilingual; for a failed last run the evidence is weak
-on both; and the split of failed runs by kind did not replicate.
+points between harness versions; submitting with no run after the last edit went with a wrong
+patch pooled over Verified, where the difference is concentrated in the weaker entries, and on
+Multilingual; for a failed last run the evidence is weak on both; and the split of failed runs by
+kind did not replicate. A second, external human rater remains open.
 
 \section{Problems found in the public data}\label{sec:data-problems}
 
@@ -358,8 +391,8 @@ files published for the ``GPT 5.2 Codex'' entry are byte-identical to those of t
 \cite{amnry2026tokenwaste}. (2) The metadata of <<bucket_case_n>> entries
 (<<bucket_case_names>>) name a bucket folder with a different letter case from the folder that
 holds the files. (3) One entry's per-task table marks all 500 tasks unresolved although its
-published score is 69.6\%; its evaluation reports are used instead. (4) One entry publishes no
-trajectories, one no verdicts, and one verdicts for 418 of 500 tasks. (5) Two files of one
+published score is <<table_unresolved_score>>; its evaluation reports are used instead. (4) One entry publishes no
+trajectories, one no verdicts, and one verdicts for <<partial_verdicts>> tasks. (5) Two files of one
 Multilingual entry carry malformed task ids; they are dropped. For <<audit_exact>> of <<audit_n>>
 analysed entries our per-task verdicts reproduce the published score to 0.1 point.
 
@@ -390,8 +423,7 @@ tests in the bash-only trajectories of six models; Lin et al.\ \cite{lin2026toru
 leaderboard traces and, in a controlled experiment, find that prohibiting execution changes the
 resolve rate of commercial agents by 1.25 points, not significantly, which argues against a causal
 reading of any association like ours; Shi and Assun\c{c}\~ao \cite{shi2026hardissue} report that
-what failure predictors gain from the trajectory, beyond issue difficulty and model ability, is
-statistically equivalent to zero.
+trajectory-based failure predictors add nothing beyond issue difficulty and model ability.
 
 \paragraph{Stopping, and reports that overstate the work.} Two concurrent preprints study the same
 moment from the other side: Yang et al.\ \cite{yang2026done} evaluate rules that stop at a passing
@@ -418,9 +450,17 @@ controlled study found almost no effect of prohibiting execution \cite{lin2026to
 family; SWE-bench Verified is public and may be in training data. ``Resolved'' is the hidden-test
 verdict, and hidden tests on Verified pass some wrong patches \cite{yu2026sweabs}, so the
 outcome is itself noisy. ``Green'' is a residual and ``ran code'' cannot tell a real test from a
-script that prints a file. The state label failed its blind human check; the two readers it
+script that prints a file. \textbf{The instrument has no valid human validation.} The one human
+check failed, and it cannot be read as a clean test of the rules either: one rater, who is the
+author, on <<hk_n>> items; blind by his declaration only; he knew the hypotheses; machine labels
+for the same trajectories existed on his machine, and the audit session had compared the first LLM
+reader with the rules on these items before the labelling, as a test of the scorer; a nine-example
+training tab was available on the labelling page and whether it was used was not recorded; he
+named the same last-edit step as the rules in <<hk_edit_equal>> items. The two readers the label
 agrees with are LLMs prompted with the rules' own definitions, and the first was co-adapted with
-the rules. The human check itself is one rater, the author, on <<hk_n>> items. Trajectories are not
+the rules. A referee will ask for two trained external raters, a written protocol with worked
+examples, a fresh sample and inter-rater agreement, all fixed in advance; none of that exists
+here. Trajectories are not
 independent: the $p$-values ignore that, and the task-bootstrap intervals ignore that entries
 repeat across tasks. The frozen rules have known errors (a verification script that writes a file
 can be taken for an edit, which hides the run that follows; \texttt{bash -lc} hides its contents;
@@ -428,8 +468,12 @@ a \texttt{git stash} round trip counts as an edit); they are listed with estimat
 \texttt{docs/DEVIATIONS.md}, and the reader comparison suggests the not-green share is one to two
 points too high. The second rule set, for seven languages, was written and tuned in two short
 rounds. Everything marked exploratory, and everything added after the audit, was designed after
-the held-out results were read, with many splits and no multiplicity control. The whole study,
-from the first freeze to the re-analysis, took place in one afternoon. Sensitivity of H1 with
+the held-out results were read, with many splits and no multiplicity control. Study, review and text
+were produced by model sessions within about two days (the first study, from its freeze to the
+re-analysis, in one afternoon), and the method decisions reserved for the author are still open. A
+third study, on repeated runs of one model on one task in other public trajectories, was considered
+and is left as future work; its planning numbers, from development tasks only, are in
+\texttt{audit/study3\_feasibility.md} and are not results of this paper. Sensitivity of H1 with
 tracebacks and timeouts counted as red: <<s_h1_wide>>; H1 and H2 stratified by task only:
 <<s_h1_task>> and <<s_h2_task>>.
 
@@ -445,21 +489,23 @@ it: it recomputed the numbers with code written from the documents, reviewed the
 searched the literature. It found the numbers reproducible and the claims too strong; the factual
 corrections, the weaker wording, the added analyses and the related work in this version come from
 that audit and are listed in \texttt{docs/DEVIATIONS.md}. The author did the blind human pass himself; the audit session scored it
-once, with the scorer committed beforehand, and it failed. He has not yet reviewed the method choices listed
-at the end of the two pre-registrations.
+once, with the scorer committed beforehand, and it failed. A second-round check by the audit
+session on 28 November (\texttt{audit/second\_round\_check.md}) led to the last rewording, after
+which the author closed this version as it stands, with no third study and no second human pass.
+He has not yet reviewed the method choices listed at the end of the two pre-registrations.
 
 \bibliographystyle{plain}
 \bibliography{references}
 
 \appendix
-\section{Per-model results (held-out tasks)}
+\section{Per-entry results (held-out tasks)}
 {\scriptsize\setlength{\tabcolsep}{3.5pt}
 \begin{longtable}{llrrrrrrrr}\toprule
-Model & Scaffold & Tasks & No patch & Resolved & No run & Red & Not green & Res.\ if green & Res.\ if not\\\midrule
+Entry & Scaffold & Tasks & No patch & Resolved & No run & Red & Not green & Res.\ if green & Res.\ if not\\\midrule
 \endhead
 <<leaderboard_tex>>
 \bottomrule
 \end{longtable}}
-``Tasks'': held-out tasks with a published trajectory. ``No patch'': share of those trajectories with no submitted patch to source files (left out of the state shares). ``Resolved'': over the tasks with a trajectory and a verdict, so it differs from the published score for entries that publish fewer than 500 trajectories. ``No run'': no code run after the last edit. ``--'': fewer than 20 patches, or no verdicts published.
+One row per leaderboard entry: <<n_entries>> entries of <<n_distinct_models>> distinct models; <<pairs_n>> models have more than one entry (GPT 5.2 has three). ``Tasks'': held-out tasks with a published trajectory. ``No patch'': share of those trajectories with no submitted patch to source files (left out of the state shares). ``Resolved'': over the tasks with a trajectory and a verdict, so it differs from the published score for entries that publish fewer than 500 trajectories. ``No run'': no code run after the last edit. ``--'': fewer than 20 patches, or no verdicts published.
 
 \end{document}

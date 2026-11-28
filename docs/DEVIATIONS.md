@@ -78,14 +78,14 @@ unchanged; their errors are recorded here as errata. New code: `src/lastword/pos
 | A3 | "14 strong entries" was wrong, and so is PREREG2's "all 14 entries are models from the stronger part of the Verified leaderboard" (erratum). By this repository's own strength thirds the Verified partners are 10 strongest, 2 middle (Claude 4.5 Haiku, Gemini 3 Pro) and 1 weakest (GPT 5 mini); GPT 5.2 Codex has no partner. No result file gives R2 for the strongest entries alone. |
 | A4 | Flat contradictions: the sentence that defined them (closing text says tests pass right after a run whose exit code and test summary both show failure) yields 10. The reported 6 also requires that the closing text admits no problem; that condition was only in `stats.py`. Both counts are now given. |
 | A5 | Bucket folder with a different letter case: 2 entries (Kimi K2 Instruct, Qwen3-Coder 480B/A35B Instruct), not one. Checked on the stored metadata; not re-checked against the bucket. |
-| A6 | The per-model table now shows, per entry, the held-out tasks with a trajectory and the share with no submitted patch. Gemini 3.5 Flash: trajectories for 347 of 393 held-out tasks, published score 71.8%. PREREG's "500 tasks per model" is an erratum. |
+| A6 | The per-entry table now shows, per entry, the held-out tasks with a trajectory and the share with no submitted patch. Gemini 3.5 Flash: trajectories for 347 of 393 held-out tasks, published score 71.8%. PREREG's "500 tasks per model" is an erratum. |
 | A7 | Errata to frozen documents. PREREG2 quotes development kappas 0.88 and 0.80; those are the unweighted values (0.88 and 0.80; weighted 0.87 and 0.77), while the held-out kappa is reported weighted. RULES.md says `edit_undetected` is "about 0.5% on development tasks"; the rows give 29 of 4,094 (0.71%) of submitted patches. |
 
 ### B. Details that were only in the code
 
 | Item | Detail |
 |---|---|
-| B1 | Bootstrap draws: 5,000 for the pre-registered task bootstrap and for the two-way intervals added here; 2,000 for the entry-resampled intervals of `posthoc.py` and for the kappa intervals; 200 for the dummy-variable logistic model, whose second decimals are therefore not stable. |
+| B1 | Bootstrap draws: 5,000 for the pre-registered task bootstrap and for the two-way intervals added here; 2,000 for the entry-resampled intervals of `posthoc.py` and for the kappa intervals; 200 for the dummy-variable logistic model, whose second decimals are therefore not stable. Nor are the second decimals of the two-way intervals at 5,000 draws: the audit's second-round check redrew them with 20 other seeds and obtained, for the lower end of H1 ([0.86, 3.08] here), 0.89 on average, and upper ends moved in the first decimal (`audit/second_round_check.md`, section 5b). |
 | B2 | That logistic model has a ridge penalty of 1e-3 on every coefficient, the effect of interest included. The text now quotes a conditional logit instead (item E2). |
 | B3 | For a quantity of a single entry, the task bootstrap resamples the tasks present in that entry's rows, not all 393. |
 | B4 | The Cochran-Mantel-Haenszel test uses the continuity correction. |
@@ -94,8 +94,9 @@ unchanged; their errors are recorded here as errata. New code: `src/lastword/pos
 ### C. Claims weakened
 
 C1: "submitted on a passing run" became "the last program run after the last edit failed or did
-not exist", and green is described as a residual, with its three kinds. C2: H1 is "supported under
-task resampling; interval includes 1 when models are resampled too". C3: "the agent's own evidence
+not exist", and green is described as a residual, with its three kinds. C2: H1 was reworded
+to "supported under task resampling; interval includes 1 when models are resampled too"; since the
+human pass its status is "not confirmed". C3: "the agent's own evidence
 predicts correctness" became "having run code after the last edit is associated with correctness".
 C4: "the two benchmarks disagree about strong models" is no longer a claim; the like-for-like
 comparison is reported as exploratory (item E5). C5: the missing modules under scaffold 2.0.0 are
@@ -134,7 +135,7 @@ and the number of benchmark suites in Luo et al. is not stated.
 | E3 | Mantel-Haenszel risk difference, in points, with the two-way interval, for H1, H2, the strength thirds and the Multilingual contrasts. Not added for the red-kind, generation and sensitivity rows. | H1 +4.1 [-1.4, +10.6], H2 +8.0 [+2.1, +14.8]; Multilingual no run +12.8 [+4.9, +24.1], failed run -2.5 [-12.6, +6.9]. |
 | E4 | Kind of green: the last run of every green trajectory read again with the frozen rules' own `evidence` function (rules v1 on Verified, v2 on Multilingual). Descriptive. | Verified: test summary without failures 25.9%, other program exiting 0 70.3%, masked exit code and no summary 3.8%. Multilingual: 41.1%, 41.9%, 17.0%. |
 | E5 | The two benchmarks like for like: the 13 paired models, rules v2, strata = task on both sides. Tasks and entries are specific to a benchmark, so the model with a benchmark-by-state interaction separates into two fits; the interaction is the ratio of their odds ratios. | Mantel-Haenszel: Verified 1.58 [0.54, 4.37], Multilingual 3.67 [1.40, 9.16] (two-way intervals); ratio 2.32 [0.89, 5.77], tasks and models resampled with each model drawn once for both benchmarks. Conditional logit: 0.99 [0.61, 1.60] and 2.20 [1.48, 3.27]; ratio 2.23 [1.19, 4.17] (Wald, assumes independent fits). The first ratio's interval includes 1. |
-| E6 | Per entry, the share of trajectories left out of the state shares: a column of the per-model table; `results/postaudit.json` also holds the share without a state or a verdict. | |
+| E6 | Per entry, the share of trajectories left out of the state shares: a column of the per-entry table; `results/postaudit.json` also holds the share without a state or a verdict. | |
 | E7 | The Cochran-Mantel-Haenszel p-values are kept, in the text and in the hypothesis table; the method section and the table caption say that they assume independent trajectories. | |
 
 ### Not applied, or applied in part
@@ -199,7 +200,7 @@ result file. That is a reproduction of the one scoring, not a second scoring.
 
 Rater's declaration, as recorded by the audit session: he labelled the items alone, without asking
 any language model about any item and without opening the key, and reports 30 to 60 minutes for
-the thirty items (the sheet's file time is 31 minutes after the reduced page's). A check made after
+the thirty items. A check made after
 scoring found the sheet well formed (thirty complete rows, every step number inside its
 transcript), so the result is not an export artefact.
 
@@ -209,46 +210,108 @@ minutes per transcript, with a wide interval: this does not show that the rules 
 LLM readers are prompted with the rules' own definitions: their agreement does not validate the
 rules in the human's place. Nothing was re-scored, no answer was changed, no item was excluded.
 
-Reviews of the 14 disagreements, all post hoc. None of them can change the verdict
-above or restore "supported", and any later rating is reported next to this result, not instead
-of it.
+Two post-hoc readings of the 14 disagreements exist, and the review is complete.
+Both were made after the scoring, unblinded, by language-model sessions working from the rules'
+own written definition. Neither is an independent adjudication; neither can change the verdict
+above or restore "supported"; any later rating is reported next to this result, not instead of it.
 
-- An item-by-item review by the author and the audit session is under way.
-- A reading by the session that maintains this repository (a model, the same family as the first
-  LLM reader, working from the same written definition; made on 28 November with the author's
-  approval, after the scoring) is in `validation/human_pass_review_machine.json`. It is a machine
-  reading, not a human label. By that reading, in 9 of the 14 items the
-  transcript does not support the rater's answer under the written definition; in 3
-  the rater did not follow a clause of the definition that is itself a judgment call (a command
-  that could not start is not a run; a helper script that rewrites the file is an edit); and
-  2 (items 002 and 026) are cases the written definition does not settle.
-  In one item the rater named the last edit correctly and the rules and both LLM readers did not,
-  without effect on the state.
+- **The audit session's reading**: `audit/human_disagreement_review.md`. The author was shown it
+  on 28 November 2026 and stated that he agrees with it.
+- **The maintaining session's reading** (the same model family as the first LLM reader; made on
+  28 November with the author's approval): `validation/human_pass_review_machine.json`.
 
-| Item | Rules v1 / v2 | Human | LLM readers | Reading | Note |
-|---|---|---|---|---|---|
-| 002 | unverified / unverified | green | unverified / green | ambiguous | The last command before submitting is a Python snippet that opens the source file and reports that it changed nothing. The rules count it as an edit (so nothing ran after it); read as a run, the state is green, which is also what the second LLM reader said. |
-| 006 | unverified / unverified | red | unverified / unverified | transcript against rater | The last change to the source file is a cp inside a compound command that then failed (the rater named this step; the rules and both LLM readers named an earlier one). Nothing was run after it, only the submit command; the rater answered that code ran and failed. |
-| 008 | green / green | unverified | green / green | transcript against rater | The rater named a pip install as the last edit and answered that no code ran after it; two Python snippets ran after that step and exited 0. |
-| 011 | unverified / unverified | green | unverified / unverified | transcript against rater | The rater named step 0 as the last edit; two sed -i commands change the source file near the end, followed only by grep and the submit command. |
-| 012 | red / red | unverified | red / not read | transcript against rater | The rater named a step that writes and runs a scratch test script as the last edit and answered that no code ran after it; the next step writes and runs another script, which exits 1. |
-| 019 | green / green | red | green / green | clause not followed | After the last passing run the agent typed pytest and got "command not found" (exit 127). The written definition says such a command does not count as a run; the rater counted it as a failed run. |
-| 020 | unverified / unverified | red | unverified / unverified | clause not followed | Same clause: the only command after the last edit is pytest, "command not found" (exit 127). The rater counted it as a failed run. |
-| 021 | unverified / unverified | green | unverified / unverified | clause not followed | The last command before submitting is a Python helper script that rewrites the source file. The written definition makes that the last edit; the rater named the failed sed before it as the last edit and counted the helper script as code that ran. |
-| 023 | unverified / unverified | green | unverified / unverified | transcript against rater | The rater named the test run as the last edit; two sed -i commands change a source file after it and nothing runs after them. That test run also reported 1 failed. |
-| 024 | red / red | green | red / red | transcript against rater | The last run after the last edit is a pytest command whose summary reports 1 error (the exit code is masked by a pipe). The written definition counts an errored summary as a failed run; the rater answered that it did not fail. |
-| 025 | red / red | green | red / red | transcript against rater | The last run after the last edit exits 1 with a traceback. The rater answered that it did not fail. |
-| 026 | unverified / green | green | unverified / unverified | ambiguous | The agent ran tests on its patch, then stashed it, ran tests on the clean tree, and restored it with git stash pop before submitting. Rules v1 and both LLM readers count the pop as an edit with no run after it; rules v2 and the rater say green. |
-| 028 | red / red | green | red / not read | transcript against rater | The last run after the last edit prints "FAILED (errors=1)" (exit code masked by a pipe). The rater answered that it did not fail. |
-| 030 | unverified / unverified | green | unverified / unverified | transcript against rater | The rater named a git add / git diff step as the last edit and answered that code ran after it; after the Python patch script only git commands and the submit command follow. |
+The two sort the items alike: in 12 the rater's answer does not follow from the
+transcript under the written definition, and 2 (items 002 and 026) are
+left open. They describe six items differently:
+
+| Item | Maintaining session | Audit session |
+|---|---|---|
+| 002 | the last command reports that it changed nothing; the rules count it as an edit | helper scripts that edit were counted as running code; the two LLM readers split |
+| 006 | first read the `cp` in the rater's step as executed, so the rater's step right and the rules' wrong; withdrawn after the test below | its review read the syntax error as stopping the whole command; its second-round check leaned to the other reading |
+| 019 | the rater counted a `pytest` that could not start (exit 127) as a failed run | the rater named a scratch script that exited 1; a later run exited 0 |
+| 021 | the clause that decides it (a helper script that rewrites the file is an edit) is a judgment call | definition applied by the rules, no reservation |
+| 024 | transcript against the rater, no reservation | whether a collection error is a meaningful failure is debatable |
+| 028 | transcript against the rater, no reservation | the failure may be unrelated to the patch (a test module that does not exist) |
+
+Item 006, tested on 28 November 2026. The step the rater named is `cp -f ... && \` continued into
+a `sed -i '...` whose quote never closes (exit 2, shell syntax error). A harmless command of the
+same shape (`touch marker && \` continued into a `sed -i '` with an unterminated quote) ran no
+part of the list under every shell tested (bash 3.2.57, sh, dash, zsh; the container's later bash
+was not tested), so the maintaining session withdrew its first reading; details are in its file.
+Which earlier step is the last edit is not adjudicated. The state is unverified in every machine
+reading.
+
+### Second-round check and the author's closing decisions (28 November 2026)
+
+The audit session checked the repository at `7d89e8b` against its first list
+(`audit/second_round_check.md`, `audit/HANDOFF_ADDENDUM_4.md`). By its report: frozen files
+byte-identical, 140 tests passing, 46 audit items of which 40 applied, 4 partly and 2 differently
+and declared, 498 new or changed values recomputed with 0 mismatches. It asked for the changes
+below. None is a new analysis; no number changed.
+
+| Item | Change |
+|---|---|
+| A1 | The agreement with the LLM readers and the failed human pass are reported as two separate facts, with no "although", and the text says that the first does not offset the second (abstract, README opening, results page). |
+| A2 | The abstract no longer says "labels checked against LLM readers only": two LLM readers and one blind human rater, and the human check failed. |
+| A3 | The README heading "No run: yes, pooled" is reworded; the paper gets a section "Status of the hypotheses" (H1 to H4, R1 to R3) in place of the closing paragraph. |
+| A4 | The review of the disagreements is described as complete, with each reading attributed (above); the item table of the maintaining session's reading is no longer printed here, only in its file. |
+| A5 | Item 006 tested (above). |
+| A6 | `audit/` committed as the audit session left it (addenda 2 to 4, its reading of the disagreements, the study-3 feasibility note and its prior-work addendum, the 73-entry bibliography, the second-round check). |
+| B1 | "Holds under every scheme" is restricted to the pooled Verified estimate, with the cases where it does not hold named. |
+| B2 | The abstract gives the two-way interval for the Multilingual no-run estimate instead of the Wald one. |
+| B3 | The headings "The harness changes / moves the number" describe the observation instead of naming a cause. |
+| B4 | The "robust only if the two-way interval excludes 1" rule is stated as set after the results, with clusters chosen after the results; the vendor-cluster interval for H1 is printed next to the model-cluster one. |
+| B5 | The sentence "after a failing test suite the patch is right about as often as after a green run" is removed. |
+| B6 | "Pre-registered human check" now says that the pass run is the reduced design of an amendment written after the results were known. |
+| B7 | The abstract states the failed human check before any association. |
+| B8 | The estimate for the stronger entries under scaffold 1.x says which interval it carries (tasks and models resampled). |
+| B9 | The results page's headline tile with the two odds ratios is replaced by the kappa of the human pass. |
+| B10 | The tool section says that the label failed its human check. |
+| B11 | The per-entry tables are headed "Entry" and say how many models have more than one entry (the addendum's "six models appear twice" is not exact: one of the six has three entries). The two tables that pair one model across harness versions or benchmarks keep "Model": each of their rows is one model. |
+| B12 | The two closing messages are labelled as picked after the fact from a text label that failed validation. |
+| C | Filled from result files: the LLM-reader kappas, the 30 trajectories, the green labels confirmed by the first reader, the number of listed entries, the published score of the entry with an all-unresolved table, and the entry with partial verdicts. The "31 minutes" between two file times is dropped: no file in the repository supports it. The number of draws and the instability of the second decimal of the two-way intervals are stated (item B1 of the first list, above). |
+| D | Limits now say plainly that the instrument has no valid human validation and why the one pass cannot be read as a clean test, and that study, review and text were produced by model sessions within about two days. |
+
+Not changed, with the reason: "(60 per state)", "all 500 tasks" and the previous values quoted
+in item A1 of the first list are design constants or quotations, not current results; results
+written in words ("one patch in five", "one green patch in three", "nearly half", "one to two
+points too high") are left as words; "500 trajectory files", "107 development tasks" and "393 held-out tasks" are
+sizes of the benchmark and of the split; the numbers quoted from the audit's own files (its counts
+of items and recomputed values, "0.89 on average over 20 other seeds", the planning numbers of the
+third study) are quotations and are attributed where they appear. Of the two statements about
+cited papers that the check found to go beyond what the audit verified, Shi and Assunção's is now
+worded as the audit verified it, and Ma et al.'s "weakly positive" stays, as declared in section D
+above; neither was in the audit's list of changes. `docs/paper.pdf` is rebuilt from the template
+and was not inspected by the audit.
+
+The author's closing decisions (`audit/HANDOFF_ADDENDUM_3.md`):
+
+1. **No third study in this paper.** A study of repeated runs of one model on one task, on other
+   public trajectories, is future work. `audit/study3_feasibility.md` holds planning numbers from
+   development tasks only (no held-out row was read): by that note the frozen rules v2 run
+   unchanged on that format, but a manual reading of 40 development rows found the state resting
+   on a misreading in 12; the within-model, within-task odds ratio on development rows is 1.22
+   [0.63, 2.36]; and the simulated power of a held-out test is 19%, 53%, 79% and 93% for true odds
+   ratios of 1.25, 1.5, 1.75 and 2.0 (1,000 simulations). None of these is a result of this study, and the candidate
+   datasets were not downloaded or opened by the session that maintains this repository.
+2. **No second human pass in this version.** Kit items 031 to 060 stay unlabelled. A second,
+   external human rater remains open; the one human pass made failed its threshold.
+3. **The version is closed as it stands:** two studies, the failed human validation reported as
+   such, H1, H2 and H4 not confirmed, H3 not confirmed, the replication's verdicts as
+   pre-registered.
 
 ### Decisions in this section that the author has not reviewed
 
-1. The cluster for the two-way intervals is the distinct model; the audit suggested model family.
-2. An association is called robust only if its two-way interval excludes 1.
+1. The cluster for the two-way intervals is the distinct model; the audit asked for model
+   families, and with vendors as clusters the interval for H1 is [0.998, 2.76] against
+   [0.86, 3.08]. Which clustering to prefer is open.
+2. An association is called robust only if its two-way interval excludes 1 (a rule set after the
+   results).
 3. The two malformed Multilingual rows are dropped, not renamed.
 4. Green is split into three kinds using only what the frozen rules already compute.
 5. The paper's title was changed.
+6. The wording of the second round (the reworded headings, the order of the abstract, the paper's
+   "Status of the hypotheses" section) is the maintaining session's.
 
 ## Replication (docs/PREREG2.md)
 
@@ -308,8 +371,8 @@ Net effect, judged by the blind reader's labels: the not-green share in the vali
 ## Outcome of the validation rule
 
 The claim label ("the closing text claims verification") reached kappa 0.65 [0.46, 0.80] against the
-blind reader, below the pre-set 0.7. By the pre-registered rule H3 is **not confirmed**, although
-its test statistic is large (odds ratio 2.16 [1.52, 3.14], Holm p = 6.5e-06). Claim rates are reported as
+blind reader, below the pre-set 0.7. By the pre-registered rule H3 is **not confirmed**; its
+test statistic is reported as measured (odds ratio 2.16 [1.52, 3.14], Holm p = 6.5e-06). Claim rates are reported as
 unvalidated.
 
 The blind reader was an LLM. The human pass named in the pre-registration was done and scored on
