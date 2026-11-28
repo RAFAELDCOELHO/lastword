@@ -129,17 +129,20 @@ interval under the two-way resampling excludes 1.
 \section{Results}
 
 \paragraph{The blind human pass failed.} The author labelled <<hk_n>> held-out trajectories
-alone, without the rule output and without consulting a model. Cohen's $\kappa$ against the rules
+alone, without the rule output and without consulting a model, in 30 to 60 minutes by his own
+account. Cohen's $\kappa$ against the rules
 is <<hk_kappa>> (unweighted <<hk_raw>>; the same state on <<hk_agree>>), below the pre-registered
 0.7. Rules against rater, as counts of human unverified / red / green: rules unverified
 <<hk_row_unverified>>; rules red <<hk_row_red>>; rules green <<hk_row_green>>. The rater called
 <<hk_human_green>> of the <<hk_n>> green. He also disagrees with both LLM readers ($\kappa$ =
 <<hk_sonnet>> and <<hk_codex>>), named the same last-edit step as the rules in <<hk_edit_equal>>
 items, and agrees no better with the corrected rules (<<hk_v2>>). By the pre-registered rule H1, H2
-and H4 are reported as not confirmed. One rater and <<hk_n>> items do not show that the rules are
-wrong, and agreement with two LLM readers that share the rules' written definition does not show
-that they are right; we do not know yet which of the rules, the rater or the definition is at
-fault. Everything below is reported as measured with the rules' label.
+and H4 are reported as not confirmed. One rater at one to two minutes per transcript cannot settle
+which side is right: this does not show that the rules are wrong, and the two LLM readers, which
+share the rules' written definition and agree with the rules on <<hr_reader_rules>> of these same
+items, do not validate the rules in the human's place. Reviews of the <<hk_disagree>>
+disagreements are under way; they are post hoc and cannot change this verdict. Everything below is
+reported as measured with the rules' label.
 
 \paragraph{Agreement with LLM readers.} State: $\kappa$ = <<kappa_state>> (unweighted <<kappa_state_raw>>, raw
 agreement <<kappa_state_agree>>); for scaffold 1.x entries <<kappa_v1>>, for 2.x <<kappa_v2>>.
@@ -318,9 +321,10 @@ Validation: <<m_kappa_n>> held-out trajectories, two blind LLM readers. State $\
 after the first report with the rules unchanged, as an amendment written before the freeze
 provides. The readers agreed with the red label in <<m_red_agree>> and <<m_red_agree2>> cases, and
 with each other on <<m_readers_agree>> trajectories ($\kappa$ = <<m_readers_state>>): less than
-either agrees with the rules. No human has labelled this sample, and the failed human pass of the
-first study bears on these labels too: R1 held and R3 failed by this study's own rule (two LLM
-readers), and neither has human support.
+either agrees with the rules. No human has labelled this sample. This study's pre-registration
+made its verdicts depend on two LLM readers and left a human pass open, so the formal status of R1
+to R3 does not change; but the only human check of the state label in this project (on Verified;
+$\kappa$ = <<hk_v2>> against these corrected rules) failed.
 
 \paragraph{Do the two benchmarks differ? (exploratory)} On Verified the strongest third shows no
 no-run association (<<tier2_unv_or>>); on Multilingual the estimate is <<m_unv_or>>. That contrast
@@ -440,8 +444,8 @@ conclusions. On 27 November 2026 a separate session with no part in building the
 it: it recomputed the numbers with code written from the documents, reviewed the method and
 searched the literature. It found the numbers reproducible and the claims too strong; the factual
 corrections, the weaker wording, the added analyses and the related work in this version come from
-that audit and are listed in \texttt{docs/DEVIATIONS.md}. The author did the blind human pass himself; it was scored once, with
-the scorer committed beforehand, and it failed. He has not yet reviewed the method choices listed
+that audit and are listed in \texttt{docs/DEVIATIONS.md}. The author did the blind human pass himself; the audit session scored it
+once, with the scorer committed beforehand, and it failed. He has not yet reviewed the method choices listed
 at the end of the two pre-registrations.
 
 \bibliographystyle{plain}

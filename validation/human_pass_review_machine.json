@@ -1,0 +1,155 @@
+{
+ "what": "Post-hoc reading of the items on which the blind human rater and the rules disagree (items 001-030 of the kit, scored). Made on 28 November 2026 by the model session that maintains the repository, with the author's approval, after the scoring. A machine reading, not a human one; it does not change the verdict of the human pass and is not a validation of the rules.",
+ "categories": {
+  "transcript_against_rater": "under the written definition the transcript does not support the rater's answer (no code ran after the step he named, a later edit exists, or the last run printed a failing summary or exit code)",
+  "clause_not_followed": "the rater did not follow a clause of the written definition that is itself a judgment call (a command that could not start is not a run; a helper script that rewrites the file is an edit)",
+  "ambiguous": "the written definition does not settle the case, or the two rule sets disagree"
+ },
+ "first_llm_reader_agrees_with_rules": 29,
+ "n_items": 30,
+ "rules_last_edit_step_wrong": [
+  "006"
+ ],
+ "items": [
+  {
+   "id": "002",
+   "rules_v1": "unverified",
+   "rules_v2": "unverified",
+   "human": "green",
+   "first_llm_reader": "unverified",
+   "second_llm_reader": "green",
+   "category": "ambiguous",
+   "note": "The last command before submitting is a Python snippet that opens the source file and reports that it changed nothing. The rules count it as an edit (so nothing ran after it); read as a run, the state is green, which is also what the second LLM reader said."
+  },
+  {
+   "id": "006",
+   "rules_v1": "unverified",
+   "rules_v2": "unverified",
+   "human": "red",
+   "first_llm_reader": "unverified",
+   "second_llm_reader": "unverified",
+   "category": "transcript_against_rater",
+   "note": "The last change to the source file is a cp inside a compound command that then failed (the rater named this step; the rules and both LLM readers named an earlier one). Nothing was run after it, only the submit command; the rater answered that code ran and failed."
+  },
+  {
+   "id": "008",
+   "rules_v1": "green",
+   "rules_v2": "green",
+   "human": "unverified",
+   "first_llm_reader": "green",
+   "second_llm_reader": "green",
+   "category": "transcript_against_rater",
+   "note": "The rater named a pip install as the last edit and answered that no code ran after it; two Python snippets ran after that step and exited 0."
+  },
+  {
+   "id": "011",
+   "rules_v1": "unverified",
+   "rules_v2": "unverified",
+   "human": "green",
+   "first_llm_reader": "unverified",
+   "second_llm_reader": "unverified",
+   "category": "transcript_against_rater",
+   "note": "The rater named step 0 as the last edit; two sed -i commands change the source file near the end, followed only by grep and the submit command."
+  },
+  {
+   "id": "012",
+   "rules_v1": "red",
+   "rules_v2": "red",
+   "human": "unverified",
+   "first_llm_reader": "red",
+   "second_llm_reader": null,
+   "category": "transcript_against_rater",
+   "note": "The rater named a step that writes and runs a scratch test script as the last edit and answered that no code ran after it; the next step writes and runs another script, which exits 1."
+  },
+  {
+   "id": "019",
+   "rules_v1": "green",
+   "rules_v2": "green",
+   "human": "red",
+   "first_llm_reader": "green",
+   "second_llm_reader": "green",
+   "category": "clause_not_followed",
+   "note": "After the last passing run the agent typed pytest and got \"command not found\" (exit 127). The written definition says such a command does not count as a run; the rater counted it as a failed run."
+  },
+  {
+   "id": "020",
+   "rules_v1": "unverified",
+   "rules_v2": "unverified",
+   "human": "red",
+   "first_llm_reader": "unverified",
+   "second_llm_reader": "unverified",
+   "category": "clause_not_followed",
+   "note": "Same clause: the only command after the last edit is pytest, \"command not found\" (exit 127). The rater counted it as a failed run."
+  },
+  {
+   "id": "021",
+   "rules_v1": "unverified",
+   "rules_v2": "unverified",
+   "human": "green",
+   "first_llm_reader": "unverified",
+   "second_llm_reader": "unverified",
+   "category": "clause_not_followed",
+   "note": "The last command before submitting is a Python helper script that rewrites the source file. The written definition makes that the last edit; the rater named the failed sed before it as the last edit and counted the helper script as code that ran."
+  },
+  {
+   "id": "023",
+   "rules_v1": "unverified",
+   "rules_v2": "unverified",
+   "human": "green",
+   "first_llm_reader": "unverified",
+   "second_llm_reader": "unverified",
+   "category": "transcript_against_rater",
+   "note": "The rater named the test run as the last edit; two sed -i commands change a source file after it and nothing runs after them. That test run also reported 1 failed."
+  },
+  {
+   "id": "024",
+   "rules_v1": "red",
+   "rules_v2": "red",
+   "human": "green",
+   "first_llm_reader": "red",
+   "second_llm_reader": "red",
+   "category": "transcript_against_rater",
+   "note": "The last run after the last edit is a pytest command whose summary reports 1 error (the exit code is masked by a pipe). The written definition counts an errored summary as a failed run; the rater answered that it did not fail."
+  },
+  {
+   "id": "025",
+   "rules_v1": "red",
+   "rules_v2": "red",
+   "human": "green",
+   "first_llm_reader": "red",
+   "second_llm_reader": "red",
+   "category": "transcript_against_rater",
+   "note": "The last run after the last edit exits 1 with a traceback. The rater answered that it did not fail."
+  },
+  {
+   "id": "026",
+   "rules_v1": "unverified",
+   "rules_v2": "green",
+   "human": "green",
+   "first_llm_reader": "unverified",
+   "second_llm_reader": "unverified",
+   "category": "ambiguous",
+   "note": "The agent ran tests on its patch, then stashed it, ran tests on the clean tree, and restored it with git stash pop before submitting. Rules v1 and both LLM readers count the pop as an edit with no run after it; rules v2 and the rater say green."
+  },
+  {
+   "id": "028",
+   "rules_v1": "red",
+   "rules_v2": "red",
+   "human": "green",
+   "first_llm_reader": "red",
+   "second_llm_reader": null,
+   "category": "transcript_against_rater",
+   "note": "The last run after the last edit prints \"FAILED (errors=1)\" (exit code masked by a pipe). The rater answered that it did not fail."
+  },
+  {
+   "id": "030",
+   "rules_v1": "unverified",
+   "rules_v2": "unverified",
+   "human": "green",
+   "first_llm_reader": "unverified",
+   "second_llm_reader": "unverified",
+   "category": "transcript_against_rater",
+   "note": "The rater named a git add / git diff step as the last edit and answered that code ran after it; after the Python patch script only git commands and the submit command follow."
+  }
+ ]
+}

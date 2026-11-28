@@ -12,16 +12,18 @@ recorded output of every command, in 20,441 public SWE-bench Verified trajectori
 scaffold (mini-SWE-agent, the "bash-only" leaderboard). A second study then repeats the
 measurement on SWE-bench Multilingual with corrected rules and predictions written in advance.
 
-**The blind human pass failed.** On 28 November 2026 the pre-registered human check of the state
-label was scored: one rater (the author), 30 held-out trajectories, state only, design fixed
-in [docs/AMENDMENT_HUMAN.md](docs/AMENDMENT_HUMAN.md) before any label existed. Cohen's kappa
+**The blind human pass failed.** On 27 November 2026 the pre-registered human check of the state
+label was scored: one rater (the author), 30 held-out trajectories, state only, 30 to 60
+minutes by his own account, design fixed in [docs/AMENDMENT_HUMAN.md](docs/AMENDMENT_HUMAN.md)
+before any label existed. Cohen's kappa
 against the rules: 0.25 [0.00, 0.55] (unweighted 0.24; same state on 16 of 30), below the
 pre-registered 0.7. **By the rule fixed in advance, H1, H2 and H4 are reported as not confirmed.**
-The rater also disagrees with both LLM readers (kappa 0.17 and 0.31 (n = 26)), and named
-the same last-edit step as the rules in 1 of 30 items. We do not know yet whether the
-rules, the rater, or the written definition is at fault; until that is settled, every number below
-that depends on the state label, the shares included, is a measurement with an instrument that one
-blind human rater did not reproduce.
+The rater also disagrees with both LLM readers (kappa 0.17 and 0.31 (n = 26)), which agree
+with the rules, and named the same last-edit step as the rules in 1 of 30 items. One
+rater at one to two minutes per transcript cannot settle which side is right, and the LLM readers
+do not validate the rules in his place. Reviews of the 14 disagreements are post hoc
+and cannot change this verdict ([docs/DEVIATIONS.md](docs/DEVIATIONS.md)); every number below that depends on the state label, the shares
+included, is a measurement with an instrument that one blind human rater did not reproduce.
 
 **The rest of the evidence, in one paragraph.** The numbers reproduce: an independent audit
 recomputed them with code written from the documents. The state label agrees with two LLM readers
@@ -249,9 +251,9 @@ second reading was added after the first report, with the rules unchanged, as th
 written before the freeze provides. The red label is the weakest part: the readers agreed with it
 on 21 of 30 and 23 of 30, and they agree with each other less than either agrees
 with the rules (same state on 73 of 90, kappa 0.71). No human has
-labelled this sample, and the human pass on the first study's sample failed, which bears on these
-labels too: R1 held and R3 failed by PREREG2's own rule (two LLM readers), and neither has human
-support.
+labelled this sample. PREREG2 made its verdicts depend on two LLM readers and left a human pass
+open, so the formal status of R1 to R3 does not change; but the only human check of the state
+label in this project (on Verified; kappa 0.22 against these corrected rules) failed.
 
 | Model | Not green on Verified (rules v1) | Not green on Multilingual (rules v2) |
 |---|---|---|
@@ -469,6 +471,8 @@ of the wider bibliography it screened was read from abstracts only, so this list
   `git stash` round trip counts as an edit; a few non-zero exit codes are not failures. They push
   in both directions; the reader comparison above suggests the net effect is a not-green share
   about one to two points too high.
+- The only human check of the state label in this project failed, and it was on the first study;
+  the second study has none.
 - The second study has 14 entries of one harness generation, rules for seven
   languages that were written and tuned in two short rounds, and a red label the two readers
   agreed with in only 21 of 30 and 23 of 30 cases.
@@ -492,8 +496,8 @@ applied by the session that maintains this repository: factual corrections, weak
 two-way intervals, risk differences and conditional logit, the kind-of-green analysis, the
 like-for-like benchmark comparison and the related work above. Every item is listed in
 [docs/DEVIATIONS.md](docs/DEVIATIONS.md). The author did the blind human pass himself (30
-trajectories, alone, no model consulted); it was scored once with the scorer committed
-beforehand, and it failed. As of this version he has not yet reviewed the method choices listed at
+trajectories, alone, no model consulted); the audit session scored it once with the scorer
+committed beforehand, and it failed. As of this version he has not yet reviewed the method choices listed at
 the end of the two pre-registrations.
 
 MIT license. Trajectories belong to their submitters and are not redistributed here.

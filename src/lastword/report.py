@@ -318,6 +318,13 @@ def main(root: Path, which: str) -> None:
         hk_disagree=str(hk["n"] - round(hk["state_agreement_raw"] * hk["n"])),
         hk_human_green=str(sum(cf[s + "|green"] for s in ("unverified", "red", "green", "other"))),
     )
+    hr = json.loads((root / "validation/human_pass_review_machine.json").read_text())
+    cat = lambda c: str(sum(i["category"] == c for i in hr["items"]))
+    nums.update(hr_n=str(len(hr["items"])), hr_against=cat("transcript_against_rater"), hr_clause=cat("clause_not_followed"), hr_ambiguous=cat("ambiguous"),
+                hr_ambiguous_ids=" and ".join(i["id"] for i in hr["items"] if i["category"] == "ambiguous"),
+                hr_reader_rules=f"{hr['first_llm_reader_agrees_with_rules']} of {hr['n_items']}",
+                hr_table="| Item | Rules v1 / v2 | Human | LLM readers | Reading | Note |\n|---|---|---|---|---|---|\n" + "\n".join(
+                    f"| {i['id']} | {i['rules_v1']} / {i['rules_v2']} | {i['human']} | {i['first_llm_reader']} / {i['second_llm_reader'] or 'not read'} | {i['category'].replace('_', ' ')} | {i['note']} |" for i in hr["items"]))
     if hk["verdict"] != "FAIL":
         sys.exit("the templates state that the human pass failed; the result file says otherwise")
     pa = json.loads((root / "results/postaudit.json").read_text())

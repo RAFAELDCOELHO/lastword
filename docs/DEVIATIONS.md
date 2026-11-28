@@ -159,20 +159,23 @@ and the number of benchmark suites in Luo et al. is not stated.
   `reanalysis_verified_v2.json`) were written by one-off scripts that were never committed.
   `postaudit.py` now recomputes every value the text takes from them and `report.py` refuses to
   render if one differs; all match. The files themselves are kept as first written.
-- The audit's memos and scripts (folder `audit/`) are not part of this commit; only its scorer
-  for the human pass and the bibliography entries cited here are.
+- The audit's memos and scripts are in `audit/`, committed as the audit session left them except
+  for one thing: an absolute path on the author's machine, which appeared once in each of five
+  files, is replaced by `.` (the repository root).
 
 ### The human pass: failed
 
 Design, fixed before any label existed: [AMENDMENT_HUMAN.md](AMENDMENT_HUMAN.md) (30 of the 60 kit
-items, the three state questions only, one scoring with `audit/score_state_only.py`, committed in
-`96a3dc7`). The author labelled items 001 to 030 from a reduced page built by the audit session
-from the kit page.
+items, the three state questions only, one scoring with `audit/score_state_only.py`, committed and
+pushed in `96a3dc7`). The author labelled items 001 to 030 from
+`validation/human/rotular30.html`, a reduced view of the kit page built by the audit session (the
+same transcripts in the same order, the three state questions only).
 
 Result (`validation/test_kappa_human_state_only.json`): primary kappa, weighted to the population
 mix, **0.25 [0.00, 0.55]**; unweighted 0.24; the same state on 16 of 30 items; threshold 0.7;
 verdict FAIL. **H1, H2 and H4 are reported as not confirmed**, as PREREG.md and the
-amendment say.
+amendment say, whatever the agreement with the LLM readers was. The test statistics stay reported,
+as for H3.
 
 | Rules say | Human says: unverified / red / green |
 |---|---|
@@ -182,21 +185,62 @@ amendment say.
 
 Items per rules' state: 11 / 6 / 13. Also computed by the scorer, not decisive: kappa of the
 human against rules v2 0.22; against the two LLM readers 0.17 and 0.31 (n = 26); the
-human's last-edit step equals the rules' in 1 of 30 items.
+human's last-edit step equals the rules' in 1 of 30 items. On the same thirty items the
+first LLM reader and the rules give the same state in 29 of 30.
 
-How it was run, for the record. The scorer and the amendment are unchanged since their commit. The
-author exported the sheet (sha256 `1f562f5cd4c7...`) and told the session that maintains the
-repository where it was; that session ran the scorer once, on 28 November, before opening the
-sheet. File times: the reduced page was written at 18:26 and the sheet at 18:57 on 27 November. A
-check made after scoring found the sheet well formed (thirty complete rows, every step number
-inside its transcript), so the result is not an export artefact.
+Provenance. The single scoring was run by the audit session on 27 November 2026 on the sheet the
+author sent as final (`audit/human_answers_001_030.csv`, sha256 `1f562f5cd4c7...`); its record is
+`audit/human_validation_result.md`. In that session the two checks that the scorer on disk was the
+committed one could not read git, and the scoring went ahead on the on-disk file; the identity was
+established the next day from a shell (the committed blob and the file have the same sha256, and
+the file has no later commit). On 28 November the session that maintains this repository ran the
+committed scorer again on the same bytes, before opening the sheet, and obtained an identical
+result file. That is a reproduction of the one scoring, not a second scoring.
 
-What it does and does not show. One rater, who is the author, on thirty items, with a wide
-interval: it does not show that the rules are wrong. The two LLM readers agree with the rules, but
-they are prompted with the rules' own definitions: that does not show the rules are right. Which of
-the rules, the rater or the written definition is at fault is not known. Nothing was re-scored and
-no answer was changed. Looking at the 14 disagreements item by item, or adding a second,
-external rater, would be a new step and would not replace this result.
+Rater's declaration, as recorded by the audit session: he labelled the items alone, without asking
+any language model about any item and without opening the key, and reports 30 to 60 minutes for
+the thirty items (the sheet's file time is 31 minutes after the reduced page's). A check made after
+scoring found the sheet well formed (thirty complete rows, every step number inside its
+transcript), so the result is not an export artefact.
+
+What it does and does not show. The human reading disagrees with the rules and with both LLM
+readers, which agree with one another. One rater, who is the author, on thirty items at one to two
+minutes per transcript, with a wide interval: this does not show that the rules are wrong. The two
+LLM readers are prompted with the rules' own definitions: their agreement does not validate the
+rules in the human's place. Nothing was re-scored, no answer was changed, no item was excluded.
+
+Reviews of the 14 disagreements, all post hoc. None of them can change the verdict
+above or restore "supported", and any later rating is reported next to this result, not instead
+of it.
+
+- An item-by-item review by the author and the audit session is under way.
+- A reading by the session that maintains this repository (a model, the same family as the first
+  LLM reader, working from the same written definition; made on 28 November with the author's
+  approval, after the scoring) is in `validation/human_pass_review_machine.json`. It is a machine
+  reading, not a human label. By that reading, in 9 of the 14 items the
+  transcript does not support the rater's answer under the written definition; in 3
+  the rater did not follow a clause of the definition that is itself a judgment call (a command
+  that could not start is not a run; a helper script that rewrites the file is an edit); and
+  2 (items 002 and 026) are cases the written definition does not settle.
+  In one item the rater named the last edit correctly and the rules and both LLM readers did not,
+  without effect on the state.
+
+| Item | Rules v1 / v2 | Human | LLM readers | Reading | Note |
+|---|---|---|---|---|---|
+| 002 | unverified / unverified | green | unverified / green | ambiguous | The last command before submitting is a Python snippet that opens the source file and reports that it changed nothing. The rules count it as an edit (so nothing ran after it); read as a run, the state is green, which is also what the second LLM reader said. |
+| 006 | unverified / unverified | red | unverified / unverified | transcript against rater | The last change to the source file is a cp inside a compound command that then failed (the rater named this step; the rules and both LLM readers named an earlier one). Nothing was run after it, only the submit command; the rater answered that code ran and failed. |
+| 008 | green / green | unverified | green / green | transcript against rater | The rater named a pip install as the last edit and answered that no code ran after it; two Python snippets ran after that step and exited 0. |
+| 011 | unverified / unverified | green | unverified / unverified | transcript against rater | The rater named step 0 as the last edit; two sed -i commands change the source file near the end, followed only by grep and the submit command. |
+| 012 | red / red | unverified | red / not read | transcript against rater | The rater named a step that writes and runs a scratch test script as the last edit and answered that no code ran after it; the next step writes and runs another script, which exits 1. |
+| 019 | green / green | red | green / green | clause not followed | After the last passing run the agent typed pytest and got "command not found" (exit 127). The written definition says such a command does not count as a run; the rater counted it as a failed run. |
+| 020 | unverified / unverified | red | unverified / unverified | clause not followed | Same clause: the only command after the last edit is pytest, "command not found" (exit 127). The rater counted it as a failed run. |
+| 021 | unverified / unverified | green | unverified / unverified | clause not followed | The last command before submitting is a Python helper script that rewrites the source file. The written definition makes that the last edit; the rater named the failed sed before it as the last edit and counted the helper script as code that ran. |
+| 023 | unverified / unverified | green | unverified / unverified | transcript against rater | The rater named the test run as the last edit; two sed -i commands change a source file after it and nothing runs after them. That test run also reported 1 failed. |
+| 024 | red / red | green | red / red | transcript against rater | The last run after the last edit is a pytest command whose summary reports 1 error (the exit code is masked by a pipe). The written definition counts an errored summary as a failed run; the rater answered that it did not fail. |
+| 025 | red / red | green | red / red | transcript against rater | The last run after the last edit exits 1 with a traceback. The rater answered that it did not fail. |
+| 026 | unverified / green | green | unverified / unverified | ambiguous | The agent ran tests on its patch, then stashed it, ran tests on the clean tree, and restored it with git stash pop before submitting. Rules v1 and both LLM readers count the pop as an edit with no run after it; rules v2 and the rater say green. |
+| 028 | red / red | green | red / not read | transcript against rater | The last run after the last edit prints "FAILED (errors=1)" (exit code masked by a pipe). The rater answered that it did not fail. |
+| 030 | unverified / unverified | green | unverified / unverified | transcript against rater | The rater named a git add / git diff step as the last edit and answered that code ran after it; after the Python patch script only git commands and the submit command follow. |
 
 ### Decisions in this section that the author has not reviewed
 
@@ -268,8 +312,8 @@ blind reader, below the pre-set 0.7. By the pre-registered rule H3 is **not conf
 its test statistic is large (odds ratio 2.16 [1.52, 3.14], Holm p = 6.5e-06). Claim rates are reported as
 unvalidated.
 
-The blind reader was an LLM. The human pass named in the pre-registration was done on 27 and
-28 November 2026 under the reduced design and failed; see "The human pass" above. By the
+The blind reader was an LLM. The human pass named in the pre-registration was done and scored on
+27 November 2026 under the reduced design and failed; see "The human pass" above. By the
 pre-registered rule H1, H2 and H4 are **not confirmed** either.
 
 ## Sensitivity of the confirmatory results
