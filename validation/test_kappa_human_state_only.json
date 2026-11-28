@@ -1,0 +1,44 @@
+{
+ "design": "docs/AMENDMENT_HUMAN.md: one blind human rater, state only, items 001-030",
+ "answers_sha256": "1f562f5cd4c7fd6f68adadea3cc3d3b5ab9351d1581025e2ffda2985d8080994",
+ "n": 30,
+ "primary_statistic": "state_kappa_weighted",
+ "primary_kappa": 0.24666602889866968,
+ "primary_kappa_ci": [
+  0.004590057236717523,
+  0.5539211130777021
+ ],
+ "threshold": 0.7,
+ "verdict": "FAIL",
+ "state_kappa_unweighted": 0.24324324324324326,
+ "state_agreement_raw": 0.5333333333333333,
+ "confusion_rules_x_human": {
+  "unverified|unverified": 3,
+  "unverified|red": 2,
+  "unverified|green": 6,
+  "red|unverified": 1,
+  "red|red": 2,
+  "red|green": 3,
+  "green|unverified": 1,
+  "green|red": 1,
+  "green|green": 11,
+  "other|unverified": 0,
+  "other|red": 0,
+  "other|green": 0
+ },
+ "items_per_stratum": {
+  "unverified": 11,
+  "red": 6,
+  "green": 13
+ },
+ "state_kappa_unweighted_vs_rules_v2": 0.22222222222222232,
+ "last_edit_step_equal_share": 0.03333333333333333,
+ "state_kappa_unweighted_human_vs_sonnet": {
+  "n": 30,
+  "kappa": 0.1666666666666666
+ },
+ "state_kappa_unweighted_human_vs_codex": {
+  "n": 26,
+  "kappa": 0.3058252427184466
+ }
+}

@@ -12,18 +12,30 @@ recorded output of every command, in <<n_total_rows>> public SWE-bench Verified 
 scaffold (mini-SWE-agent, the "bash-only" leaderboard). A second study then repeats the
 measurement on SWE-bench Multilingual with corrected rules and predictions written in advance.
 
-**Status of the evidence, in one paragraph.** The numbers reproduce: an independent audit
-recomputed them with code written from the documents. No human has validated any label yet; the
-labels were checked against two LLM readers. The pooled no-run association (H2) holds under each
-resampling scheme and model we tried and is concentrated in weaker entries; the failed-run one
-(H1) does not survive resampling the models. Measuring
-validation after the last edit with rules is not new (see [Related work](#related-work)); what
-this repository adds is listed there.
+**The blind human pass failed.** On 28 November 2026 the pre-registered human check of the state
+label was scored: one rater (the author), <<hk_n>> held-out trajectories, state only, design fixed
+in [docs/AMENDMENT_HUMAN.md](docs/AMENDMENT_HUMAN.md) before any label existed. Cohen's kappa
+against the rules: <<hk_kappa>> (unweighted <<hk_raw>>; same state on <<hk_agree>>), below the
+pre-registered 0.7. **By the rule fixed in advance, H1, H2 and H4 are reported as not confirmed.**
+The rater also disagrees with both LLM readers (kappa <<hk_sonnet>> and <<hk_codex>>), and named
+the same last-edit step as the rules in <<hk_edit_equal>> items. We do not know yet whether the
+rules, the rater, or the written definition is at fault; until that is settled, every number below
+that depends on the state label, the shares included, is a measurement with an instrument that one
+blind human rater did not reproduce.
+
+**The rest of the evidence, in one paragraph.** The numbers reproduce: an independent audit
+recomputed them with code written from the documents. The state label agrees with two LLM readers
+(kappa 0.93 to 0.94), which share the rules' written definition. As measured with that label, the
+pooled no-run association (H2) holds under each resampling scheme and model we tried and is
+concentrated in weaker entries; the failed-run one (H1) does not survive resampling the models.
+Measuring validation after the last edit with rules is not new (see
+[Related work](#related-work)); what this repository adds is listed there.
 
 ## Result
 
 Numbers are from the <<n_rows>> trajectories of <<n_tasks>> held-out tasks that the state rules
-were not tuned on. Intervals are 95% bootstrap intervals over tasks unless stated otherwise.
+were not tuned on. Intervals are 95% bootstrap intervals over tasks unless stated otherwise. All
+of them use the rules' state label, which failed the blind human pass (above).
 
 **What the transcripts show (descriptive):**
 
@@ -122,16 +134,27 @@ entry is on both sides.
 
 | | Hypothesis | Held-out result | Holm p (assumes independent trajectories) | Status |
 |---|---|---|---|---|
-| H1 | green resolves more often than red | odds ratio <<h1_or>> | <<h1_p>> | supported under task resampling; interval includes 1 when models are resampled too |
-| H2 | green resolves more often than unverified | odds ratio <<h2_or>> | <<h2_p>> | supported, also under two-way resampling; concentrated in weaker entries |
+| H1 | green resolves more often than red | odds ratio <<h1_or>> | <<h1_p>> | **not confirmed**: the state label failed the blind human pass. As measured: the test rejects under task resampling; the interval includes 1 when models are resampled too |
+| H2 | green resolves more often than unverified | odds ratio <<h2_or>> | <<h2_p>> | **not confirmed**: the state label failed the blind human pass. As measured: the test rejects, also under two-way resampling; concentrated in weaker entries |
 | H3 | among patches whose closing text claims verification, green resolves more often | odds ratio <<h3_or>> | <<h3_p>> | **not confirmed**: the claim label failed validation |
-| H4 | newer models submit not-green less often | Spearman <<h4_rho>> (n = <<h4_n>>) | <<h4_p>> | supported as tested; descriptive and confounded with harness version and model strength |
+| H4 | newer models submit not-green less often | Spearman <<h4_rho>> (n = <<h4_n>>) | <<h4_p>> | **not confirmed**: the state label failed the blind human pass. As measured: the test rejects; descriptive and confounded with harness version and model strength |
 
-"Supported" means: the pre-registered test rejects, and the state label passed the pre-registered
-agreement threshold **against two LLM readers only**. None of the four has human validation: the
-human pass named in the pre-registration has not been done (a reduced design for it, 30
-trajectories and the state only, is fixed in [docs/AMENDMENT_HUMAN.md](docs/AMENDMENT_HUMAN.md)).
-H4 is close to a re-measurement: the same entries had been seen on development tasks, and their
+None of the four hypotheses is confirmed. The pre-registration requires the state label to reach
+kappa 0.7 against a blind human reader; it reached <<hk_kappa>>. Rules against the human rater,
+<<hk_n>> items (rows: rules; columns: human unverified / red / green):
+
+| Rules say | Human says: unverified / red / green |
+|---|---|
+| unverified | <<hk_row_unverified>> |
+| red | <<hk_row_red>> |
+| green | <<hk_row_green>> |
+
+(Items per rules' state: <<hk_strata>>.)
+
+The rater called <<hk_human_green>> of the <<hk_n>> green. Against the rules v2 the kappa is
+<<hk_v2>>. One rater, who is the author, <<hk_n>> items, a wide interval: this does not show that
+the rules are wrong, and the agreement with two LLM readers does not show that they are right. A
+second, external human rater is the open step. H4 is also close to a re-measurement: the same entries had been seen on development tasks, and their
 not-green shares on development and held-out tasks correlate at <<devheld_rho>>.
 
 Validation: a blind reader (Claude Sonnet) labelled <<kappa_n>> held-out trajectories without the
@@ -214,7 +237,9 @@ second reading was added after the first report, with the rules unchanged, as th
 written before the freeze provides. The red label is the weakest part: the readers agreed with it
 on <<m_red_agree>> and <<m_red_agree2>>, and they agree with each other less than either agrees
 with the rules (same state on <<m_readers_agree>>, kappa <<m_readers_state>>). No human has
-labelled this sample.
+labelled this sample, and the human pass on the first study's sample failed, which bears on these
+labels too: R1 held and R3 failed by PREREG2's own rule (two LLM readers), and neither has human
+support.
 
 <<m_pairs_table>>
 
@@ -352,8 +377,8 @@ of the wider bibliography it screened was read from abstracts only, so this list
 
 - Observational. A state describes what the agent did. Nothing here shows that running tests
   causes better patches; a controlled study found almost no effect of prohibiting execution.
-- No human has validated any label. Both readers are LLMs prompted with the rules' own
-  definitions.
+- The state label failed its blind human check (kappa <<hk_kappa>>, one rater, <<hk_n>> items).
+  The two readers it agrees with are LLMs prompted with the rules' own definitions.
 - "Green" is a residual: the last run did not visibly fail. It includes runs whose exit code was
   masked, and "ran code" cannot tell a real test from a script that prints a file.
 - "Resolved" is the hidden-test verdict, and hidden tests on Verified pass some wrong patches, so
@@ -389,8 +414,9 @@ the literature. It found the numbers reproducible and the claims too strong. Its
 applied by the session that maintains this repository: factual corrections, weaker wording, the
 two-way intervals, risk differences and conditional logit, the kind-of-green analysis, the
 like-for-like benchmark comparison and the related work above. Every item is listed in
-[docs/DEVIATIONS.md](docs/DEVIATIONS.md). As of this version the author has not yet reviewed the
-method choices listed at the end of the two pre-registrations, and the blind human validation
-pass is not done. Both are his next steps, and this section will say so when they are.
+[docs/DEVIATIONS.md](docs/DEVIATIONS.md). The author did the blind human pass himself (30
+trajectories, alone, no model consulted); it was scored once with the scorer committed
+beforehand, and it failed. As of this version he has not yet reviewed the method choices listed at
+the end of the two pre-registrations.
 
 MIT license. Trajectories belong to their submitters and are not redistributed here.

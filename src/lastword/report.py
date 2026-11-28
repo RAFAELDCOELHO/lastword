@@ -303,6 +303,23 @@ def main(root: Path, which: str) -> None:
     nums["share_residual"] = pct(resid)
     nums["n_dev_tasks"] = str(dev["n_tasks"])
     nums["n_total_rows"] = f"{dev['n_rows'] + res['n_rows']:,}"
+    hk = json.loads((root / "validation/test_kappa_human_state_only.json").read_text())
+    cf = hk["confusion_rules_x_human"]
+    row = lambda s: f"{cf[s + '|unverified']} / {cf[s + '|red']} / {cf[s + '|green']}"
+    nums.update(
+        hk_n=str(hk["n"]), hk_verdict=hk["verdict"], hk_sha=hk["answers_sha256"][:12],
+        hk_kappa=f"{hk['primary_kappa']:.2f} [{hk['primary_kappa_ci'][0]:.2f}, {hk['primary_kappa_ci'][1]:.2f}]",
+        hk_raw=f"{hk['state_kappa_unweighted']:.2f}", hk_agree=f"{round(hk['state_agreement_raw'] * hk['n'])} of {hk['n']}",
+        hk_v2=f"{hk['state_kappa_unweighted_vs_rules_v2']:.2f}", hk_edit_equal=f"{round(hk['last_edit_step_equal_share'] * hk['n'])} of {hk['n']}",
+        hk_sonnet=f"{hk['state_kappa_unweighted_human_vs_sonnet']['kappa']:.2f}",
+        hk_codex=f"{hk['state_kappa_unweighted_human_vs_codex']['kappa']:.2f} (n = {hk['state_kappa_unweighted_human_vs_codex']['n']})",
+        hk_row_unverified=row("unverified"), hk_row_red=row("red"), hk_row_green=row("green"),
+        hk_strata="{unverified} / {red} / {green}".format(**hk["items_per_stratum"]),
+        hk_disagree=str(hk["n"] - round(hk["state_agreement_raw"] * hk["n"])),
+        hk_human_green=str(sum(cf[s + "|green"] for s in ("unverified", "red", "green", "other"))),
+    )
+    if hk["verdict"] != "FAIL":
+        sys.exit("the templates state that the human pass failed; the result file says otherwise")
     pa = json.loads((root / "results/postaudit.json").read_text())
     if not (pa["recheck_uncommitted_scripts"]["matches"] and pa["recheck_uncommitted_scripts"]["per_entry_matches"]):
         sys.exit("results/postaudit.json: a stored value of the first report no longer matches its recomputation")

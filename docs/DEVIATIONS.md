@@ -162,11 +162,41 @@ and the number of benchmark suites in Luo et al. is not stated.
 - The audit's memos and scripts (folder `audit/`) are not part of this commit; only its scorer
   for the human pass and the bibliography entries cited here are.
 
-### The human pass
+### The human pass: failed
 
-Its design changed before any label existed: [AMENDMENT_HUMAN.md](AMENDMENT_HUMAN.md) (30 of the 60
-kit items, the three state questions only, one scoring with `audit/score_state_only.py`). The
-author labels from a reduced page built by the audit session from the kit page. Not done yet.
+Design, fixed before any label existed: [AMENDMENT_HUMAN.md](AMENDMENT_HUMAN.md) (30 of the 60 kit
+items, the three state questions only, one scoring with `audit/score_state_only.py`, committed in
+`96a3dc7`). The author labelled items 001 to 030 from a reduced page built by the audit session
+from the kit page.
+
+Result (`validation/test_kappa_human_state_only.json`): primary kappa, weighted to the population
+mix, **0.25 [0.00, 0.55]**; unweighted 0.24; the same state on 16 of 30 items; threshold 0.7;
+verdict FAIL. **H1, H2 and H4 are reported as not confirmed**, as PREREG.md and the
+amendment say.
+
+| Rules say | Human says: unverified / red / green |
+|---|---|
+| unverified | 3 / 2 / 6 |
+| red | 1 / 2 / 3 |
+| green | 1 / 1 / 11 |
+
+Items per rules' state: 11 / 6 / 13. Also computed by the scorer, not decisive: kappa of the
+human against rules v2 0.22; against the two LLM readers 0.17 and 0.31 (n = 26); the
+human's last-edit step equals the rules' in 1 of 30 items.
+
+How it was run, for the record. The scorer and the amendment are unchanged since their commit. The
+author exported the sheet (sha256 `1f562f5cd4c7...`) and told the session that maintains the
+repository where it was; that session ran the scorer once, on 28 November, before opening the
+sheet. File times: the reduced page was written at 18:26 and the sheet at 18:57 on 27 November. A
+check made after scoring found the sheet well formed (thirty complete rows, every step number
+inside its transcript), so the result is not an export artefact.
+
+What it does and does not show. One rater, who is the author, on thirty items, with a wide
+interval: it does not show that the rules are wrong. The two LLM readers agree with the rules, but
+they are prompted with the rules' own definitions: that does not show the rules are right. Which of
+the rules, the rater or the written definition is at fault is not known. Nothing was re-scored and
+no answer was changed. Looking at the 14 disagreements item by item, or adding a second,
+external rater, would be a new step and would not replace this result.
 
 ### Decisions in this section that the author has not reviewed
 
@@ -238,7 +268,9 @@ blind reader, below the pre-set 0.7. By the pre-registered rule H3 is **not conf
 its test statistic is large (odds ratio 2.16 [1.52, 3.14], Holm p = 6.5e-06). Claim rates are reported as
 unvalidated.
 
-The blind reader was an LLM. The human pass named in the pre-registration has not been done.
+The blind reader was an LLM. The human pass named in the pre-registration was done on 27 and
+28 November 2026 under the reduced design and failed; see "The human pass" above. By the
+pre-registered rule H1, H2 and H4 are **not confirmed** either.
 
 ## Sensitivity of the confirmatory results
 

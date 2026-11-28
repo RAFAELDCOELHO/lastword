@@ -37,7 +37,11 @@ not-green shares are correlated (Spearman <<m_r1_rho>>). An exploratory split of
 kind did not replicate. Rule-based measurements of validation after the last edit exist and report
 a weak, sign-unstable link to resolution; this study adds a three-way state read from exit codes,
 a frozen held-out design reported with its failed predictions, and task-stratified estimates shown
-next to the checks that weaken them. No human has validated any label yet.
+next to the checks that weaken them. \textbf{The state label then failed its pre-registered blind
+human check}: one rater, <<hk_n>> trajectories, Cohen's $\kappa$ = <<hk_kappa>> against a
+threshold of 0.7, although the label agrees with two LLM readers at 0.93 to 0.94. By the rule fixed
+in advance, none of the hypotheses of the first study is confirmed, and every number above is a
+measurement with an instrument that one human rater did not reproduce.
 \end{abstract}
 
 \section{Question}
@@ -105,9 +109,10 @@ Agreement is Cohen's $\kappa$, weighted back to the population mix. The pre-set 
 development tasks, so a second reader from another vendor (the Codex CLI's default model), never
 used for tuning, labelled the same sample. Both prompts share the rules' definitions: the
 agreement shows that a definition is applied consistently, not that it is the right one. The
-pre-registration names a blind human pass by the author. It has not been done, so by the
-study's own standard no hypothesis has human validation; a reduced design for that pass (30
-trajectories, state only) was fixed in an amendment before any human label existed.
+pre-registration names a blind human pass by the author, and says that if the state fails the
+threshold against it, H1, H2 and H4 are reported as not confirmed. A reduced design for that pass
+(<<hk_n>> trajectories, the three state questions only, one scoring) was fixed in an amendment,
+with its scorer, before any human label existed.
 
 \paragraph{Statistics.} The pre-registered intervals are 95\% percentile bootstrap intervals that
 resample tasks (5{,}000 draws; for a quantity of one entry, the tasks that entry has). H1--H3 use
@@ -123,7 +128,20 @@ interval under the two-way resampling excludes 1.
 
 \section{Results}
 
-\paragraph{Validation.} State: $\kappa$ = <<kappa_state>> (unweighted <<kappa_state_raw>>, raw
+\paragraph{The blind human pass failed.} The author labelled <<hk_n>> held-out trajectories
+alone, without the rule output and without consulting a model. Cohen's $\kappa$ against the rules
+is <<hk_kappa>> (unweighted <<hk_raw>>; the same state on <<hk_agree>>), below the pre-registered
+0.7. Rules against rater, as counts of human unverified / red / green: rules unverified
+<<hk_row_unverified>>; rules red <<hk_row_red>>; rules green <<hk_row_green>>. The rater called
+<<hk_human_green>> of the <<hk_n>> green. He also disagrees with both LLM readers ($\kappa$ =
+<<hk_sonnet>> and <<hk_codex>>), named the same last-edit step as the rules in <<hk_edit_equal>>
+items, and agrees no better with the corrected rules (<<hk_v2>>). By the pre-registered rule H1, H2
+and H4 are reported as not confirmed. One rater and <<hk_n>> items do not show that the rules are
+wrong, and agreement with two LLM readers that share the rules' written definition does not show
+that they are right; we do not know yet which of the rules, the rater or the definition is at
+fault. Everything below is reported as measured with the rules' label.
+
+\paragraph{Agreement with LLM readers.} State: $\kappa$ = <<kappa_state>> (unweighted <<kappa_state_raw>>, raw
 agreement <<kappa_state_agree>>); for scaffold 1.x entries <<kappa_v1>>, for 2.x <<kappa_v2>>.
 Second reader: $\kappa$ = <<kappa2_state>> on the <<kappa2_n>> trajectories it finished before
 its usage limit ran out; the two readers agree at <<readers_state>>. Closing-text claim:
@@ -210,14 +228,14 @@ odds ratio <<red_other_or>>. On Verified H1 is carried by the third kind; this d
 \begin{table}[t]\centering\small
 \begin{tabular}{lp{3.6cm}lp{5.2cm}}\toprule
  & Hypothesis & Held-out result & Status\\\midrule
-H1 & green resolves more than red & OR <<h1_or>>, $p$ = <<h1_p>> & supported under task resampling; interval includes 1 when models are resampled too\\
-H2 & green resolves more than unverified & OR <<h2_or>>, $p$ = <<h2_p>> & supported, also under two-way resampling; concentrated in weaker entries\\
+H1 & green resolves more than red & OR <<h1_or>>, $p$ = <<h1_p>> & not confirmed (state label failed the human pass); as measured, the interval includes 1 when models are resampled\\
+H2 & green resolves more than unverified & OR <<h2_or>>, $p$ = <<h2_p>> & not confirmed (state label failed the human pass); as measured, holds under two-way resampling\\
 H3 & same, among patches whose text claims verification & OR <<h3_or>>, $p$ = <<h3_p>> & not confirmed (label failed $\kappa$)\\
-H4 & newer models are not-green less often & $\rho$ = <<h4_rho>>, $p$ = <<h4_p>> & supported as tested; descriptive and confounded (see text)\\
+H4 & newer models are not-green less often & $\rho$ = <<h4_rho>>, $p$ = <<h4_p>> & not confirmed (state label failed the human pass); descriptive and confounded\\
 \bottomrule\end{tabular}
 \caption{Pre-registered hypotheses. $p$-values are Holm-corrected and assume independent
-trajectories. ``Supported'' rests on a state label checked against two LLM readers; none of the
-four has human validation.}\end{table}
+trajectories. None of the four is confirmed: the pre-registration requires $\kappa \ge 0.7$
+against a blind human reader for the state label, and it reached <<hk_kappa>>.}\end{table}
 
 \paragraph{What agents say (not validated).} By the text rules, <<admits_when_red>> of red
 submissions mention a failing or unrun check in the closing message. The label failed validation
@@ -300,7 +318,9 @@ Validation: <<m_kappa_n>> held-out trajectories, two blind LLM readers. State $\
 after the first report with the rules unchanged, as an amendment written before the freeze
 provides. The readers agreed with the red label in <<m_red_agree>> and <<m_red_agree2>> cases, and
 with each other on <<m_readers_agree>> trajectories ($\kappa$ = <<m_readers_state>>): less than
-either agrees with the rules. No human has labelled this sample.
+either agrees with the rules. No human has labelled this sample, and the failed human pass of the
+first study bears on these labels too: R1 held and R3 failed by this study's own rule (two LLM
+readers), and neither has human support.
 
 \paragraph{Do the two benchmarks differ? (exploratory)} On Verified the strongest third shows no
 no-run association (<<tier2_unv_or>>); on Multilingual the estimate is <<m_unv_or>>. That contrast
@@ -394,8 +414,9 @@ controlled study found almost no effect of prohibiting execution \cite{lin2026to
 family; SWE-bench Verified is public and may be in training data. ``Resolved'' is the hidden-test
 verdict, and hidden tests on Verified pass some wrong patches \cite{yu2026sweabs}, so the
 outcome is itself noisy. ``Green'' is a residual and ``ran code'' cannot tell a real test from a
-script that prints a file. No human has validated any label; both readers are LLMs prompted with
-the rules' own definitions, and the first was co-adapted with the rules. Trajectories are not
+script that prints a file. The state label failed its blind human check; the two readers it
+agrees with are LLMs prompted with the rules' own definitions, and the first was co-adapted with
+the rules. The human check itself is one rater, the author, on <<hk_n>> items. Trajectories are not
 independent: the $p$-values ignore that, and the task-bootstrap intervals ignore that entries
 repeat across tasks. The frozen rules have known errors (a verification script that writes a file
 can be taken for an edit, which hides the run that follows; \texttt{bash -lc} hides its contents;
@@ -419,9 +440,9 @@ conclusions. On 27 November 2026 a separate session with no part in building the
 it: it recomputed the numbers with code written from the documents, reviewed the method and
 searched the literature. It found the numbers reproducible and the claims too strong; the factual
 corrections, the weaker wording, the added analyses and the related work in this version come from
-that audit and are listed in \texttt{docs/DEVIATIONS.md}. The author has not yet reviewed the
-method choices listed at the end of the two pre-registrations, and the blind human validation
-pass is not done.
+that audit and are listed in \texttt{docs/DEVIATIONS.md}. The author did the blind human pass himself; it was scored once, with
+the scorer committed beforehand, and it failed. He has not yet reviewed the method choices listed
+at the end of the two pre-registrations.
 
 \bibliographystyle{plain}
 \bibliography{references}
