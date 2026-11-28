@@ -118,7 +118,7 @@ def build(res: dict, n: dict) -> str:
         ("H3", "Same, among patches whose closing text claims verification", f"odds ratio {n['h3_or']}, p = {n['h3_p']}", "not confirmed: text label failed validation"),
         ("H4", "Newer models submit not-green less often", f"Spearman {n['h4_rho']}, p = {n['h4_p']}", "supported as tested; descriptive, confounded with harness and model strength"),
     ]
-    hyp_rows = "".join(f'<tr><td>{a}</td><td style="text-align:left;white-space:normal">{b}</td><td>{c}</td><td><span class="status">{d}</span></td></tr>' for a, b, c, d in hyp)
+    hyp_rows = "".join(f'<tr><td>{a}</td><td style="text-align:left;white-space:normal;min-width:15em">{b}</td><td>{c}</td><td style="text-align:left;white-space:normal;min-width:17em">{d}</td></tr>' for a, b, c, d in hyp)
     return f"""<title>lastword</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
